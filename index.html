@@ -201,7 +201,7 @@ footer .spacer{flex:1}
 @media(max-width:940px){.row{grid-template-columns:minmax(0,1fr)}.c4,.c5,.c7,.c8,.c12{grid-column:auto}}
 @media(max-width:820px){.navlinks{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:60;margin:0;padding:6px 4px;justify-content:space-around;background:rgba(255,254,251,.97);backdrop-filter:blur(12px);border-top:1px solid var(--line)}.navlinks a{flex:1;text-align:center;padding:7px 2px;font-size:12px}body{padding-bottom:70px}.total{font-size:clamp(34px,10vw,44px)}}
 @media(max-width:520px){.stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.networth{display:none}}</style>
-<header id="particle67" class="topbar"><div id="particle1" class="topbar-inner wrap" class="topbar-inner wrap"><a id="particle1" href="#/" class="brand"><span id="particle2" class="brand-mark">B</span>
+<header id="particle68" class="topbar"><div id="particle1" class="topbar-inner wrap" class="topbar-inner wrap"><a id="particle1" href="#/" class="brand"><span id="particle2" class="brand-mark">B</span>
 <span id="particle3" >Bank of Breck</span></a>
 <nav id="particle2" class="navlinks"><a id="particle1" href="#/" data-nav="dashboard" >Dashboard</a>
 <a id="particle2" href="#accounts" data-nav="accounts" >Accounts</a>
@@ -211,7 +211,7 @@ footer .spacer{flex:1}
 <a id="particle6" href="#activity" data-nav="activity" >Activity</a></nav>
 <div id="particle3" class="networth"><span id="particle1" class="k">NET WORTH</span>
 <strong id="net-worth" class="v">$0.00</strong></div></div></header>
-<main id="particle69" class="wrap"><div id="particle1" class="row"><section class="card pad c5" id="sec-overview" class="card pad c5"><button id="greeting" data-action="edit-name" title="Tell us your name" class="greeting">Good morning.</button>
+<main id="particle70" class="wrap"><div id="particle1" class="row"><section class="card pad c5" id="sec-overview" class="card pad c5"><button id="greeting" data-action="edit-name" title="Tell us your name" class="greeting">Good morning.</button>
 <h1 id="particle3" class="hero-title">Money is just a number.</h1>
 <p id="particle4" class="sub">At Bank of Breck, <i>you</i> tell <i>us</i> how much money you have.</p>
 <div id="total-balance" class="total">$0.00</div>
@@ -244,13 +244,15 @@ footer .spacer{flex:1}
 <div id="particle2" class="spacer"></div>
 <a id="particle3" class="btn small" href="#apply-loan" class="btn small">Apply</a></div>
 <div id="loans-list" class="loans-list"></div></section>
-<section class="card pad c4" id="sec-friends" class="card pad c4"><div id="particle2" class="section-head"><h2 id="particle1" >Friends</h2></div>
+<section class="card pad c4" id="sec-friends" class="card pad c4"><div id="particle2" class="section-head"><h2 id="particle1" >Friends</h2>
+<div id="particle2" class="spacer"></div>
+<a id="particle3" class="btn small" href="#friend" class="btn small">Add friend</a></div>
 <div id="friends-list" ></div></section>
 <section class="card pad c8" id="sec-activity" class="card pad c8"><div id="particle2" class="section-head"><h2 id="particle1" >Activity</h2>
 <div id="particle2" class="spacer"></div>
 <button id="particle3" class="btn ghost small" data-action="clear-activity" class="btn ghost small">Clear</button></div>
 <div id="activity-list" class="activity"></div></section></div></main>
-<footer id="particle71" class="wrap"><span id="particle1" >Bank of Breck — a front-end-only demo. No real money, no server.</span>
+<footer id="particle72" class="wrap"><span id="particle1" >Bank of Breck — a front-end-only demo. No real money, no server.</span>
 <div id="particle2" class="spacer"></div>
 <a id="particle3" class="btn ghost small" href="#history" class="btn ghost small">History file</a>
 <button id="particle4" class="btn ghost small" data-action="reset" class="btn ghost small">Reset demo data</button></footer>
@@ -329,6 +331,14 @@ footer .spacer{flex:1}
 <option id="particle7" value="6" >Lagoon</option></select></div></div>
 <div id="particle2" class="modal-actions"><button id="particle1" class="btn ghost" type="button" data-action="close" class="btn ghost">Cancel</button>
 <button id="particle2" class="btn primary" type="submit" class="btn primary">Create card</button></div></form></div></div>
+<div id="modal-friend" data-modal="friend" class="modal"><div id="particle3" class="modal-card"><div id="particle1" class="modal-head"><h3 id="friend-title" >Friend</h3>
+<button id="particle2" data-action="close" aria-label="Close" class="icon-btn">×</button></div>
+<form id="particle2" data-form="friend" ><div id="particle1" class="modal-body"><div id="particle1" class="field"><label id="particle1" for="fr-name" >Name</label>
+<input id="fr-name" type="text" placeholder="e.g. Sam Smith"  /></div>
+<div id="particle2" class="field"><label id="particle1" for="fr-handle" >Handle</label>
+<input id="fr-handle" type="text" placeholder="@sam"  /></div></div>
+<div id="particle2" class="modal-actions"><button id="particle1" class="btn ghost" type="button" data-action="close" class="btn ghost">Cancel</button>
+<button id="particle2" class="btn primary" type="submit" class="btn primary">Save friend</button></div></form></div></div>
 <div id="modal-name" data-modal="name" class="modal"><div id="particle3" class="modal-card"><div id="particle1" class="modal-head"><h3 id="particle1" >What should we call you?</h3>
 <button id="particle2" data-action="close" aria-label="Close" class="icon-btn">×</button></div>
 <form id="particle2" data-form="name" ><div id="particle1" class="modal-body"><div id="particle1" class="field"><label id="particle1" for="name-input" >Your name</label>
@@ -406,6 +416,7 @@ footer .spacer{flex:1}
    const a = find(s.accounts, t.account), from = find(s.accounts, t.from);
    if (t.type === "name") s.holder = t.name || "";
    else if (t.type === "friend") s.friends.push({ id: "f" + (++n.f), name: t.name || "Friend", handle: t.handle || "", color: t.color || "#3d6fd6" });
+   else if (t.type === "editFriend") { const f = find(s.friends, t.friend); if (f) { if (t.name) f.name = t.name; if (t.handle != null) f.handle = t.handle; } }
    else if (t.type === "openAccount") { const kind = t.kind === "savings" ? "savings" : "checking"; s.accounts.push({ id: "a" + (++n.a), name: t.name || (kind === "savings" ? "Savings" : "Checking"), type: kind, number: t.number || dg(4), balance: 0, rate: kind === "savings" ? 0.0425 : 0.001, createdAt: ts, lastAccrued: Number(t.accruedFrom) || ts }); }
    else if (t.type === "closeAccount") { if (a && a.balance <= 0.01) s.accounts.splice(s.accounts.indexOf(a), 1); }
    else if (t.type === "deposit") { if (a && amt > 0) { a.balance = round2(a.balance + amt); log({ kind: "deposit", amount: amt, to: a.id, note: t.note || ("Deposit · " + a.name) }); } }
@@ -655,7 +666,7 @@ footer .spacer{flex:1}
  }
  function renderFriends() {
   $("#friends-list").innerHTML = state.friends.map(f =>
-   '<div class="friend"><span class="avatar" style="background:' + f.color + '">' + initials(f.name) + '</span><div class="friend-main"><div class="friend-name">' + esc(f.name) + '</div><div class="friend-handle">' + esc(f.handle) + '</div></div><a class="btn small" href="#send?to=' + f.id + '">Send</a></div>'
+   '<div class="friend"><span class="avatar" style="background:' + f.color + '">' + initials(f.name) + '</span><div class="friend-main"><div class="friend-name">' + esc(f.name) + '</div><div class="friend-handle">' + esc(f.handle) + '</div></div><a class="btn small ghost" href="#friend/' + f.id + '">Edit</a> <a class="btn small" href="#send?to=' + f.id + '">Send</a></div>'
   ).join("") || empty("No friends yet.");
  }
  function txMeta(t) {
@@ -702,9 +713,12 @@ footer .spacer{flex:1}
   return state.friends.map(f => '<option value="' + f.id + '"' + (f.id === selected ? " selected" : "") + ">" + esc(f.name) + " " + esc(f.handle) + "</option>").join("");
  }
  const setVal = (id, v) => { const el = document.getElementById(id); if (el && v != null && v !== "") el.value = v; };
+ let editingFriend = "";
+ const COLORS = ["#3d6fd6", "#d6593d", "#2f9e6e", "#9b51e0", "#d69e2e", "#e05194"];
  function populate(name, opts) {
   opts = opts || {};
   if (name === "name") { setVal("name-input", state.holder); return; }
+  if (name === "friend") { const f = getFriend(editingFriend) || {}; $("#friend-title").textContent = f.id ? "Edit friend" : "Add a friend"; setVal("fr-name", f.name); setVal("fr-handle", f.handle); return; }
   if (name === "transfer") {
    $("#transfer-from").innerHTML = accountOptions(opts.from || (state.accounts[0] && state.accounts[0].id));
    $("#transfer-to").innerHTML = accountOptions(opts.to || (state.accounts[1] && state.accounts[1].id));
@@ -728,6 +742,7 @@ footer .spacer{flex:1}
  // Param names per view. Values equal to the view's defaults are left out of the URL.
  const FIELDS = {
   "name": { name: "name-input" },
+  "friend": { name: "fr-name", handle: "fr-handle" },
   "new-account": { name: "account-name", type: "account-type", opening: "account-opening" },
   "transfer": { from: "transfer-from", to: "transfer-to", amount: "transfer-amount", note: "transfer-note" },
   "send": { to: "send-friend", from: "send-from", amount: "send-amount", note: "send-note" },
@@ -828,6 +843,18 @@ footer .spacer{flex:1}
   el.innerHTML = "Estimated <strong>" + (apr * 100).toFixed(1) + "% APR</strong> · <strong>" + money(monthly) + "/mo</strong> for " + term + " months";
  }
  function handleForm(name, form) {
+  if (name === "friend") {
+   // Forgiving: trims, collapses spaces, adds @ to handles, uses the handle when the name is blank.
+   let h = val("fr-handle").replace(/\s+/g, "").replace(/^@*/, "");
+   const nm = val("fr-name").trim().replace(/\s+/g, " ") || h;
+   if (!nm) return fail("Enter a name or handle");
+   h = h ? "@" + h : "";
+   const f = getFriend(editingFriend);
+   if (f) append({ type: "editFriend", friend: f.id, name: nm, handle: h });
+   else append({ type: "friend", name: nm, handle: h, color: COLORS[state.friends.length % COLORS.length] });
+   commit((f ? "Updated " : "Added ") + nm);
+   return closeAndClear();
+  }
   if (name === "name") {
    const nm = val("name-input").trim();
    if (!nm) return fail("Enter your name");
@@ -979,6 +1006,7 @@ footer .spacer{flex:1}
   if (p === "apply-loan") return openModal("apply-loan");
   if (p === "new-card") return openModal("new-card");
   if (p === "name") return openModal("name");
+  if (p === "friend") { editingFriend = r.arg; return openModal("friend", r.params, { path: "friend", arg: r.arg, key: "friend" }); }
   if (p === "transfer") return openModal("transfer", r.params);
   if (p === "send") return openModal("send", r.params);
   if (p === "deposit") return openModal("deposit", r.params);

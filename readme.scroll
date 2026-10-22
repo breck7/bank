@@ -364,6 +364,11 @@ main
    div
     addClass section-head
     h2 Friends
+    div
+     addClass spacer
+    a Add friend
+     class btn small
+     href #friend
    div
     id friends-list
   section
@@ -740,6 +745,50 @@ div
 
 div
  addClass modal
+ id modal-friend
+ data-modal friend
+ div
+  addClass modal-card
+  div
+   addClass modal-head
+   h3 Friend
+    id friend-title
+   button ×
+    addClass icon-btn
+    data-action close
+    aria-label Close
+  form
+   data-form friend
+   div
+    addClass modal-body
+    div
+     addClass field
+     label Name
+      for fr-name
+     input
+      id fr-name
+      type text
+      placeholder e.g. Sam Smith
+    div
+     addClass field
+     label Handle
+      for fr-handle
+     input
+      id fr-handle
+      type text
+      placeholder @sam
+   div
+    addClass modal-actions
+    button Cancel
+     class btn ghost
+     type button
+     data-action close
+    button Save friend
+     class btn primary
+     type submit
+
+div
+ addClass modal
  id modal-name
  data-modal name
  div
@@ -863,6 +912,7 @@ script
     const a = find(s.accounts, t.account), from = find(s.accounts, t.from);
     if (t.type === "name") s.holder = t.name || "";
     else if (t.type === "friend") s.friends.push({ id: "f" + (++n.f), name: t.name || "Friend", handle: t.handle || "", color: t.color || "#3d6fd6" });
+    else if (t.type === "editFriend") { const f = find(s.friends, t.friend); if (f) { if (t.name) f.name = t.name; if (t.handle != null) f.handle = t.handle; } }
     else if (t.type === "openAccount") { const kind = t.kind === "savings" ? "savings" : "checking"; s.accounts.push({ id: "a" + (++n.a), name: t.name || (kind === "savings" ? "Savings" : "Checking"), type: kind, number: t.number || dg(4), balance: 0, rate: kind === "savings" ? 0.0425 : 0.001, createdAt: ts, lastAccrued: Number(t.accruedFrom) || ts }); }
     else if (t.type === "closeAccount") { if (a && a.balance <= 0.01) s.accounts.splice(s.accounts.indexOf(a), 1); }
     else if (t.type === "deposit") { if (a && amt > 0) { a.balance = round2(a.balance + amt); log({ kind: "deposit", amount: amt, to: a.id, note: t.note || ("Deposit · " + a.name) }); } }
@@ -1112,7 +1162,7 @@ script
   }
   function renderFriends() {
    $("#friends-list").innerHTML = state.friends.map(f =>
-    '<div class="friend"><span class="avatar" style="background:' + f.color + '">' + initials(f.name) + '</span><div class="friend-main"><div class="friend-name">' + esc(f.name) + '</div><div class="friend-handle">' + esc(f.handle) + '</div></div><a class="btn small" href="#send?to=' + f.id + '">Send</a></div>'
+    '<div class="friend"><span class="avatar" style="background:' + f.color + '">' + initials(f.name) + '</span><div class="friend-main"><div class="friend-name">' + esc(f.name) + '</div><div class="friend-handle">' + esc(f.handle) + '</div></div><a class="btn small ghost" href="#friend/' + f.id + '">Edit</a> <a class="btn small" href="#send?to=' + f.id + '">Send</a></div>'
    ).join("") || empty("No friends yet.");
   }
   function txMeta(t) {
@@ -1159,9 +1209,12 @@ script
    return state.friends.map(f => '<option value="' + f.id + '"' + (f.id === selected ? " selected" : "") + ">" + esc(f.name) + " " + esc(f.handle) + "</option>").join("");
   }
   const setVal = (id, v) => { const el = document.getElementById(id); if (el && v != null && v !== "") el.value = v; };
+  let editingFriend = "";
+  const COLORS = ["#3d6fd6", "#d6593d", "#2f9e6e", "#9b51e0", "#d69e2e", "#e05194"];
   function populate(name, opts) {
    opts = opts || {};
    if (name === "name") { setVal("name-input", state.holder); return; }
+   if (name === "friend") { const f = getFriend(editingFriend) || {}; $("#friend-title").textContent = f.id ? "Edit friend" : "Add a friend"; setVal("fr-name", f.name); setVal("fr-handle", f.handle); return; }
    if (name === "transfer") {
     $("#transfer-from").innerHTML = accountOptions(opts.from || (state.accounts[0] && state.accounts[0].id));
     $("#transfer-to").innerHTML = accountOptions(opts.to || (state.accounts[1] && state.accounts[1].id));
@@ -1185,6 +1238,7 @@ script
   // Param names per view. Values equal to the view's defaults are left out of the URL.
   const FIELDS = {
    "name": { name: "name-input" },
+   "friend": { name: "fr-name", handle: "fr-handle" },
    "new-account": { name: "account-name", type: "account-type", opening: "account-opening" },
    "transfer": { from: "transfer-from", to: "transfer-to", amount: "transfer-amount", note: "transfer-note" },
    "send": { to: "send-friend", from: "send-from", amount: "send-amount", note: "send-note" },
@@ -1285,6 +1339,18 @@ script
    el.innerHTML = "Estimated <strong>" + (apr * 100).toFixed(1) + "% APR</strong> · <strong>" + money(monthly) + "/mo</strong> for " + term + " months";
   }
   function handleForm(name, form) {
+   if (name === "friend") {
+    // Forgiving: trims, collapses spaces, adds @ to handles, uses the handle when the name is blank.
+    let h = val("fr-handle").replace(/\s+/g, "").replace(/^@*/, "");
+    const nm = val("fr-name").trim().replace(/\s+/g, " ") || h;
+    if (!nm) return fail("Enter a name or handle");
+    h = h ? "@" + h : "";
+    const f = getFriend(editingFriend);
+    if (f) append({ type: "editFriend", friend: f.id, name: nm, handle: h });
+    else append({ type: "friend", name: nm, handle: h, color: COLORS[state.friends.length % COLORS.length] });
+    commit((f ? "Updated " : "Added ") + nm);
+    return closeAndClear();
+   }
    if (name === "name") {
     const nm = val("name-input").trim();
     if (!nm) return fail("Enter your name");
@@ -1436,6 +1502,7 @@ script
    if (p === "apply-loan") return openModal("apply-loan");
    if (p === "new-card") return openModal("new-card");
    if (p === "name") return openModal("name");
+   if (p === "friend") { editingFriend = r.arg; return openModal("friend", r.params, { path: "friend", arg: r.arg, key: "friend" }); }
    if (p === "transfer") return openModal("transfer", r.params);
    if (p === "send") return openModal("send", r.params);
    if (p === "deposit") return openModal("deposit", r.params);
@@ -1494,3 +1561,10 @@ script
   // Expose a tiny API so a backend can be added later without touching the UI.
   window.BankOfBreck = { get state() { return state; }, get log() { return logToText(fullLog()); }, parseLog, replay, render };
  })();
+
+// ===== Skills =====
+// Add a friend: click "Add friend" on the Friends card (or open #friend). Name + handle; "@" is added for you.
+// Edit a friend: click "Edit" next to them (or open #friend/f2). Saved as an editFriend transaction in the URL.
+// Permanent starter friend for everyone: add a block in Starter transactions at the top:
+//  type friend / name Sam Smith / handle @sam / color #2f9e6e  (one key per line), then run scroll build.
+// Note: new starter friends get the next id (f2, f3...), so append them after existing ones to keep share links working.

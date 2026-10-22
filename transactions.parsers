@@ -88,3 +88,7 @@ txPurposeParser
  cue purpose
  extends abstractTxMeasureParser
  float sortIndex 2
+txFriendParser
+ cue friend
+ extends abstractTxMeasureParser
+ float sortIndex 2

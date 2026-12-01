@@ -868,17 +868,29 @@ script
   // One concept per transaction, concepts separated by blank lines,
   // each line is "key value". All app state is derived by replaying it.
   const GRADIENTS = ["linear-gradient(135deg,#0f766e,#0d9f6e)", "linear-gradient(135deg,#1e293b,#0f172a)", "linear-gradient(135deg,#b45309,#f59e0b)", "linear-gradient(135deg,#6d28d9,#8b5cf6)", "linear-gradient(135deg,#1d4ed8,#3b82f6)", "linear-gradient(135deg,#9f1239,#ef4444)", "linear-gradient(135deg,#0e7490,#06b6d4)"];
+  function parseBlock(block) {
+   const o = {};
+   String(block).split("\n").forEach(line => {
+    line = line.replace(/\s+$/, "");
+    if (!line) return;
+    const i = line.indexOf(" ");
+    o[i < 0 ? line : line.slice(0, i)] = i < 0 ? "" : line.slice(i + 1);
+   });
+   return o;
+  }
   function parseLog(text) {
-   return String(text || "").split(/\n[ \t]*\n/).map(block => {
-    const o = {};
-    block.split("\n").forEach(line => {
-     line = line.replace(/\s+$/, "");
-     if (!line) return;
-     const i = line.indexOf(" ");
-     o[i < 0 ? line : line.slice(0, i)] = i < 0 ? "" : line.slice(i + 1);
-    });
-    return o;
-   }).filter(o => o.type);
+   return String(text || "").split(/\n[ \t]*\n/).map(parseBlock).filter(o => o.type);
+  }
+  // Used by the history editor: a block with lines but no type is an error, not a silent drop.
+  function parseLogStrict(text) {
+   const txs = [];
+   String(text || "").split(/\n[ \t]*\n/).forEach(block => {
+    const o = parseBlock(block);
+    if (!Object.keys(o).length) return;
+    if (!o.type) throw new Error("Transaction " + (txs.length + 1) + " is missing a type");
+    txs.push(o);
+   });
+   return txs;
   }
   const serializeTx = t => ["type", "time"].concat(Object.keys(t).filter(k => k !== "type" && k !== "time")).filter(k => t[k] !== undefined && t[k] !== null && t[k] !== "").map(k => k + " " + String(t[k]).replace(/[\r\n]+/g, " ")).join("\n");
   const logToText = txs => txs.map(serializeTx).join("\n\n") + "\n";
@@ -1066,10 +1078,12 @@ script
   // The URL only carries transactions made after the starter set (deltas), so default links stay short.
   const seedNow = nowSec();
   let txLog = [];
-  const fullLog = () => seedLog(seedNow).concat(txLog);
+  let overrideSeed = false; // true after the history file is edited: txLog is the whole file, seed is not prepended
+  const fullLog = () => overrideSeed ? txLog.slice() : seedLog(seedNow).concat(txLog);
   let state = replay(fullLog());
   function persist() {
-   const qs = txLog.length ? logToPatch(txLog) : "";
+   const body = txLog.length ? logToPatch(txLog) : "";
+   const qs = overrideSeed ? (body ? "fullHistory&" + body : "fullHistory") : body;
    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
    try { if (qs) localStorage.setItem(LAST_KEY, qs); else localStorage.removeItem(LAST_KEY); } catch (e) {}
   }
@@ -1453,15 +1467,64 @@ script
   function clearActivity() { append({ type: "clearActivity" }); commit("Activity cleared"); }
   function resetAll() {
    if (!confirm("Reset Bank of Breck and erase all local data?")) return;
-   txLog = []; refresh(); closeAndClear(); toast("Fresh start");
+   txLog = []; overrideSeed = false; refresh(); closeAndClear(); toast("Fresh start");
   }
   // ===== History file view =====
-  function openHistory() {
-   $("#detail-title").textContent = "History file";
+  const EDIT_KEY = "bankOfBreck.historyEditable";
+  const isHistoryEditable = () => { try { return localStorage.getItem(EDIT_KEY) === "1"; } catch (e) { return false; } };
+  const setHistoryEditable = on => { try { if (on) localStorage.setItem(EDIT_KEY, "1"); else localStorage.removeItem(EDIT_KEY); } catch (e) {} };
+  let historyTimer = null;
+  function showHistoryError(msg) {
+   const el = $("#history-error");
+   if (!el) return;
+   el.textContent = msg || "";
+   el.style.display = msg ? "block" : "none";
+  }
+  function applyHistoryEdit(text) {
+   let txs;
+   try { txs = parseLogStrict(text); }
+   catch (e) { showHistoryError(e.message || "Could not parse this history file"); return; }
+   const prevLog = txLog, prevOverride = overrideSeed, prevState = state;
+   txLog = txs;
+   overrideSeed = true;
+   try {
+    refresh();
+    showHistoryError("");
+   } catch (e) {
+    txLog = prevLog;
+    overrideSeed = prevOverride;
+    state = prevState;
+    showHistoryError(e.message || "Could not replay this history file");
+   }
+  }
+  function fillHistoryBody() {
+   const editable = isHistoryEditable();
+   const box = "max-height:50vh;overflow:auto;font-size:12px;line-height:1.45;white-space:pre-wrap;background:var(--surface-2);padding:12px;border-radius:11px;margin:12px 0;width:100%;box-sizing:border-box;font-family:var(--mono)";
    $("#detail-body").innerHTML =
     '<p class="muted">Every change is a transaction in this ScrollSet. The whole history lives in the URL and is replayed on load.</p>' +
-    '<pre style="max-height:50vh;overflow:auto;font-size:12px;line-height:1.45;white-space:pre-wrap;background:var(--surface-2);padding:12px;border-radius:11px;margin:12px 0">' + esc(logToText(fullLog())) + "</pre>" +
+    '<label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;user-select:none"><input type="checkbox" id="history-editable"' + (editable ? " checked" : "") + "> Editable</label>" +
+    '<p id="history-error" style="display:none;color:var(--danger);font-size:13px;margin:8px 0 0"></p>' +
+    (editable
+      ? '<textarea id="history-text" spellcheck="false" style="' + box + ';border:1px solid var(--line-2);min-height:240px;resize:vertical">' + esc(logToText(fullLog())) + "</textarea>"
+      : '<pre style="' + box + '">' + esc(logToText(fullLog())) + "</pre>") +
     '<div class="detail-actions"><button class="btn small" data-action="download-log">Download bank.scroll</button><button class="btn ghost small" data-action="close">Close</button></div>';
+   const toggle = $("#history-editable");
+   if (toggle) toggle.addEventListener("change", () => {
+    const ta = $("#history-text");
+    if (historyTimer) { clearTimeout(historyTimer); historyTimer = null; }
+    if (ta) applyHistoryEdit(ta.value);
+    setHistoryEditable(toggle.checked);
+    fillHistoryBody();
+   });
+   const ta = $("#history-text");
+   if (ta) ta.addEventListener("input", () => {
+    clearTimeout(historyTimer);
+    historyTimer = setTimeout(() => applyHistoryEdit(ta.value), 300);
+   });
+  }
+  function openHistory() {
+   $("#detail-title").textContent = "History file";
+   fillHistoryBody();
    openModal("detail", null, { path: "history", arg: "", key: "history" });
   }
   function downloadLog() {
@@ -1546,8 +1609,11 @@ script
    if (!qs && !location.hash) { try { qs = localStorage.getItem(LAST_KEY) || ""; } catch (e) {} }
    if (qs) {
     try {
-     const txs = patchToLog(qs);
-     if (txs.length) txLog = txs;
+     const isFull = qs === "fullHistory" || qs.startsWith("fullHistory&");
+     const raw = isFull ? (qs === "fullHistory" ? "" : qs.slice("fullHistory&".length)) : qs;
+     const txs = raw ? patchToLog(raw) : [];
+     if (isFull) { overrideSeed = true; txLog = txs; }
+     else if (txs.length) txLog = txs;
     } catch (e) { toast("Could not read the history in this link"); }
    }
    state = replay(fullLog());

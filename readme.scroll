@@ -2,7 +2,7 @@ import transactions.parsers
 permalink index.html
 buildHtml
 title Bank of Breck — your friendly virtual bank
-description Bank of Breck is a front-end-only bank. Open unlimited checking and savings accounts, transfer money, send to friends, earn interest, apply for and pay off loans, and spin up unlimited virtual cards with nicknames you can cancel in one click. Everything is stored in the URL.
+description Bank of Breck is a front-end-only bank. Open unlimited checking and savings accounts, transfer money, send to friends, earn interest, apply for and pay off loans, approve money requests, and spin up unlimited virtual cards with nicknames you can cancel in one click. Everything is stored in the URL.
 canonicalUrl https://bank.breck.lol/
 openGraphImage https://bank.breck.lol/og.png
 favicon favicon.svg
@@ -33,6 +33,18 @@ time -42d
 account a1
 amount 740000.00
 note Opening deposit
+
+type request
+time -2d
+name X Premium
+amount 8.00
+note Monthly subscription
+
+type request
+time -1d
+name Cap.so
+amount 12.00
+note Pro plan
 
 // Emit the starter transactions as bankSeed.json and inline them as window.bankSeed
 buildConcepts bankSeed.json
@@ -224,6 +236,9 @@ header
    a Loans
     href #loans
     data-nav loans
+   a Requests
+    href #requests
+    data-nav requests
    a Friends
     href #friends
     data-nav friends
@@ -385,6 +400,23 @@ main
    div
     addClass activity
     id activity-list
+  section
+   class card pad c12
+   id sec-requests
+   div
+    addClass section-head
+    h2 Requests
+    span 0 pending
+     addClass count
+     id requests-count
+    div
+     addClass spacer
+    a New request
+     class btn small
+     href #new-request
+   div
+    addClass loans-list
+    id requests-list
 
 footer
  addClass wrap
@@ -745,6 +777,61 @@ div
 
 div
  addClass modal
+ id modal-new-request
+ data-modal new-request
+ div
+  addClass modal-card
+  div
+   addClass modal-head
+   h3 New request
+   button ×
+    addClass icon-btn
+    data-action close
+    aria-label Close
+  form
+   data-form new-request
+   div
+    addClass modal-body
+    div
+     addClass field
+     label From
+      for request-name
+     input
+      id request-name
+      type text
+      placeholder e.g. X or Cap.so
+    div
+     addClass field
+     label Amount
+      for request-amount
+     input
+      id request-amount
+      type number
+      min 0.01
+      step 0.01
+      placeholder 0.00
+    div
+     addClass field
+     label For
+      for request-note
+     input
+      id request-note
+      type text
+      placeholder Monthly subscription
+    p Simulates a company or person asking you for money. Nothing is paid until you approve it.
+     addClass muted
+   div
+    addClass modal-actions
+    button Cancel
+     class btn ghost
+     type button
+     data-action close
+    button Add request
+     class btn primary
+     type submit
+
+div
+ addClass modal
  id modal-friend
  data-modal friend
  div
@@ -913,8 +1000,8 @@ script
   // randomness is seeded from each transaction, so replay is identical everywhere.
   // Invalid transactions (e.g. overdrafts) are skipped.
   function replay(txs) {
-   const s = { version: 2, holder: "", accounts: [], friends: [], loans: [], cards: [], transactions: [], settings: {} };
-   const n = { a: 0, f: 0, c: 0, l: 0 };
+   const s = { version: 2, holder: "", accounts: [], friends: [], loans: [], cards: [], requests: [], transactions: [], settings: {} };
+   const n = { a: 0, f: 0, c: 0, l: 0, r: 0 };
    const find = (list, id) => list.find(x => x.id === id);
    txs.forEach((t, i) => {
     const r = rng(hashStr(i + "|" + t.type + "|" + (t.name || t.nickname || "")));
@@ -935,6 +1022,9 @@ script
     else if (t.type === "cancelCard") { const c = find(s.cards, t.card); if (c && c.status === "active") { c.status = "canceled"; log({ kind: "card", amount: 0, to: c.id, note: 'Canceled card "' + c.nickname + '"' }); } }
     else if (t.type === "loan") { if (amt > 0) { const term = parseInt(t.term) || 24, apr = loanApr(amt, term), purpose = t.purpose || "Personal loan"; const dest = s.accounts.find(x => x.type === "checking") || s.accounts[0]; const l = { id: "l" + (++n.l), name: purpose, principal: amt, apr, termMonths: term, balance: amt, status: "active", createdAt: ts, payments: [] }; s.loans.push(l); if (dest) dest.balance = round2(dest.balance + amt); log({ kind: "loan", amount: amt, to: dest ? dest.id : null, note: purpose + " · " + (apr * 100).toFixed(1) + "% APR" }); } }
     else if (t.type === "payment") { const l = find(s.loans, t.loan); if (l && l.status !== "paid" && from && amt > 0) { const pay = Math.min(amt, l.balance); if (from.balance >= pay) { from.balance = round2(from.balance - pay); l.balance = round2(l.balance - pay); l.payments.push({ ts, amount: pay }); if (l.balance <= 0.005) { l.balance = 0; l.status = "paid"; } log({ kind: "payment", amount: pay, from: from.id, to: l.id, note: "Payment · " + l.name }); } } }
+    else if (t.type === "request") { if (amt > 0) s.requests.push({ id: "r" + (++n.r), name: t.name || "Requester", amount: amt, note: t.note || "", status: "pending", createdAt: ts }); }
+    else if (t.type === "approveRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending" && from && from.balance >= rq.amount) { from.balance = round2(from.balance - rq.amount); rq.status = "paid"; log({ kind: "request", amount: rq.amount, from: from.id, note: "Paid " + rq.name + (rq.note ? " · " + rq.note : "") }); } }
+    else if (t.type === "declineRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending") { rq.status = "declined"; log({ kind: "request", amount: 0, note: "Declined " + rq.name }); } }
     else if (t.type === "clearActivity") s.transactions = [];
     s.transactions = s.transactions.slice(0, 200);
    });
@@ -1092,6 +1182,7 @@ script
   const getFriend = id => state.friends.find(f => f.id === id);
   const getLoan = id => state.loans.find(l => l.id === id);
   const getCard = id => state.cards.find(c => c.id === id);
+  const getRequest = id => state.requests.find(r => r.id === id);
   const accountName = id => { const a = getAccount(id); return a ? a.name : "External"; };
   const friendName = id => { const f = getFriend(id); return f ? f.name : "External"; };
   function totalAccrued() { const now = Date.now(); return round2(state.accounts.reduce((s, a) => s + accruedInterest(a, now), 0)); }
@@ -1179,6 +1270,18 @@ script
     '<div class="friend"><span class="avatar" style="background:' + f.color + '">' + initials(f.name) + '</span><div class="friend-main"><div class="friend-name">' + esc(f.name) + '</div><div class="friend-handle">' + esc(f.handle) + '</div></div><a class="btn small ghost" href="#friend/' + f.id + '">Edit</a> <a class="btn small" href="#send?to=' + f.id + '">Send</a></div>'
    ).join("") || empty("No friends yet.");
   }
+  function renderRequests() {
+   const list = $("#requests-list"), pending = state.requests.filter(r => r.status === "pending");
+   $("#requests-count").textContent = pending.length + " pending";
+   if (!state.requests.length) { list.innerHTML = empty("No requests yet. Companies can ask for money here — nothing is paid until you approve."); return; }
+   list.innerHTML = state.requests.slice().reverse().map(r =>
+    '<div class="loan"><div class="loan-top"><div><div class="loan-name">' + esc(r.name) + '</div><div class="loan-meta">' + esc(r.note || "Money request") + " · " + timeAgo(r.createdAt) + '</div></div><div class="loan-bal">' + money(r.amount) + "</div></div>" +
+    (r.status === "pending"
+     ? '<div class="detail-actions" style="margin-top:10px"><button class="btn primary small" data-action="approve-request" data-request="' + r.id + '">Approve</button><button class="btn ghost small" data-action="decline-request" data-request="' + r.id + '">Decline</button></div>'
+     : '<div class="loan-foot"><span class="pill' + (r.status === "paid" ? "" : " savings") + '">' + (r.status === "paid" ? "Paid" : "Declined") + "</span></div>") +
+    "</div>"
+   ).join("");
+  }
   function txMeta(t) {
    if (t.kind === "send") return { icon: "↗", desc: "Sent to " + friendName(t.to) + (t.note ? " · " + t.note : ""), sign: -1 };
    if (t.kind === "transfer") return { icon: "⇄", desc: "Transfer" + (t.note ? " · " + t.note : ""), sign: 0 };
@@ -1187,6 +1290,7 @@ script
    if (t.kind === "payment") return { icon: "✓", desc: t.note || "Loan payment", sign: -1 };
    if (t.kind === "card") return { icon: "▭", desc: t.note || "Virtual card", sign: 0 };
    if (t.kind === "deposit") return { icon: "↓", desc: t.note || ("Deposit · " + accountName(t.to)), sign: 1 };
+   if (t.kind === "request") return { icon: "!", desc: t.note || "Money request", sign: t.amount ? -1 : 0 };
    return { icon: "•", desc: t.note || t.kind, sign: 1 };
   }
   function timeAgo(ts) {
@@ -1206,7 +1310,7 @@ script
     return '<div class="tx"><span class="tx-ico">' + m.icon + '</span><div class="tx-main"><div class="tx-desc">' + esc(m.desc) + '</div><div class="tx-time">' + timeAgo(t.ts) + "</div></div>" + amt + "</div>";
    }).join("");
   }
-  function render() { renderGreeting(); renderTotals(); renderAccounts(); renderCards(); renderLoans(); renderFriends(); renderActivity(); }
+  function render() { renderGreeting(); renderTotals(); renderAccounts(); renderCards(); renderLoans(); renderFriends(); renderRequests(); renderActivity(); }
   function renderGreeting() {
    const h = new Date().getHours();
    const part = h < 5 ? "Up late" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
@@ -1259,6 +1363,7 @@ script
    "deposit": { account: "deposit-account", amount: "deposit-amount" },
    "apply-loan": { amount: "loan-amount", term: "loan-term", purpose: "loan-purpose" },
    "new-card": { nickname: "card-nickname", limit: "card-limit", color: "card-color" },
+   "new-request": { name: "request-name", amount: "request-amount", note: "request-note" },
    "loan": { from: "pay-account", amount: "pay-amount" }
   };
   let view = null, viewDefaults = {};
@@ -1429,6 +1534,14 @@ script
     commit('Card "' + nick + '" is ready to use');
     return closeAndClear();
    }
+   if (name === "new-request") {
+    const nm = val("request-name").trim() || "Requester";
+    const amount = round2(parseFloat(val("request-amount")));
+    if (!(amount > 0)) return fail("Enter an amount");
+    append({ type: "request", name: nm, amount, note: val("request-note").trim() });
+    commit(nm + " requested " + money(amount));
+    return closeAndClear();
+   }
    if (name === "pay-loan") {
     const loanId = val("pay-loan-id"), loan = getLoan(loanId), acc = getAccount(val("pay-account")), amount = round2(parseFloat(val("pay-amount")));
     if (!loan) return fail("Loan not found");
@@ -1465,6 +1578,20 @@ script
    toast("Closed " + a.name, { label: "Undo", fn: undoLast(len) });
   }
   function clearActivity() { append({ type: "clearActivity" }); commit("Activity cleared"); }
+  function approveRequest(id) {
+   const r = getRequest(id);
+   if (!r || r.status !== "pending") return;
+   const acc = state.accounts.find(a => a.type === "checking" && a.balance >= r.amount) || state.accounts.find(a => a.balance >= r.amount);
+   if (!acc) return fail("Not enough money to approve " + money(r.amount));
+   const len = append({ type: "approveRequest", request: id, from: acc.id });
+   toast("Paid " + money(r.amount) + " to " + r.name, { label: "Undo", fn: undoLast(len) });
+  }
+  function declineRequest(id) {
+   const r = getRequest(id);
+   if (!r || r.status !== "pending") return;
+   const len = append({ type: "declineRequest", request: id });
+   toast("Declined " + r.name + "'s request", { label: "Undo", fn: undoLast(len) });
+  }
   function resetAll() {
    if (!confirm("Reset Bank of Breck and erase all local data?")) return;
    txLog = []; overrideSeed = false; refresh(); closeAndClear(); toast("Fresh start");
@@ -1551,7 +1678,7 @@ script
   }
   function route() {
    const r = parseHash();
-   const sections = { dashboard: "top", accounts: "sec-accounts", cards: "sec-cards", loans: "sec-loans", friends: "sec-friends", activity: "sec-activity" };
+   const sections = { dashboard: "top", accounts: "sec-accounts", cards: "sec-cards", loans: "sec-loans", requests: "sec-requests", friends: "sec-friends", activity: "sec-activity" };
    const p = r.path === "" ? "dashboard" : r.path;
    if (Object.prototype.hasOwnProperty.call(sections, p)) {
     closeModals();
@@ -1564,6 +1691,7 @@ script
    if (p === "new-account") return openModal("new-account");
    if (p === "apply-loan") return openModal("apply-loan");
    if (p === "new-card") return openModal("new-card");
+   if (p === "new-request") return openModal("new-request");
    if (p === "name") return openModal("name");
    if (p === "friend") { editingFriend = r.arg; return openModal("friend", r.params, { path: "friend", arg: r.arg, key: "friend" }); }
    if (p === "transfer") return openModal("transfer", r.params);
@@ -1587,6 +1715,8 @@ script
    if (el) {
     const action = el.getAttribute("data-action");
     if (action === "cancel-card") { e.preventDefault(); e.stopPropagation(); return cancelCard(el.getAttribute("data-card")); }
+    if (action === "approve-request") { e.preventDefault(); return approveRequest(el.getAttribute("data-request")); }
+    if (action === "decline-request") { e.preventDefault(); return declineRequest(el.getAttribute("data-request")); }
     if (action === "close-account") { e.preventDefault(); return closeAccount(el.getAttribute("data-account")); }
     if (action === "edit-name") { e.preventDefault(); return history.pushState(null, "", location.pathname + location.search + "#name"), route(); }
     if (action === "interest") { e.preventDefault(); return collectInterest(); }
@@ -1634,3 +1764,4 @@ script
 // Permanent starter friend for everyone: add a block in Starter transactions at the top:
 //  type friend / name Sam Smith / handle @sam / color #2f9e6e  (one key per line), then run scroll build.
 // Note: new starter friends get the next id (f2, f3...), so append them after existing ones to keep share links working.
+// Requests: a company asks you for money (e.g. a subscription) and nothing is paid until you click Approve. Add one with "New request" (or #new-request); approving pays from your checking account and logs it in activity.

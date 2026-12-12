@@ -18,5 +18,19 @@
     "account": "a1",
     "amount": "740000.00",
     "note": "Opening deposit"
+  },
+  {
+    "type": "request",
+    "name": "X Premium",
+    "time": "-2d",
+    "amount": "8.00",
+    "note": "Monthly subscription"
+  },
+  {
+    "type": "request",
+    "name": "Cap.so",
+    "time": "-1d",
+    "amount": "12.00",
+    "note": "Pro plan"
   }
 ]

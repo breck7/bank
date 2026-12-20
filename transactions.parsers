@@ -1,14 +1,14 @@
 // Parsers for the starter transactions at the top of readme.scroll.
-// Each transaction is a ScrollSet concept that starts with a "type" line.
+// Each transaction is a ScrollSet concept that starts with an "action" line.
 // The lines print nothing on the page; buildConcepts turns them into bankSeed.json.
 abstractTxMeasureParser
  extends abstractStringMeasureParser
  javascript
   buildHtml() { return "" }
-txTypeParser
- cue type
+txActionParser
+ cue action
  extends abstractTxMeasureParser
- description Transaction type: openAccount, friend, card, deposit, transfer, send, loan, payment, interest, name...
+ description Transaction action: openAccount, closeAccount, addFriend, editFriend, setName, depositMoney, transferMoney, sendMoney, collectInterest, createCard, cancelCard, openLoan, payLoan, requestMoney, approveRequest, declineRequest, clearActivity
  float sortIndex 1
  boolean isMeasureRequired true
  boolean isConceptDelimiter true

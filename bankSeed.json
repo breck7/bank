@@ -1,33 +1,33 @@
 [
   {
-    "type": "openAccount",
+    "action": "openAccount",
     "name": "Everyday Checking",
     "time": "-42d",
     "kind": "checking"
   },
   {
-    "type": "friend",
+    "action": "addFriend",
     "color": "#3d6fd6",
     "name": "Breck Yunits",
     "time": "-140d",
     "handle": "@breckyunits"
   },
   {
-    "type": "deposit",
+    "action": "depositMoney",
     "time": "-42d",
     "account": "a1",
     "amount": "740000.00",
     "note": "Opening deposit"
   },
   {
-    "type": "request",
+    "action": "requestMoney",
     "name": "X Premium",
     "time": "-2d",
     "amount": "8.00",
     "note": "Monthly subscription"
   },
   {
-    "type": "request",
+    "action": "requestMoney",
     "name": "Cap.so",
     "time": "-1d",
     "amount": "12.00",

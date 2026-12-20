@@ -17,30 +17,30 @@ metaTags
 // IDs are assigned in order: accounts a1 a2..., friends f1..., cards c1..., loans l1...
 // Note: changing this list changes what existing share links point to.
 
-type openAccount
+action openAccount
 time -42d
 name Everyday Checking
 kind checking
 
-type friend
+action addFriend
 time -140d
 name Breck Yunits
 handle @breckyunits
 color #3d6fd6
 
-type deposit
+action depositMoney
 time -42d
 account a1
 amount 740000.00
 note Opening deposit
 
-type request
+action requestMoney
 time -2d
 name X Premium
 amount 8.00
 note Monthly subscription
 
-type request
+action requestMoney
 time -1d
 name Cap.so
 amount 12.00
@@ -206,6 +206,9 @@ css
  .toast button{color:#8fe3bf;font-weight:700;font-size:13.5px}
  footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);font-size:12.5px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
  footer .spacer{flex:1}
+ /* ===== file drop overlay ===== */
+ .drop-overlay{position:fixed;inset:12px;z-index:200;display:none;place-items:center;border:2.5px dashed var(--accent);border-radius:var(--radius);background:rgba(226,245,236,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--accent-dark);font-weight:700;font-size:18px;letter-spacing:-.01em;pointer-events:none}
+ body.drag-over .drop-overlay{display:grid}
  /* ===== responsive ===== */
  @media(max-width:940px){.row{grid-template-columns:minmax(0,1fr)}.c4,.c5,.c7,.c8,.c12{grid-column:auto}}
  @media(max-width:820px){.navlinks{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:60;margin:0;padding:6px 4px;justify-content:space-around;background:rgba(255,254,251,.97);backdrop-filter:blur(12px);border-top:1px solid var(--line)}.navlinks a{flex:1;text-align:center;padding:7px 2px;font-size:12px}body{padding-bottom:70px}.total{font-size:clamp(34px,10vw,44px)}}
@@ -958,20 +961,69 @@ script
    return o;
   }
   function parseLog(text) {
-   return String(text || "").split(/\n[ \t]*\n/).map(parseBlock).filter(o => o.type);
+   return String(text || "").split(/\n[ \t]*\n/).map(parseBlock).filter(o => o.action);
   }
-  // Used by the history editor: a block with lines but no type is an error, not a silent drop.
+  // Used by the history editor: a block with lines but no action is an error, not a silent drop.
   function parseLogStrict(text) {
    const txs = [];
    String(text || "").split(/\n[ \t]*\n/).forEach(block => {
     const o = parseBlock(block);
     if (!Object.keys(o).length) return;
-    if (!o.type) throw new Error("Transaction " + (txs.length + 1) + " is missing a type");
+    if (!o.action) throw new Error("Transaction " + (txs.length + 1) + " is missing an action");
     txs.push(o);
    });
    return txs;
   }
-  const serializeTx = t => ["type", "time"].concat(Object.keys(t).filter(k => k !== "type" && k !== "time")).filter(k => t[k] !== undefined && t[k] !== null && t[k] !== "").map(k => k + " " + String(t[k]).replace(/[\r\n]+/g, " ")).join("\n");
+  const TZ_LABELS = { "Pacific/Honolulu": "Hawaii", "America/Anchorage": "Alaska", "America/Los_Angeles": "Pacific", "America/Denver": "Mountain", "America/Phoenix": "Mountain", "America/Chicago": "Central", "America/New_York": "Eastern" };
+  const TZ_OFFSETS = { hawaii: -10, hst: -10, alaska: -9, akst: -9, akdt: -8, pst: -8, pacific: -8, pdt: -7, mst: -7, mountain: -7, mdt: -6, cst: -6, central: -6, cdt: -5, est: -5, eastern: -5, edt: -4, utc: 0, gmt: 0, z: 0 };
+  function localTzLabel(d) {
+   try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (tz && TZ_LABELS[tz]) return TZ_LABELS[tz];
+    const parts = new Intl.DateTimeFormat("en-US", { timeZoneName: "short" }).formatToParts(d);
+    const z = parts.find(p => p.type === "timeZoneName");
+    if (z && z.value) return z.value;
+   } catch (e) {}
+   return "";
+  }
+  function formatHumanTime(ms) {
+   const d = new Date(Number(ms) || 0);
+   if (isNaN(d.getTime())) return String(ms || "");
+   let h = d.getHours();
+   const ap = h >= 12 ? "pm" : "am";
+   h = h % 12 || 12;
+   const m = String(d.getMinutes()).padStart(2, "0");
+   const tz = localTzLabel(d);
+   return (d.getMonth() + 1) + "/" + d.getDate() + "/" + String(d.getFullYear()).slice(-2) + " " + h + ":" + m + ap + (tz ? " " + tz : "");
+  }
+  function parseTime(v, fallback) {
+   if (typeof v === "number" && isFinite(v)) return v < 1e11 ? v * 1000 : v;
+   const str = String(v == null ? "" : v).trim();
+   if (!str) return fallback || 0;
+   if (/^-?\d+(?:\.\d+)?$/.test(str)) { const n = Number(str); return n < 1e11 ? n * 1000 : n; }
+   const rel = str.match(/^([+-]?\d+(?:\.\d+)?)([dhms])$/i);
+   if (rel) return Math.round((fallback || Date.now()) + Number(rel[1]) * { d: DAY, h: 3600000, m: 60000, s: 1000 }[rel[2].toLowerCase()]);
+   const us = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:[,\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?)?(?:\s+([A-Za-z][A-Za-z0-9/_+-]*))?$/i);
+   if (us) {
+    let yr = Number(us[3]);
+    if (us[3].length === 2) yr += yr < 70 ? 2000 : 1900;
+    const mo = Number(us[1]) - 1, dy = Number(us[2]);
+    let hr = us[4] != null ? Number(us[4]) : 0;
+    const mn = us[5] != null ? Number(us[5]) : 0, sc = us[6] != null ? Number(us[6]) : 0;
+    const ap = us[7] ? us[7].toLowerCase() : "";
+    if (ap === "pm" && hr < 12) hr += 12;
+    else if (ap === "am" && hr === 12) hr = 0;
+    const tzKey = us[8] ? us[8].toLowerCase() : "";
+    if (tzKey && Object.prototype.hasOwnProperty.call(TZ_OFFSETS, tzKey)) {
+     return Date.UTC(yr, mo, dy, hr, mn, sc) - TZ_OFFSETS[tzKey] * 3600000;
+    }
+    return new Date(yr, mo, dy, hr, mn, sc).getTime();
+   }
+   const parsed = Date.parse(str);
+   if (!isNaN(parsed)) return parsed;
+   return fallback || 0;
+  }
+  const serializeTx = t => ["action", "time"].concat(Object.keys(t).filter(k => k !== "action" && k !== "time")).filter(k => t[k] !== undefined && t[k] !== null && t[k] !== "").map(k => k + " " + String(t[k]).replace(/[\r\n]+/g, " ")).join("\n");
   const logToText = txs => txs.map(serializeTx).join("\n\n") + "\n";
   function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -995,53 +1047,50 @@ script
    const s = { version: 2, holder: "", accounts: [], friends: [], loans: [], cards: [], requests: [], transactions: [], settings: {} };
    const n = { a: 0, f: 0, c: 0, l: 0, r: 0 };
    const find = (list, id) => list.find(x => x.id === id);
+   const LEGACY_ACTIONS = { name: "setName", friend: "addFriend", deposit: "depositMoney", transfer: "transferMoney", send: "sendMoney", interest: "collectInterest", card: "createCard", loan: "openLoan", payment: "payLoan", request: "requestMoney" };
    txs.forEach((t, i) => {
-    const r = rng(hashStr(i + "|" + t.type + "|" + (t.name || t.nickname || "")));
+    const act = LEGACY_ACTIONS[t.action] || t.action;
+    const r = rng(hashStr(i + "|" + act + "|" + (t.name || t.nickname || "")));
     const dg = k => Array.from({ length: k }, () => Math.floor(r() * 10)).join("");
-    const ts = Number(t.time) || 0, amt = round2(t.amount);
+    const ts = parseTime(t.time, 0), amt = round2(t.amount);
     const log = o => s.transactions.unshift(Object.assign({ id: "t" + (i + 1), ts }, o));
     const a = find(s.accounts, t.account), from = find(s.accounts, t.from);
-    if (t.type === "name") s.holder = t.name || "";
-    else if (t.type === "friend") s.friends.push({ id: "f" + (++n.f), name: t.name || "Friend", handle: t.handle || "", color: t.color || "#3d6fd6" });
-    else if (t.type === "editFriend") { const f = find(s.friends, t.friend); if (f) { if (t.name) f.name = t.name; if (t.handle != null) f.handle = t.handle; } }
-    else if (t.type === "openAccount") { const kind = t.kind === "savings" ? "savings" : "checking"; s.accounts.push({ id: "a" + (++n.a), name: t.name || (kind === "savings" ? "Savings" : "Checking"), type: kind, number: t.number || dg(4), balance: 0, rate: kind === "savings" ? 0.0425 : 0.001, createdAt: ts, lastAccrued: Number(t.accruedFrom) || ts }); }
-    else if (t.type === "closeAccount") { if (a && a.balance <= 0.01) s.accounts.splice(s.accounts.indexOf(a), 1); }
-    else if (t.type === "deposit") { if (a && amt > 0) { a.balance = round2(a.balance + amt); log({ kind: "deposit", amount: amt, to: a.id, note: t.note || ("Deposit · " + a.name) }); } }
-    else if (t.type === "transfer") { const to = find(s.accounts, t.to); if (from && to && from !== to && amt > 0 && from.balance >= amt) { from.balance = round2(from.balance - amt); to.balance = round2(to.balance + amt); log({ kind: "transfer", amount: amt, from: from.id, to: to.id, note: t.note || to.name }); } }
-    else if (t.type === "send") { const f = find(s.friends, t.to); if (from && f && amt > 0 && from.balance >= amt) { from.balance = round2(from.balance - amt); log({ kind: "send", amount: amt, from: from.id, to: f.id, note: t.note || "" }); } }
-    else if (t.type === "interest") { let total = 0; s.accounts.forEach(x => { if (x.type !== "savings") return; const g = accruedInterest(x, ts); if (g > 0) { x.balance = round2(x.balance + g); total += g; log({ kind: "interest", amount: g, to: x.id, note: "Interest · " + x.name }); } x.lastAccrued = ts; }); }
-    else if (t.type === "card") { const nick = t.nickname || "Virtual card"; const c = { id: "c" + (++n.c), nickname: nick, number: t.number || dg(16), expiry: expiryFrom(ts), cvv: dg(3), limit: round2(t.limit) || 500, status: "active", createdAt: ts, gradient: GRADIENTS[(parseInt(t.color) || 0) % GRADIENTS.length], spent: 0 }; s.cards.push(c); if (!t.quiet) log({ kind: "card", amount: 0, to: c.id, note: 'Created card "' + nick + '"' }); }
-    else if (t.type === "cancelCard") { const c = find(s.cards, t.card); if (c && c.status === "active") { c.status = "canceled"; log({ kind: "card", amount: 0, to: c.id, note: 'Canceled card "' + c.nickname + '"' }); } }
-    else if (t.type === "loan") { if (amt > 0) { const term = parseInt(t.term) || 24, apr = loanApr(amt, term), purpose = t.purpose || "Personal loan"; const dest = s.accounts.find(x => x.type === "checking") || s.accounts[0]; const l = { id: "l" + (++n.l), name: purpose, principal: amt, apr, termMonths: term, balance: amt, status: "active", createdAt: ts, payments: [] }; s.loans.push(l); if (dest) dest.balance = round2(dest.balance + amt); log({ kind: "loan", amount: amt, to: dest ? dest.id : null, note: purpose + " · " + (apr * 100).toFixed(1) + "% APR" }); } }
-    else if (t.type === "payment") { const l = find(s.loans, t.loan); if (l && l.status !== "paid" && from && amt > 0) { const pay = Math.min(amt, l.balance); if (from.balance >= pay) { from.balance = round2(from.balance - pay); l.balance = round2(l.balance - pay); l.payments.push({ ts, amount: pay }); if (l.balance <= 0.005) { l.balance = 0; l.status = "paid"; } log({ kind: "payment", amount: pay, from: from.id, to: l.id, note: "Payment · " + l.name }); } } }
-    else if (t.type === "request") { if (amt > 0) s.requests.push({ id: "r" + (++n.r), name: t.name || "Requester", amount: amt, note: t.note || "", status: "pending", createdAt: ts }); }
-    else if (t.type === "approveRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending" && from && from.balance >= rq.amount) { from.balance = round2(from.balance - rq.amount); rq.status = "paid"; log({ kind: "request", amount: rq.amount, from: from.id, note: "Paid " + rq.name + (rq.note ? " · " + rq.note : "") }); } }
-    else if (t.type === "declineRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending") { rq.status = "declined"; log({ kind: "request", amount: 0, note: "Declined " + rq.name }); } }
-    else if (t.type === "clearActivity") s.transactions = [];
+    if (act === "setName") s.holder = t.name || "";
+    else if (act === "addFriend") s.friends.push({ id: "f" + (++n.f), name: t.name || "Friend", handle: t.handle || "", color: t.color || "#3d6fd6" });
+    else if (act === "editFriend") { const f = find(s.friends, t.friend); if (f) { if (t.name) f.name = t.name; if (t.handle != null) f.handle = t.handle; } }
+    else if (act === "openAccount") { const kind = t.kind === "savings" ? "savings" : "checking"; s.accounts.push({ id: "a" + (++n.a), name: t.name || (kind === "savings" ? "Savings" : "Checking"), type: kind, number: t.number || dg(4), balance: 0, rate: kind === "savings" ? 0.0425 : 0.001, createdAt: ts, lastAccrued: t.accruedFrom ? parseTime(t.accruedFrom, ts) : ts }); }
+    else if (act === "closeAccount") { if (a && a.balance <= 0.01) s.accounts.splice(s.accounts.indexOf(a), 1); }
+    else if (act === "depositMoney") { if (a && amt > 0) { a.balance = round2(a.balance + amt); log({ kind: "deposit", amount: amt, to: a.id, note: t.note || ("Deposit · " + a.name) }); } }
+    else if (act === "transferMoney") { const to = find(s.accounts, t.to); if (from && to && from !== to && amt > 0 && from.balance >= amt) { from.balance = round2(from.balance - amt); to.balance = round2(to.balance + amt); log({ kind: "transfer", amount: amt, from: from.id, to: to.id, note: t.note || to.name }); } }
+    else if (act === "sendMoney") { const f = find(s.friends, t.to); if (from && f && amt > 0 && from.balance >= amt) { from.balance = round2(from.balance - amt); log({ kind: "send", amount: amt, from: from.id, to: f.id, note: t.note || "" }); } }
+    else if (act === "collectInterest") { let total = 0; s.accounts.forEach(x => { if (x.type !== "savings") return; const g = accruedInterest(x, ts); if (g > 0) { x.balance = round2(x.balance + g); total += g; log({ kind: "interest", amount: g, to: x.id, note: "Interest · " + x.name }); } x.lastAccrued = ts; }); }
+    else if (act === "createCard") { const nick = t.nickname || "Virtual card"; const c = { id: "c" + (++n.c), nickname: nick, number: t.number || dg(16), expiry: expiryFrom(ts), cvv: dg(3), limit: round2(t.limit) || 500, status: "active", createdAt: ts, gradient: GRADIENTS[(parseInt(t.color) || 0) % GRADIENTS.length], spent: 0 }; s.cards.push(c); if (!t.quiet) log({ kind: "card", amount: 0, to: c.id, note: 'Created card "' + nick + '"' }); }
+    else if (act === "cancelCard") { const c = find(s.cards, t.card); if (c && c.status === "active") { c.status = "canceled"; log({ kind: "card", amount: 0, to: c.id, note: 'Canceled card "' + c.nickname + '"' }); } }
+    else if (act === "openLoan") { if (amt > 0) { const term = parseInt(t.term) || 24, apr = loanApr(amt, term), purpose = t.purpose || "Personal loan"; const dest = s.accounts.find(x => x.type === "checking") || s.accounts[0]; const l = { id: "l" + (++n.l), name: purpose, principal: amt, apr, termMonths: term, balance: amt, status: "active", createdAt: ts, payments: [] }; s.loans.push(l); if (dest) dest.balance = round2(dest.balance + amt); log({ kind: "loan", amount: amt, to: dest ? dest.id : null, note: purpose + " · " + (apr * 100).toFixed(1) + "% APR" }); } }
+    else if (act === "payLoan") { const l = find(s.loans, t.loan); if (l && l.status !== "paid" && from && amt > 0) { const pay = Math.min(amt, l.balance); if (from.balance >= pay) { from.balance = round2(from.balance - pay); l.balance = round2(l.balance - pay); l.payments.push({ ts, amount: pay }); if (l.balance <= 0.005) { l.balance = 0; l.status = "paid"; } log({ kind: "payment", amount: pay, from: from.id, to: l.id, note: "Payment · " + l.name }); } } }
+    else if (act === "requestMoney") { if (amt > 0) s.requests.push({ id: "r" + (++n.r), name: t.name || "Requester", amount: amt, note: t.note || "", status: "pending", createdAt: ts }); }
+    else if (act === "approveRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending" && from && from.balance >= rq.amount) { from.balance = round2(from.balance - rq.amount); rq.status = "paid"; log({ kind: "request", amount: rq.amount, from: from.id, note: "Paid " + rq.name + (rq.note ? " · " + rq.note : "") }); } }
+    else if (act === "declineRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending") { rq.status = "declined"; log({ kind: "request", amount: 0, note: "Declined " + rq.name }); } }
+    else if (act === "clearActivity") s.transactions = [];
     s.transactions = s.transactions.slice(0, 200);
    });
    return s;
   }
   // Starter transactions come from the ScrollSet at the top of readme.scroll (window.bankSeed).
   function seedTime(v, now) {
-   v = String(v == null ? "" : v).trim();
-   if (!v) return now;
-   const rel = v.match(/^([+-]?\d+(?:\.\d+)?)([dhms])$/);
-   if (rel) return Math.round(now + Number(rel[1]) * { d: DAY, h: 3600000, m: 60000, s: 1000 }[rel[2]]);
-   if (/^\d{4}-\d{1,2}-\d{1,2}/.test(v)) return Date.parse(v);
-   return Number(v) || now;
+   return parseTime(v, now);
   }
   function seedLog(now) {
    return (window.bankSeed || []).map(t => {
     const o = Object.assign({}, t);
-    o.time = seedTime(t.time, now);
-    if (t.accruedFrom) o.accruedFrom = seedTime(t.accruedFrom, now);
+    o.time = formatHumanTime(seedTime(t.time, now));
+    if (t.accruedFrom) o.accruedFrom = formatHumanTime(seedTime(t.accruedFrom, now));
     return o;
    });
   }
   // @@REDUCER-END
   // ===== Log <-> URL using Patch (https://breck.lol/patch.html) =====
-  // Each transaction is one Patch row: type=key=value=key=value...
+  // Each transaction is one Patch row: action=key=value=key=value...
   // "at" holds unix seconds and is only written when the time changes.
   // Rows are joined with "&", so the whole query string is the history file.
   class Patch {
@@ -1140,18 +1189,18 @@ script
   function logToPatch(txs) {
    let prev = null;
    return new Patch(txs.map(t => {
-    const row = [t.type], sec = Math.round(Number(t.time) / 1000);
+    const row = [t.action], sec = Math.round(parseTime(t.time, 0) / 1000);
     if (sec !== prev) { row.push("at", String(sec)); prev = sec; }
-    Object.keys(t).forEach(k => { const v = t[k]; if (k !== "type" && k !== "time" && v !== undefined && v !== null && v !== "") row.push(k, String(v)); });
+    Object.keys(t).forEach(k => { const v = t[k]; if (k !== "action" && k !== "time" && v !== undefined && v !== null && v !== "") row.push(k, String(v)); });
     return row;
    })).uriEncodedString;
   }
   function patchToLog(str) {
    let prev = 0;
    return new Patch(String(str || "").replace(/^\?/, "")).array.filter(r => r[0]).map(r => {
-    const t = { type: r[0] };
+    const t = { action: r[0] };
     for (let i = 1; i + 1 < r.length; i += 2) { if (r[i] === "at") prev = Number(r[i + 1]) * 1000; else t[r[i]] = r[i + 1]; }
-    t.time = prev;
+    t.time = formatHumanTime(prev);
     return t;
    });
   }
@@ -1196,7 +1245,7 @@ script
   const fail = message => toast(message);
   function refresh() { state = replay(fullLog()); render(); renderInterest(); persist(); }
   // Append transactions to the history file, then rebuild state from it.
-  function append() { const now = nowSec(); Array.from(arguments).forEach(t => txLog.push(Object.assign({ time: now }, t))); refresh(); return txLog.length; }
+  function append() { const now = formatHumanTime(nowSec()); Array.from(arguments).forEach(t => txLog.push(Object.assign({ time: now }, t))); refresh(); return txLog.length; }
   // Undo = drop the transaction from the end of the log (if it is still last).
   const undoLast = len => () => { if (txLog.length === len) { txLog.pop(); refresh(); return true; } return false; };
   function commit(message, undo) { if (message) toast(message, undo); }
@@ -1456,15 +1505,15 @@ script
     if (!nm) return fail("Enter a name or handle");
     h = h ? "@" + h : "";
     const f = getFriend(editingFriend);
-    if (f) append({ type: "editFriend", friend: f.id, name: nm, handle: h });
-    else append({ type: "friend", name: nm, handle: h, color: COLORS[state.friends.length % COLORS.length] });
+    if (f) append({ action: "editFriend", friend: f.id, name: nm, handle: h });
+    else append({ action: "addFriend", name: nm, handle: h, color: COLORS[state.friends.length % COLORS.length] });
     commit((f ? "Updated " : "Added ") + nm);
     return closeAndClear();
    }
    if (name === "name") {
     const nm = val("name-input").trim();
     if (!nm) return fail("Enter your name");
-    append({ type: "name", name: nm });
+    append({ action: "setName", name: nm });
     commit("Nice to meet you, " + nm);
     return closeAndClear();
    }
@@ -1472,9 +1521,9 @@ script
     const type = val("account-type");
     const nm = val("account-name").trim() || (type === "savings" ? "Savings" : "Checking");
     const opening = round2(parseFloat(val("account-opening")) || 0);
-    const id = "a" + (fullLog().filter(t => t.type === "openAccount").length + 1);
-    const txs = [{ type: "openAccount", name: nm, kind: type }];
-    if (opening > 0) txs.push({ type: "deposit", account: id, amount: opening, note: "Opening deposit · " + nm });
+    const id = "a" + (fullLog().filter(t => t.action === "openAccount").length + 1);
+    const txs = [{ action: "openAccount", name: nm, kind: type }];
+    if (opening > 0) txs.push({ action: "depositMoney", account: id, amount: opening, note: "Opening deposit · " + nm });
     append.apply(null, txs);
     commit("Opened " + nm + " with " + money(opening));
     return closeAndClear();
@@ -1485,7 +1534,7 @@ script
     if (from.id === to.id) return fail("Pick two different accounts");
     if (!(amount > 0)) return fail("Enter an amount greater than zero");
     if (from.balance < amount) return fail("Not enough money in " + from.name);
-    append({ type: "transfer", from: from.id, to: to.id, amount, note: val("transfer-note").trim() });
+    append({ action: "transferMoney", from: from.id, to: to.id, amount, note: val("transfer-note").trim() });
     commit("Transferred " + money(amount));
     return closeAndClear();
    }
@@ -1495,7 +1544,7 @@ script
     if (!friend) return fail("Choose a friend");
     if (!(amount > 0)) return fail("Enter an amount greater than zero");
     if (from.balance < amount) return fail("Not enough money in " + from.name);
-    append({ type: "send", from: from.id, to: friend.id, amount, note: val("send-note").trim() });
+    append({ action: "sendMoney", from: from.id, to: friend.id, amount, note: val("send-note").trim() });
     commit("Sent " + money(amount) + " to " + friend.name);
     return closeAndClear();
    }
@@ -1504,7 +1553,7 @@ script
     const amount = round2(parseFloat(val("deposit-amount")));
     if (!acc) return fail("Choose an account");
     if (!(amount > 0)) return fail("Enter an amount");
-    append({ type: "deposit", account: acc.id, amount });
+    append({ action: "depositMoney", account: acc.id, amount });
     commit("Added " + money(amount) + " to " + acc.name);
     return closeAndClear();
    }
@@ -1514,14 +1563,14 @@ script
     const purpose = val("loan-purpose").trim() || "Personal loan";
     if (!(amount > 0)) return fail("Enter a loan amount");
     const apr = loanApr(amount, term);
-    append({ type: "loan", amount, term, purpose });
+    append({ action: "openLoan", amount, term, purpose });
     commit("Approved " + money(amount) + " at " + (apr * 100).toFixed(1) + "% APR");
     return closeAndClear();
    }
    if (name === "new-card") {
     const nick = val("card-nickname").trim() || "Virtual card";
     const limit = round2(parseFloat(val("card-limit")) || 500);
-    append({ type: "card", nickname: nick, limit, color: parseInt(val("card-color")) || 0 });
+    append({ action: "createCard", nickname: nick, limit, color: parseInt(val("card-color")) || 0 });
     commit('Card "' + nick + '" is ready to use');
     return closeAndClear();
    }
@@ -1529,7 +1578,7 @@ script
     const nm = val("request-name").trim() || "Requester";
     const amount = round2(parseFloat(val("request-amount")));
     if (!(amount > 0)) return fail("Enter an amount");
-    append({ type: "request", name: nm, amount, note: val("request-note").trim() });
+    append({ action: "requestMoney", name: nm, amount, note: val("request-note").trim() });
     commit(nm + " requested " + money(amount));
     return closeAndClear();
    }
@@ -1540,7 +1589,7 @@ script
     if (!acc) return fail("Choose an account");
     if (!(amount > 0)) return fail("Enter a payment amount");
     if (acc.balance < Math.min(amount, loan.balance)) return fail("Not enough money in " + acc.name);
-    append({ type: "payment", loan: loanId, from: acc.id, amount });
+    append({ action: "payLoan", loan: loanId, from: acc.id, amount });
     commit("Payment made");
     return openLoanDetail(loanId);
    }
@@ -1549,13 +1598,13 @@ script
   function collectInterest() {
    const total = totalAccrued();
    if (!total) return fail("No interest to collect yet");
-   append({ type: "interest" });
+   append({ action: "collectInterest" });
    commit("Collected " + money(total) + " in interest");
   }
   function cancelCard(id) {
    const c = getCard(id);
    if (!c || c.status !== "active") return;
-   const len = append({ type: "cancelCard", card: id });
+   const len = append({ action: "cancelCard", card: id });
    if ($("#modal-detail").classList.contains("open")) openCardDetail(id);
    const undo = undoLast(len);
    toast('Canceled "' + c.nickname + '"', { label: "Undo", fn: () => { if (undo()) toast('Restored "' + c.nickname + '"'); } });
@@ -1564,23 +1613,23 @@ script
    const a = getAccount(id);
    if (!a) return;
    if (a.balance > 0.01) return fail("Move the money out first");
-   const len = append({ type: "closeAccount", account: id });
+   const len = append({ action: "closeAccount", account: id });
    closeAndClear();
    toast("Closed " + a.name, { label: "Undo", fn: undoLast(len) });
   }
-  function clearActivity() { append({ type: "clearActivity" }); commit("Activity cleared"); }
+  function clearActivity() { append({ action: "clearActivity" }); commit("Activity cleared"); }
   function approveRequest(id) {
    const r = getRequest(id);
    if (!r || r.status !== "pending") return;
    const acc = state.accounts.find(a => a.type === "checking" && a.balance >= r.amount) || state.accounts.find(a => a.balance >= r.amount);
    if (!acc) return fail("Not enough money to approve " + money(r.amount));
-   const len = append({ type: "approveRequest", request: id, from: acc.id });
+   const len = append({ action: "approveRequest", request: id, from: acc.id });
    toast("Paid " + money(r.amount) + " to " + r.name, { label: "Undo", fn: undoLast(len) });
   }
   function declineRequest(id) {
    const r = getRequest(id);
    if (!r || r.status !== "pending") return;
-   const len = append({ type: "declineRequest", request: id });
+   const len = append({ action: "declineRequest", request: id });
    toast("Declined " + r.name + "'s request", { label: "Undo", fn: undoLast(len) });
   }
   function resetAll() {
@@ -1591,6 +1640,7 @@ script
   const EDIT_KEY = "bankOfBreck.historyEditable";
   const isHistoryEditable = () => { try { return localStorage.getItem(EDIT_KEY) === "1"; } catch (e) { return false; } };
   const setHistoryEditable = on => { try { if (on) localStorage.setItem(EDIT_KEY, "1"); else localStorage.removeItem(EDIT_KEY); } catch (e) {} };
+  let historyNewestFirst = true;
   let historyTimer = null;
   function showHistoryError(msg) {
    const el = $("#history-error");
@@ -1598,46 +1648,74 @@ script
    el.textContent = msg || "";
    el.style.display = msg ? "block" : "none";
   }
-  function applyHistoryEdit(text) {
+  function applyHistoryEdit(text, reversed) {
    let txs;
    try { txs = parseLogStrict(text); }
-   catch (e) { showHistoryError(e.message || "Could not parse this history file"); return; }
+   catch (e) { const msg = e.message || "Could not parse this transactions file"; showHistoryError(msg); return msg; }
+   if (reversed) txs.reverse();
    const prevLog = txLog, prevOverride = overrideSeed, prevState = state;
    txLog = txs;
    overrideSeed = true;
    try {
     refresh();
     showHistoryError("");
+    return "";
    } catch (e) {
     txLog = prevLog;
     overrideSeed = prevOverride;
     state = prevState;
-    showHistoryError(e.message || "Could not replay this history file");
+    const msg = e.message || "Could not replay this transactions file";
+    showHistoryError(msg);
+    return msg;
    }
+  }
+  function importTransactionsFile(file) {
+   if (!file) return;
+   file.text().then(text => {
+    const err = applyHistoryEdit(text, false);
+    if (err) { fail(err); return; }
+    if (view && view.key === "history") fillHistoryBody();
+    toast("Loaded " + file.name);
+   }).catch(() => fail("Could not read " + file.name));
   }
   function fillHistoryBody() {
    const editable = isHistoryEditable();
+   const displayLog = historyNewestFirst ? fullLog().slice().reverse() : fullLog();
    const box = "max-height:50vh;overflow:auto;font-size:12px;line-height:1.45;white-space:pre-wrap;background:var(--surface-2);padding:12px;border-radius:11px;margin:12px 0;width:100%;box-sizing:border-box;font-family:var(--mono)";
    $("#detail-body").innerHTML =
-    '<p class="muted">Every change is a transaction in this ScrollSet. The whole history lives in the URL and is replayed on load.</p>' +
-    '<label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;user-select:none"><input type="checkbox" id="history-editable"' + (editable ? " checked" : "") + "> Editable</label>" +
+    '<p class="muted">Bank of Breck powered by ScrollSets. Here is yours.</p>' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px"><label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;user-select:none"><input type="checkbox" id="history-editable"' + (editable ? " checked" : "") + '> Editable</label><button type="button" class="btn ghost small" id="history-order">' + (historyNewestFirst ? "Newest up top ↕" : "Oldest up top ↕") + "</button></div>" +
     '<p id="history-error" style="display:none;color:var(--danger);font-size:13px;margin:8px 0 0"></p>' +
     (editable
-      ? '<textarea id="history-text" spellcheck="false" style="' + box + ';border:1px solid var(--line-2);min-height:240px;resize:vertical">' + esc(logToText(fullLog())) + "</textarea>"
-      : '<pre style="' + box + '">' + esc(logToText(fullLog())) + "</pre>") +
-    '<div class="detail-actions"><button class="btn small" data-action="download-log">Download bank.scroll</button><button class="btn ghost small" data-action="close">Close</button></div>';
+      ? '<textarea id="history-text" spellcheck="false" style="' + box + ';border:1px solid var(--line-2);min-height:240px;resize:vertical">' + esc(logToText(displayLog)) + "</textarea>"
+      : '<pre style="' + box + '">' + esc(logToText(displayLog)) + "</pre>") +
+    '<p class="muted" style="font-size:12.5px;margin:0 0 10px">You can also drag and drop a transactions file anywhere on the page.</p>' +
+    '<div class="detail-actions"><button class="btn small" data-action="download-log">Download transactions.scroll</button><button class="btn small" data-action="upload-log">Upload transactions.scroll</button><input type="file" id="history-file-input" accept=".scroll,.txt,text/plain" style="display:none"><button class="btn ghost small" data-action="close">Close</button></div>';
    const toggle = $("#history-editable");
    if (toggle) toggle.addEventListener("change", () => {
     const ta = $("#history-text");
     if (historyTimer) { clearTimeout(historyTimer); historyTimer = null; }
-    if (ta) applyHistoryEdit(ta.value);
+    if (ta) applyHistoryEdit(ta.value, historyNewestFirst);
     setHistoryEditable(toggle.checked);
+    fillHistoryBody();
+   });
+   const orderBtn = $("#history-order");
+   if (orderBtn) orderBtn.addEventListener("click", () => {
+    const ta = $("#history-text");
+    if (historyTimer) { clearTimeout(historyTimer); historyTimer = null; }
+    if (ta) applyHistoryEdit(ta.value, historyNewestFirst);
+    historyNewestFirst = !historyNewestFirst;
     fillHistoryBody();
    });
    const ta = $("#history-text");
    if (ta) ta.addEventListener("input", () => {
     clearTimeout(historyTimer);
-    historyTimer = setTimeout(() => applyHistoryEdit(ta.value), 300);
+    historyTimer = setTimeout(() => applyHistoryEdit(ta.value, historyNewestFirst), 300);
+   });
+   const fi = $("#history-file-input");
+   if (fi) fi.addEventListener("change", () => {
+    if (fi.files && fi.files[0]) importTransactionsFile(fi.files[0]);
+    fi.value = "";
    });
   }
   function openHistory() {
@@ -1648,9 +1726,40 @@ script
   function downloadLog() {
    const url = URL.createObjectURL(new Blob([logToText(fullLog())], { type: "text/plain" }));
    const link = document.createElement("a");
-   link.href = url; link.download = "bank.scroll"; document.body.appendChild(link); link.click(); link.remove();
+   link.href = url; link.download = "transactions.scroll"; document.body.appendChild(link); link.click(); link.remove();
    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+  // ===== Drag and drop a transactions file anywhere on the page =====
+  const dropOverlay = document.createElement("div");
+  dropOverlay.className = "drop-overlay";
+  dropOverlay.textContent = "Drop transactions file to load";
+  document.body.appendChild(dropOverlay);
+  let dragDepth = 0;
+  const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files");
+  window.addEventListener("dragenter", e => {
+   if (!hasFiles(e)) return;
+   e.preventDefault();
+   dragDepth++;
+   document.body.classList.add("drag-over");
+  });
+  window.addEventListener("dragover", e => {
+   if (!hasFiles(e)) return;
+   e.preventDefault();
+   e.dataTransfer.dropEffect = "copy";
+  });
+  window.addEventListener("dragleave", e => {
+   if (!hasFiles(e)) return;
+   dragDepth = Math.max(0, dragDepth - 1);
+   if (dragDepth === 0) document.body.classList.remove("drag-over");
+  });
+  window.addEventListener("drop", e => {
+   if (!hasFiles(e)) return;
+   e.preventDefault();
+   dragDepth = 0;
+   document.body.classList.remove("drag-over");
+   const file = e.dataTransfer.files && e.dataTransfer.files[0];
+   if (file) importTransactionsFile(file);
+  });
   // ===== Routing: deep links for every view =====
   function parseHash() {
    const raw = location.hash.replace(/^#\/?/, "");
@@ -1714,6 +1823,7 @@ script
     if (action === "toast-undo") { e.preventDefault(); return runUndo(); }
     if (action === "reset") { e.preventDefault(); return resetAll(); }
     if (action === "download-log") { e.preventDefault(); return downloadLog(); }
+    if (action === "upload-log") { e.preventDefault(); const fi = $("#history-file-input"); if (fi) fi.click(); return; }
     if (action === "clear-activity") { e.preventDefault(); return clearActivity(); }
     if (action === "close") { e.preventDefault(); return closeAndClear(); }
    }
@@ -1753,6 +1863,6 @@ script
 // Add a friend: click "Add friend" on the Friends card (or open #friend). Name + handle; "@" is added for you.
 // Edit a friend: click "Edit" next to them (or open #friend/f2). Saved as an editFriend transaction in the URL.
 // Permanent starter friend for everyone: add a block in Starter transactions at the top:
-//  type friend / name Sam Smith / handle @sam / color #2f9e6e  (one key per line), then run scroll build.
+//  action addFriend / name Sam Smith / handle @sam / color #2f9e6e  (one key per line), then run scroll build.
 // Note: new starter friends get the next id (f2, f3...), so append them after existing ones to keep share links working.
 // Requests: a company asks you for money (e.g. a subscription) and nothing is paid until you click Approve. Add one with "New request" (or #new-request); approving pays from your checking account and logs it in activity.

@@ -1144,14 +1144,82 @@ body.drag-over .drop-overlay{display:grid}
    return msg;
   }
  }
+ const VALID_ACTIONS = new Set(["createFile", "setName", "addFriend", "editFriend", "openAccount", "closeAccount", "depositMoney", "transferMoney", "sendMoney", "collectInterest", "createCard", "cancelCard", "openLoan", "payLoan", "requestMoney", "approveRequest", "declineRequest", "clearActivity"]);
+ const AMOUNT_ACTIONS = new Set(["depositMoney", "transferMoney", "sendMoney", "openLoan", "payLoan", "requestMoney"]);
+ const BINARY_EXT_RE = /\.(mp4|mov|m4v|mkv|avi|webm|wmv|flv|mp3|wav|m4a|flac|ogg|png|jpe?g|gif|webp|heic|svg|bmp|ico|pdf|zip|gz|tar|dmg|pkg|exe|app|docx?|xlsx?|pptx?)$/i;
+ const MAX_TX_FILE_BYTES = 5 * 1024 * 1024;
+ function showImportErrorModal(message, detail, showExample) {
+  $("#detail-title").textContent = "Couldn’t load transactions file";
+  $("#detail-body").innerHTML =
+   '<p style="margin:0 0 10px">' + esc(message) + "</p>" +
+   (detail ? '<p class="muted" style="font-size:13px;margin:0 0 12px">' + esc(detail) + "</p>" : "") +
+   (showExample
+    ? '<p class="muted" style="font-size:12.5px;margin:0 0 6px">A transactions file is plain text with blocks separated by blank lines, each starting with <code>action</code>:</p>' +
+      '<pre style="font-size:12px;line-height:1.45;background:var(--surface-2);padding:10px 12px;border-radius:10px;margin:0 0 14px;font-family:var(--mono);overflow:auto">action createFile\ntime 12/20/26 5:27am Hawaii\n\naction openAccount\nname Everyday Checking\nkind checking</pre>'
+    : "") +
+   '<div class="detail-actions"><button class="btn small" data-action="close">Close</button></div>';
+  openModal("detail");
+ }
+ function validateTransactionsText(text) {
+  const str = String(text || "");
+  if (!str.trim()) return { error: "Nothing to load — the content is empty.", showExample: true };
+  if (str.indexOf("\0") !== -1) return { error: "This looks like a binary file, not a plain-text transactions file.", showExample: true };
+  const sample = str.slice(0, 4000);
+  let ctrl = 0;
+  for (let i = 0; i < sample.length; i++) {
+   const c = sample.charCodeAt(i);
+   if (c < 9 || (c > 13 && c < 32)) ctrl++;
+  }
+  if (sample.length && ctrl / sample.length > 0.05) return { error: "This looks like a binary file, not a plain-text transactions file.", showExample: true };
+  const blocks = str.replace(/\r\n?/g, "\n").split(/\n[ \t]*\n/).map(parseBlock).filter(o => Object.keys(o).length);
+  if (!blocks.length) return { error: "This does not look like a transactions file.", showExample: true };
+  const hasAnyAction = blocks.some(o => o.action);
+  if (!hasAnyAction) return { error: "This does not look like a transactions file.", detail: "No transaction blocks started with an \"action\" line.", showExample: true };
+  const errors = [];
+  blocks.forEach((o, i) => {
+   const num = i + 1;
+   if (!o.action) { errors.push("Transaction " + num + " is missing an \"action\" line."); return; }
+   if (!VALID_ACTIONS.has(o.action)) { errors.push("Transaction " + num + " has unknown action \"" + o.action + "\"."); return; }
+   if (AMOUNT_ACTIONS.has(o.action) && o.amount !== undefined && o.amount !== "") {
+    const amt = Number(o.amount);
+    if (!isFinite(amt) || amt <= 0) errors.push("Transaction " + num + " (" + o.action + ") has an invalid amount \"" + o.amount + "\".");
+   }
+  });
+  if (errors.length) {
+   const summary = errors.slice(0, 3).join(" ") + (errors.length > 3 ? " (+" + (errors.length - 3) + " more)" : "");
+   return { error: "Found " + (errors.length === 1 ? "an error" : errors.length + " errors") + " in the transactions content.", detail: summary, showExample: false };
+  }
+  try { replay(blocks); }
+  catch (e) { return { error: "Could not replay these transactions.", detail: e.message || String(e), showExample: false }; }
+  return { txs: blocks };
+ }
+ function importTransactionsText(text, labelText) {
+  const res = validateTransactionsText(text);
+  if (res.error) { showImportErrorModal(res.error, res.detail, res.showExample); return; }
+  txLog = res.txs;
+  overrideSeed = true;
+  refresh();
+  if (view && view.key === "history") fillHistoryBody();
+  toast("Loaded " + (labelText || "transactions"));
+ }
  function importTransactionsFile(file) {
   if (!file) return;
-  file.text().then(text => {
-   const err = applyHistoryEdit(text, false);
-   if (err) { fail(err); return; }
-   if (view && view.key === "history") fillHistoryBody();
-   toast("Loaded " + file.name);
-  }).catch(() => fail("Could not read " + file.name));
+  const mime = String(file.type || "").toLowerCase();
+  const name = file.name || "file";
+  if (mime && (mime.startsWith("video/") || mime.startsWith("audio/") || mime.startsWith("image/") || mime === "application/pdf" || mime.includes("zip") || mime.includes("octet-stream")) && !/\.(scroll|txt)$/i.test(name)) {
+   const kind = mime.startsWith("video/") ? "a video" : mime.startsWith("audio/") ? "an audio" : mime.startsWith("image/") ? "an image" : mime === "application/pdf" ? "a PDF" : "a binary";
+   showImportErrorModal("That looks like " + kind + " file (" + name + "), not a transactions file.", "Only plain-text ScrollSet transactions files can be loaded here.", true);
+   return;
+  }
+  if (BINARY_EXT_RE.test(name)) {
+   showImportErrorModal("That looks like a media or binary file (" + name + "), not a transactions file.", "Only plain-text ScrollSet transactions files can be loaded here.", true);
+   return;
+  }
+  if (file.size > MAX_TX_FILE_BYTES) {
+   showImportErrorModal(name + " is too large (" + (file.size / (1024 * 1024)).toFixed(1) + " MB) to be a transactions file.", "Transactions files are small plain-text files.", false);
+   return;
+  }
+  file.text().then(text => importTransactionsText(text, name)).catch(() => showImportErrorModal("Could not read " + name + ".", "", false));
  }
  function fillHistoryBody() {
   const editable = isHistoryEditable();
@@ -1164,8 +1232,8 @@ body.drag-over .drop-overlay{display:grid}
    (editable
      ? '<textarea id="history-text" spellcheck="false" style="' + box + ';border:1px solid var(--line-2);min-height:240px;resize:vertical">' + esc(logToText(displayLog)) + "</textarea>"
      : '<pre style="' + box + '">' + esc(logToText(displayLog)) + "</pre>") +
-   '<p class="muted" style="font-size:12.5px;margin:0 0 10px">You can also drag and drop a transactions file anywhere on the page.</p>' +
-   '<div class="detail-actions"><button class="btn small" data-action="download-log">Download transactions.scroll</button><button class="btn small" data-action="upload-log">Upload transactions.scroll</button><input type="file" id="history-file-input" accept=".scroll,.txt,text/plain" style="display:none"><button class="btn ghost small" data-action="close">Close</button></div>';
+   '<p class="muted" style="font-size:12.5px;margin:0 0 10px">Or drag and drop or paste a transactions file.</p>' +
+   '<div class="detail-actions"><button class="btn small" data-action="download-log">Download transactions.scroll</button><button class="btn small" data-action="upload-log">Upload transactions.scroll</button><input type="file" id="history-file-input" accept=".scroll,.txt,text/plain" style="display:none"></div>';
   const toggle = $("#history-editable");
   if (toggle) toggle.addEventListener("change", () => {
    const ta = $("#history-text");
@@ -1234,6 +1302,22 @@ body.drag-over .drop-overlay{display:grid}
   document.body.classList.remove("drag-over");
   const file = e.dataTransfer.files && e.dataTransfer.files[0];
   if (file) importTransactionsFile(file);
+ });
+ window.addEventListener("paste", e => {
+  const t = e.target;
+  if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+  const cd = e.clipboardData;
+  if (!cd) return;
+  if (cd.files && cd.files.length) {
+   e.preventDefault();
+   importTransactionsFile(cd.files[0]);
+   return;
+  }
+  const text = cd.getData("text/plain");
+  if (text) {
+   e.preventDefault();
+   importTransactionsText(text, "pasted transactions");
+  }
  });
  // ===== Routing: deep links for every view =====
  function parseHash() {

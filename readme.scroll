@@ -17,6 +17,11 @@ metaTags
 // IDs are assigned in order: accounts a1 a2..., friends f1..., cards c1..., loans l1...
 // Note: changing this list changes what existing share links point to.
 
+action createFile
+time -140d
+publicKey pk_7c8f4a2e9b1d6053c8a1f4e2d9b76305
+privateKeyPhrase amber cedar harbor lantern orbit meadow
+
 action openAccount
 time -42d
 name Everyday Checking
@@ -421,9 +426,9 @@ footer
  span Bank of Breck — a front-end-only demo. No real money, no server.
  div
   addClass spacer
- button Reset demo data
+ button Create new file
   class btn ghost small
-  data-action reset
+  data-action create-file
 
 div
  addClass modal
@@ -1044,34 +1049,33 @@ script
   // randomness is seeded from each transaction, so replay is identical everywhere.
   // Invalid transactions (e.g. overdrafts) are skipped.
   function replay(txs) {
-   const s = { version: 2, holder: "", accounts: [], friends: [], loans: [], cards: [], requests: [], transactions: [], settings: {} };
+   const s = { version: 2, file: { publicKey: "", privateKeyPhrase: "" }, holder: "", accounts: [], friends: [], loans: [], cards: [], requests: [], transactions: [], settings: {} };
    const n = { a: 0, f: 0, c: 0, l: 0, r: 0 };
    const find = (list, id) => list.find(x => x.id === id);
-   const LEGACY_ACTIONS = { name: "setName", friend: "addFriend", deposit: "depositMoney", transfer: "transferMoney", send: "sendMoney", interest: "collectInterest", card: "createCard", loan: "openLoan", payment: "payLoan", request: "requestMoney" };
    txs.forEach((t, i) => {
-    const act = LEGACY_ACTIONS[t.action] || t.action;
-    const r = rng(hashStr(i + "|" + act + "|" + (t.name || t.nickname || "")));
+    const r = rng(hashStr(i + "|" + t.action + "|" + (t.name || t.nickname || "")));
     const dg = k => Array.from({ length: k }, () => Math.floor(r() * 10)).join("");
     const ts = parseTime(t.time, 0), amt = round2(t.amount);
     const log = o => s.transactions.unshift(Object.assign({ id: "t" + (i + 1), ts }, o));
     const a = find(s.accounts, t.account), from = find(s.accounts, t.from);
-    if (act === "setName") s.holder = t.name || "";
-    else if (act === "addFriend") s.friends.push({ id: "f" + (++n.f), name: t.name || "Friend", handle: t.handle || "", color: t.color || "#3d6fd6" });
-    else if (act === "editFriend") { const f = find(s.friends, t.friend); if (f) { if (t.name) f.name = t.name; if (t.handle != null) f.handle = t.handle; } }
-    else if (act === "openAccount") { const kind = t.kind === "savings" ? "savings" : "checking"; s.accounts.push({ id: "a" + (++n.a), name: t.name || (kind === "savings" ? "Savings" : "Checking"), type: kind, number: t.number || dg(4), balance: 0, rate: kind === "savings" ? 0.0425 : 0.001, createdAt: ts, lastAccrued: t.accruedFrom ? parseTime(t.accruedFrom, ts) : ts }); }
-    else if (act === "closeAccount") { if (a && a.balance <= 0.01) s.accounts.splice(s.accounts.indexOf(a), 1); }
-    else if (act === "depositMoney") { if (a && amt > 0) { a.balance = round2(a.balance + amt); log({ kind: "deposit", amount: amt, to: a.id, note: t.note || ("Deposit · " + a.name) }); } }
-    else if (act === "transferMoney") { const to = find(s.accounts, t.to); if (from && to && from !== to && amt > 0 && from.balance >= amt) { from.balance = round2(from.balance - amt); to.balance = round2(to.balance + amt); log({ kind: "transfer", amount: amt, from: from.id, to: to.id, note: t.note || to.name }); } }
-    else if (act === "sendMoney") { const f = find(s.friends, t.to); if (from && f && amt > 0 && from.balance >= amt) { from.balance = round2(from.balance - amt); log({ kind: "send", amount: amt, from: from.id, to: f.id, note: t.note || "" }); } }
-    else if (act === "collectInterest") { let total = 0; s.accounts.forEach(x => { if (x.type !== "savings") return; const g = accruedInterest(x, ts); if (g > 0) { x.balance = round2(x.balance + g); total += g; log({ kind: "interest", amount: g, to: x.id, note: "Interest · " + x.name }); } x.lastAccrued = ts; }); }
-    else if (act === "createCard") { const nick = t.nickname || "Virtual card"; const c = { id: "c" + (++n.c), nickname: nick, number: t.number || dg(16), expiry: expiryFrom(ts), cvv: dg(3), limit: round2(t.limit) || 500, status: "active", createdAt: ts, gradient: GRADIENTS[(parseInt(t.color) || 0) % GRADIENTS.length], spent: 0 }; s.cards.push(c); if (!t.quiet) log({ kind: "card", amount: 0, to: c.id, note: 'Created card "' + nick + '"' }); }
-    else if (act === "cancelCard") { const c = find(s.cards, t.card); if (c && c.status === "active") { c.status = "canceled"; log({ kind: "card", amount: 0, to: c.id, note: 'Canceled card "' + c.nickname + '"' }); } }
-    else if (act === "openLoan") { if (amt > 0) { const term = parseInt(t.term) || 24, apr = loanApr(amt, term), purpose = t.purpose || "Personal loan"; const dest = s.accounts.find(x => x.type === "checking") || s.accounts[0]; const l = { id: "l" + (++n.l), name: purpose, principal: amt, apr, termMonths: term, balance: amt, status: "active", createdAt: ts, payments: [] }; s.loans.push(l); if (dest) dest.balance = round2(dest.balance + amt); log({ kind: "loan", amount: amt, to: dest ? dest.id : null, note: purpose + " · " + (apr * 100).toFixed(1) + "% APR" }); } }
-    else if (act === "payLoan") { const l = find(s.loans, t.loan); if (l && l.status !== "paid" && from && amt > 0) { const pay = Math.min(amt, l.balance); if (from.balance >= pay) { from.balance = round2(from.balance - pay); l.balance = round2(l.balance - pay); l.payments.push({ ts, amount: pay }); if (l.balance <= 0.005) { l.balance = 0; l.status = "paid"; } log({ kind: "payment", amount: pay, from: from.id, to: l.id, note: "Payment · " + l.name }); } } }
-    else if (act === "requestMoney") { if (amt > 0) s.requests.push({ id: "r" + (++n.r), name: t.name || "Requester", amount: amt, note: t.note || "", status: "pending", createdAt: ts }); }
-    else if (act === "approveRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending" && from && from.balance >= rq.amount) { from.balance = round2(from.balance - rq.amount); rq.status = "paid"; log({ kind: "request", amount: rq.amount, from: from.id, note: "Paid " + rq.name + (rq.note ? " · " + rq.note : "") }); } }
-    else if (act === "declineRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending") { rq.status = "declined"; log({ kind: "request", amount: 0, note: "Declined " + rq.name }); } }
-    else if (act === "clearActivity") s.transactions = [];
+    if (t.action === "createFile") { s.file = { publicKey: t.publicKey || "", privateKeyPhrase: t.privateKeyPhrase || "" }; }
+    else if (t.action === "setName") s.holder = t.name || "";
+    else if (t.action === "addFriend") s.friends.push({ id: "f" + (++n.f), name: t.name || "Friend", handle: t.handle || "", color: t.color || "#3d6fd6" });
+    else if (t.action === "editFriend") { const f = find(s.friends, t.friend); if (f) { if (t.name) f.name = t.name; if (t.handle != null) f.handle = t.handle; } }
+    else if (t.action === "openAccount") { const kind = t.kind === "savings" ? "savings" : "checking"; s.accounts.push({ id: "a" + (++n.a), name: t.name || (kind === "savings" ? "Savings" : "Checking"), type: kind, number: t.number || dg(4), balance: 0, rate: kind === "savings" ? 0.0425 : 0.001, createdAt: ts, lastAccrued: t.accruedFrom ? parseTime(t.accruedFrom, ts) : ts }); }
+    else if (t.action === "closeAccount") { if (a && a.balance <= 0.01) s.accounts.splice(s.accounts.indexOf(a), 1); }
+    else if (t.action === "depositMoney") { if (a && amt > 0) { a.balance = round2(a.balance + amt); log({ kind: "deposit", amount: amt, to: a.id, note: t.note || ("Deposit · " + a.name) }); } }
+    else if (t.action === "transferMoney") { const to = find(s.accounts, t.to); if (from && to && from !== to && amt > 0 && from.balance >= amt) { from.balance = round2(from.balance - amt); to.balance = round2(to.balance + amt); log({ kind: "transfer", amount: amt, from: from.id, to: to.id, note: t.note || to.name }); } }
+    else if (t.action === "sendMoney") { const f = find(s.friends, t.to); if (from && f && amt > 0 && from.balance >= amt) { from.balance = round2(from.balance - amt); log({ kind: "send", amount: amt, from: from.id, to: f.id, note: t.note || "" }); } }
+    else if (t.action === "collectInterest") { let total = 0; s.accounts.forEach(x => { if (x.type !== "savings") return; const g = accruedInterest(x, ts); if (g > 0) { x.balance = round2(x.balance + g); total += g; log({ kind: "interest", amount: g, to: x.id, note: "Interest · " + x.name }); } x.lastAccrued = ts; }); }
+    else if (t.action === "createCard") { const nick = t.nickname || "Virtual card"; const c = { id: "c" + (++n.c), nickname: nick, number: t.number || dg(16), expiry: expiryFrom(ts), cvv: dg(3), limit: round2(t.limit) || 500, status: "active", createdAt: ts, gradient: GRADIENTS[(parseInt(t.color) || 0) % GRADIENTS.length], spent: 0 }; s.cards.push(c); if (!t.quiet) log({ kind: "card", amount: 0, to: c.id, note: 'Created card "' + nick + '"' }); }
+    else if (t.action === "cancelCard") { const c = find(s.cards, t.card); if (c && c.status === "active") { c.status = "canceled"; log({ kind: "card", amount: 0, to: c.id, note: 'Canceled card "' + c.nickname + '"' }); } }
+    else if (t.action === "openLoan") { if (amt > 0) { const term = parseInt(t.term) || 24, apr = loanApr(amt, term), purpose = t.purpose || "Personal loan"; const dest = s.accounts.find(x => x.type === "checking") || s.accounts[0]; const l = { id: "l" + (++n.l), name: purpose, principal: amt, apr, termMonths: term, balance: amt, status: "active", createdAt: ts, payments: [] }; s.loans.push(l); if (dest) dest.balance = round2(dest.balance + amt); log({ kind: "loan", amount: amt, to: dest ? dest.id : null, note: purpose + " · " + (apr * 100).toFixed(1) + "% APR" }); } }
+    else if (t.action === "payLoan") { const l = find(s.loans, t.loan); if (l && l.status !== "paid" && from && amt > 0) { const pay = Math.min(amt, l.balance); if (from.balance >= pay) { from.balance = round2(from.balance - pay); l.balance = round2(l.balance - pay); l.payments.push({ ts, amount: pay }); if (l.balance <= 0.005) { l.balance = 0; l.status = "paid"; } log({ kind: "payment", amount: pay, from: from.id, to: l.id, note: "Payment · " + l.name }); } } }
+    else if (t.action === "requestMoney") { if (amt > 0) s.requests.push({ id: "r" + (++n.r), name: t.name || "Requester", amount: amt, note: t.note || "", status: "pending", createdAt: ts }); }
+    else if (t.action === "approveRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending" && from && from.balance >= rq.amount) { from.balance = round2(from.balance - rq.amount); rq.status = "paid"; log({ kind: "request", amount: rq.amount, from: from.id, note: "Paid " + rq.name + (rq.note ? " · " + rq.note : "") }); } }
+    else if (t.action === "declineRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending") { rq.status = "declined"; log({ kind: "request", amount: 0, note: "Declined " + rq.name }); } }
+    else if (t.action === "clearActivity") s.transactions = [];
     s.transactions = s.transactions.slice(0, 200);
    });
    return s;
@@ -1632,9 +1636,25 @@ script
    const len = append({ action: "declineRequest", request: id });
    toast("Declined " + r.name + "'s request", { label: "Undo", fn: undoLast(len) });
   }
-  function resetAll() {
-   if (!confirm("Reset Bank of Breck and erase all local data?")) return;
-   txLog = []; overrideSeed = false; refresh(); closeAndClear(); toast("Fresh start");
+  const KEY_WORDS = ["amber","anchor","banyan","beacon","breeze","canyon","cedar","cinder","clover","cobalt","comet","coral","crest","dawn","delta","drift","ember","falcon","fern","fjord","flint","forest","glacier","grove","harbor","haven","horizon","indigo","island","ivory","jade","jasper","lagoon","lantern","laurel","linden","lotus","maple","meadow","mesa","mist","nebula","ochre","olive","onyx","opal","orbit","orchid","pebble","pine","plume","quartz","reef","ridge","river","saffron","sage","sierra","solstice","spruce","summit","timber","vale","zephyr"];
+  function derivePublicKey(phrase) {
+   return "pk_" + [1, 2, 3, 4].map(i => hashStr("bob-pk-" + i + "|" + phrase).toString(16).padStart(8, "0")).join("");
+  }
+  function generateFileKeys() {
+   const buf = new Uint32Array(6);
+   if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
+   else for (let i = 0; i < 6; i++) buf[i] = Math.floor(Math.random() * 0xffffffff);
+   const privateKeyPhrase = Array.from(buf, n => KEY_WORDS[n % KEY_WORDS.length]).join(" ");
+   return { publicKey: derivePublicKey(privateKeyPhrase), privateKeyPhrase };
+  }
+  function createNewFile() {
+   if (!confirm("Create a new Bank of Breck file? This replaces the current file in your browser.")) return;
+   const keys = generateFileKeys();
+   txLog = [{ action: "createFile", time: formatHumanTime(nowSec()), publicKey: keys.publicKey, privateKeyPhrase: keys.privateKeyPhrase }];
+   overrideSeed = true;
+   refresh();
+   closeAndClear();
+   toast("Created new file");
   }
   // ===== History file view =====
   const EDIT_KEY = "bankOfBreck.historyEditable";
@@ -1821,7 +1841,7 @@ script
     if (action === "edit-name") { e.preventDefault(); return history.pushState(null, "", location.pathname + location.search + "#name"), route(); }
     if (action === "interest") { e.preventDefault(); return collectInterest(); }
     if (action === "toast-undo") { e.preventDefault(); return runUndo(); }
-    if (action === "reset") { e.preventDefault(); return resetAll(); }
+    if (action === "create-file") { e.preventDefault(); return createNewFile(); }
     if (action === "download-log") { e.preventDefault(); return downloadLog(); }
     if (action === "upload-log") { e.preventDefault(); const fi = $("#history-file-input"); if (fi) fi.click(); return; }
     if (action === "clear-activity") { e.preventDefault(); return clearActivity(); }

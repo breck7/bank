@@ -1,5 +1,11 @@
 [
   {
+    "action": "createFile",
+    "time": "-140d",
+    "publicKey": "pk_7c8f4a2e9b1d6053c8a1f4e2d9b76305",
+    "privateKeyPhrase": "amber cedar harbor lantern orbit meadow"
+  },
+  {
     "action": "openAccount",
     "name": "Everyday Checking",
     "time": "-42d",

@@ -3,10 +3,11 @@ time -140d
 publicKey pk_7c8f4a2e9b1d6053c8a1f4e2d9b76305
 privateKeyPhrase amber cedar harbor lantern orbit meadow
 
-action openAccount
+action createAccount
 time -42d
 name Everyday Checking
-kind checking
+currency USD
+location Bank of Breck
 
 action addFriend
 time -140d

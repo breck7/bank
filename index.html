@@ -7,11 +7,11 @@
  <style>@media print {.doNotPrint {display: none !important;}}</style>
  <link rel="canonical" href="https://bank.breck.lol/">
  <meta name="viewport" content="width=device-width,initial-scale=1">
- <meta name="description" content="Bank of Breck is a front-end-only bank. Open unlimited checking and savings accounts, transfer money, send to friends, earn interest, apply for and pay off loans, approve money requests, and spin up unlimited virtual cards with nicknames you can cancel in one click. Everything is stored in the URL.">
- <meta name="keywords" content="bank, virtual bank, checking, savings, loans, virtual cards, ScrollSet, front-end">
+ <meta name="description" content="Bank of Breck is a front-end-only bank. Open unlimited accounts in any currency and location, transfer money, send to friends, earn interest, apply for and pay off loans, approve money requests, and spin up unlimited virtual cards with nicknames you can cancel in one click. Everything is stored in the URL.">
+ <meta name="keywords" content="bank, virtual bank, accounts, currencies, loans, virtual cards, ScrollSet, front-end">
  <meta name="generator" content="Scroll v181.2.0">
  <meta property="og:title" content="Bank of Breck — your friendly virtual bank">
- <meta property="og:description" content="Bank of Breck is a front-end-only bank. Open unlimited checking and savings accounts, transfer money, send to friends, earn interest, apply for and pay off loans, approve money requests, and spin up unlimited virtual cards with nicknames you can cancel in one click. Everything is stored in the URL.">
+ <meta property="og:description" content="Bank of Breck is a front-end-only bank. Open unlimited accounts in any currency and location, transfer money, send to friends, earn interest, apply for and pay off loans, approve money requests, and spin up unlimited virtual cards with nicknames you can cancel in one click. Everything is stored in the URL.">
  <meta property="og:image" content="https://bank.breck.lol/og.png">
  <link rel="icon" href="favicon.svg">
  <link rel="source" type="application/git" title="Source Code Repository" href="readme.scroll">
@@ -25,10 +25,11 @@ time -140d
 publicKey pk_7c8f4a2e9b1d6053c8a1f4e2d9b76305
 privateKeyPhrase amber cedar harbor lantern orbit meadow
 
-action openAccount
+action createAccount
 time -42d
 name Everyday Checking
-kind checking
+currency USD
+location Bank of Breck
 
 action addFriend
 time -140d
@@ -126,7 +127,6 @@ main{padding:26px 0 40px}
 .account{position:relative;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--surface-2);overflow:hidden;transition:transform .15s,box-shadow .15s}
 .account:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
 .account::before{content:"";position:absolute;top:0;bottom:0;left:0;width:4px;background:var(--accent)}
-.account.savings::before{background:var(--blue)}
 .acct-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:14px}
 .acct-name{font-weight:700;font-size:13.5px}
 .acct-num{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:2px}
@@ -231,7 +231,7 @@ body.drag-over .drop-overlay{display:grid}
 @media(max-width:940px){.row{grid-template-columns:minmax(0,1fr)}.c4,.c5,.c7,.c8,.c12{grid-column:auto}}
 @media(max-width:820px){.navlinks{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:60;margin:0;padding:6px 4px;justify-content:space-around;background:rgba(255,254,251,.97);backdrop-filter:blur(12px);border-top:1px solid var(--line)}.navlinks a{flex:1;text-align:center;padding:7px 2px;font-size:12px}body{padding-bottom:70px}.total{font-size:clamp(34px,10vw,44px)}}
 @media(max-width:520px){.stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}}</style>
-<header id="particle48" class="topbar"><div id="particle1" class="topbar-inner wrap" class="topbar-inner wrap"><a id="particle1" href="#/" class="brand"><span id="particle2" class="brand-mark">B</span>
+<header id="particle49" class="topbar"><div id="particle1" class="topbar-inner wrap" class="topbar-inner wrap"><a id="particle1" href="#/" class="brand"><span id="particle2" class="brand-mark">B</span>
 <span id="particle3" >Bank of Breck</span></a>
 <nav id="particle2" class="navlinks"><a id="particle1" href="#/" data-nav="dashboard" >Dashboard</a>
 <a id="particle2" href="#accounts" data-nav="accounts" >Accounts</a>
@@ -241,7 +241,7 @@ body.drag-over .drop-overlay{display:grid}
 <a id="particle6" href="#friends" data-nav="friends" >Friends</a>
 <a id="particle7" href="#activity" data-nav="activity" >Activity</a></nav>
 <a id="particle3" class="btn ghost small history-link" href="#history" class="btn ghost small history-link">Transactions file</a></div></header>
-<main id="particle50" class="wrap"><div id="particle1" class="row"><section class="card pad c5" id="sec-overview" class="card pad c5"><button id="greeting" data-action="edit-name" title="Tell us your name" class="greeting">Good morning.</button>
+<main id="particle51" class="wrap"><div id="particle1" class="row"><section class="card pad c5" id="sec-overview" class="card pad c5"><button id="greeting" data-action="edit-name" title="Tell us your name" class="greeting">Good morning.</button>
 <h1 id="particle3" class="hero-title">Money is just a number.</h1>
 <p id="particle4" class="sub">At Bank of Breck, <i>you</i> tell <i>us</i> how much money you have.</p>
 <div id="total-balance" class="total">$0.00</div>
@@ -287,22 +287,23 @@ body.drag-over .drop-overlay{display:grid}
 <div id="particle3" class="spacer"></div>
 <a id="particle4" class="btn small" href="#new-request" class="btn small">New request</a></div>
 <div id="requests-list" class="loans-list"></div></section></div></main>
-<footer id="particle52" class="wrap"><span id="particle1" >Bank of Breck — a front-end-only demo. No real money, no server.</span>
+<footer id="particle53" class="wrap"><span id="particle1" >Bank of Breck — a front-end-only demo. No real money, no server.</span>
 <div id="particle2" class="spacer"></div>
 <div id="particle3" class="foot-actions"><button id="particle1" class="btn ghost small" data-action="create-file" class="btn ghost small">Create new file</button>
 <span id="particle2" class="foot-sep" class="foot-sep">|</span>
 <button id="particle3" class="btn ghost small" data-action="create-demo" class="btn ghost small">Create from Demo</button></div></footer>
-<div id="modal-new-account" data-modal="new-account" class="modal"><div id="particle3" class="modal-card"><div id="particle1" class="modal-head"><h3 id="particle1" >Open an account</h3>
+<div id="modal-new-account" data-modal="new-account" class="modal"><div id="particle3" class="modal-card"><div id="particle1" class="modal-head"><h3 id="particle1" >Create account</h3>
 <button id="particle2" data-action="close" aria-label="Close" class="icon-btn">×</button></div>
 <form id="particle2" data-form="new-account" ><div id="particle1" class="modal-body"><div id="particle1" class="field"><label id="particle1" for="account-name" >Account name</label>
 <input id="account-name" type="text" placeholder="e.g. Vacation fund"  /></div>
-<div id="particle2" class="field"><label id="particle1" for="account-type" >Type</label>
-<select id="account-type" ><option id="particle1" value="checking" >Checking</option>
-<option id="particle2" value="savings" >Savings</option></select></div>
-<div id="particle3" class="field"><label id="particle1" for="account-opening" >Opening deposit</label>
-<input id="account-opening" type="number" min="0" step="0.01" value="0" placeholder="0.00"  /></div></div>
+<div id="particle2" class="field"><label id="particle1" for="account-currency" >Currency</label>
+<input id="account-currency" type="text" value="USD" placeholder="USD, BTC, Tickets…"  /></div>
+<div id="particle3" class="field"><label id="particle1" for="account-location" >Location</label>
+<input id="account-location" type="text" placeholder="Bank of America, Coinbase, Fun Factory…"  /></div>
+<div id="particle4" class="field"><label id="particle1" for="account-opening" >Opening deposit</label>
+<input id="account-opening" type="number" min="0" step="0.00000001" value="0" placeholder="0.00"  /></div></div>
 <div id="particle2" class="modal-actions"><button id="particle1" class="btn ghost" type="button" data-action="close" class="btn ghost">Cancel</button>
-<button id="particle2" class="btn primary" type="submit" class="btn primary">Open account</button></div></form></div></div>
+<button id="particle2" class="btn primary" type="submit" class="btn primary">Create account</button></div></form></div></div>
 <div id="modal-transfer" data-modal="transfer" class="modal"><div id="particle3" class="modal-card"><div id="particle1" class="modal-head"><h3 id="particle1" >Transfer money</h3>
 <button id="particle2" data-action="close" aria-label="Close" class="icon-btn">×</button></div>
 <form id="particle2" data-form="transfer" ><div id="particle1" class="modal-body"><div id="particle1" class="field"><label id="particle1" for="transfer-from" >From</label>
@@ -310,7 +311,7 @@ body.drag-over .drop-overlay{display:grid}
 <div id="particle2" class="field"><label id="particle1" for="transfer-to" >To</label>
 <select id="transfer-to" ></select></div>
 <div id="particle3" class="field"><label id="particle1" for="transfer-amount" >Amount</label>
-<input id="transfer-amount" type="number" min="0.01" step="0.01" placeholder="0.00"  /></div>
+<input id="transfer-amount" type="number" min="0" step="0.00000001" placeholder="0.00"  /></div>
 <div id="particle4" class="field"><label id="particle1" for="transfer-note" >Note</label>
 <input id="transfer-note" type="text" placeholder="What is it for?"  /></div></div>
 <div id="particle2" class="modal-actions"><button id="particle1" class="btn ghost" type="button" data-action="close" class="btn ghost">Cancel</button>
@@ -322,7 +323,7 @@ body.drag-over .drop-overlay{display:grid}
 <div id="particle2" class="field"><label id="particle1" for="send-from" >From</label>
 <select id="send-from" ></select></div>
 <div id="particle3" class="field"><label id="particle1" for="send-amount" >Amount</label>
-<input id="send-amount" type="number" min="0.01" step="0.01" placeholder="0.00"  /></div>
+<input id="send-amount" type="number" min="0" step="0.00000001" placeholder="0.00"  /></div>
 <div id="particle4" class="field"><label id="particle1" for="send-note" >Note</label>
 <input id="send-note" type="text" placeholder="Thanks for dinner"  /></div></div>
 <div id="particle2" class="modal-actions"><button id="particle1" class="btn ghost" type="button" data-action="close" class="btn ghost">Cancel</button>
@@ -332,7 +333,7 @@ body.drag-over .drop-overlay{display:grid}
 <form id="particle2" data-form="deposit" ><div id="particle1" class="modal-body"><div id="particle1" class="field"><label id="particle1" for="deposit-account" >Into</label>
 <select id="deposit-account" ></select></div>
 <div id="particle2" class="field"><label id="particle1" for="deposit-amount" >Amount</label>
-<input id="deposit-amount" type="number" min="0.01" step="0.01" placeholder="0.00"  /></div>
+<input id="deposit-amount" type="number" min="0" step="0.00000001" placeholder="0.00"  /></div>
 <p id="particle3" class="muted">Demo funds. Nothing real moves.</p></div>
 <div id="particle2" class="modal-actions"><button id="particle1" class="btn ghost" type="button" data-action="close" class="btn ghost">Cancel</button>
 <button id="particle2" class="btn primary" type="submit" class="btn primary">Add money</button></div></form></div></div>
@@ -407,12 +408,18 @@ body.drag-over .drop-overlay{display:grid}
  const DAY = 86400000;
  const $ = (sel, root) => (root || document).querySelector(sel);
  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
- const round2 = n => Math.round((Number(n) || 0) * 100) / 100;
+ const round2 = n => Math.round((Number(n) || 0) * 1e8) / 1e8; // 8 decimals so crypto amounts survive
  const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
  const money = n => usd.format(Number(n) || 0);
  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
  const initials = name => String(name || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
- const label = t => (t === "savings" ? "Savings" : "Checking");
+ const isFiat = c => c === "USD" || c === "Cash";
+ const trimNum = (n, d) => (Number(n) || 0).toLocaleString("en-US", { maximumFractionDigits: d });
+ function formatMoney(amount, currency) {
+  const c = currency || "USD", n = Number(amount) || 0;
+  if (isFiat(c)) return (n < 0 ? "-" : "") + "$" + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return trimNum(n, c === "USDC" ? 6 : 8) + " " + c;
+ }
  const maskCard = num => "•••• •••• •••• " + String(num).slice(-4);
  // @@REDUCER-START
  // ===== The history file: a ScrollSet of transactions =====
@@ -492,7 +499,8 @@ body.drag-over .drop-overlay{display:grid}
   if (!isNaN(parsed)) return parsed;
   return fallback || 0;
  }
- const serializeTx = t => ["action", "time"].concat(Object.keys(t).filter(k => k !== "action" && k !== "time")).filter(k => t[k] !== undefined && t[k] !== null && t[k] !== "").map(k => k + " " + String(t[k]).replace(/[\r\n]+/g, " ")).join("\n");
+ const serializeTx = t => ["action", "time"].concat(Object.keys(t).filter(k => k !== "action" && k !== "time")).filter(k => t[k] !== undefined && t[k] !== null && t[k] !== "").map(k => k + " " + txValue(t[k]).replace(/[\r\n]+/g, " ")).join("\n");
+ const txValue = v => typeof v === "number" ? v.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: 20 }) : String(v);
  const logToText = txs => txs.map(serializeTx).join("\n\n") + "\n";
  function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
  function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -503,7 +511,7 @@ body.drag-over .drop-overlay{display:grid}
   return Math.max(0.039, base + size + termAdj);
  }
  function accruedInterest(a, now) {
-  if (a.type !== "savings") return 0;
+  if (!isFiat(a.currency)) return 0;
   const since = a.lastAccrued || a.createdAt || now;
   const days = Math.max(0, (now - since) / DAY);
   return round2(a.balance * (a.rate || 0) * days / 365);
@@ -526,15 +534,15 @@ body.drag-over .drop-overlay{display:grid}
    else if (t.action === "setName") s.holder = t.name || "";
    else if (t.action === "addFriend") s.friends.push({ id: "f" + (++n.f), name: t.name || "Friend", handle: t.handle || "", color: t.color || "#3d6fd6" });
    else if (t.action === "editFriend") { const f = find(s.friends, t.friend); if (f) { if (t.name) f.name = t.name; if (t.handle != null) f.handle = t.handle; } }
-   else if (t.action === "openAccount") { const kind = t.kind === "savings" ? "savings" : "checking"; s.accounts.push({ id: "a" + (++n.a), name: t.name || (kind === "savings" ? "Savings" : "Checking"), type: kind, number: t.number || dg(4), balance: 0, rate: kind === "savings" ? 0.0425 : 0.001, createdAt: ts, lastAccrued: t.accruedFrom ? parseTime(t.accruedFrom, ts) : ts }); }
+   else if (t.action === "createAccount") { const currency = t.currency || "USD"; s.accounts.push({ id: "a" + (++n.a), name: t.name || (currency + " account"), currency, location: t.location || "", number: t.number || dg(4), balance: 0, rate: isFiat(currency) ? 0.0425 : 0, createdAt: ts, lastAccrued: t.accruedFrom ? parseTime(t.accruedFrom, ts) : ts }); }
    else if (t.action === "closeAccount") { if (a && a.balance <= 0.01) s.accounts.splice(s.accounts.indexOf(a), 1); }
    else if (t.action === "depositMoney") { if (a && amt > 0) { a.balance = round2(a.balance + amt); log({ kind: "deposit", amount: amt, to: a.id, note: t.note || ("Deposit · " + a.name) }); } }
-   else if (t.action === "transferMoney") { const to = find(s.accounts, t.to); if (from && to && from !== to && amt > 0 && from.balance >= amt) { from.balance = round2(from.balance - amt); to.balance = round2(to.balance + amt); log({ kind: "transfer", amount: amt, from: from.id, to: to.id, note: t.note || to.name }); } }
+   else if (t.action === "transferMoney") { const to = find(s.accounts, t.to); if (from && to && from !== to && from.currency === to.currency && amt > 0 && from.balance >= amt) { from.balance = round2(from.balance - amt); to.balance = round2(to.balance + amt); log({ kind: "transfer", amount: amt, from: from.id, to: to.id, note: t.note || to.name }); } }
    else if (t.action === "sendMoney") { const f = find(s.friends, t.to); if (from && f && amt > 0 && from.balance >= amt) { from.balance = round2(from.balance - amt); log({ kind: "send", amount: amt, from: from.id, to: f.id, note: t.note || "" }); } }
-   else if (t.action === "collectInterest") { let total = 0; s.accounts.forEach(x => { if (x.type !== "savings") return; const g = accruedInterest(x, ts); if (g > 0) { x.balance = round2(x.balance + g); total += g; log({ kind: "interest", amount: g, to: x.id, note: "Interest · " + x.name }); } x.lastAccrued = ts; }); }
+   else if (t.action === "collectInterest") { let total = 0; s.accounts.forEach(x => { if (!isFiat(x.currency)) return; const g = accruedInterest(x, ts); if (g > 0) { x.balance = round2(x.balance + g); total += g; log({ kind: "interest", amount: g, to: x.id, note: "Interest · " + x.name }); } x.lastAccrued = ts; }); }
    else if (t.action === "createCard") { const nick = t.nickname || "Virtual card"; const c = { id: "c" + (++n.c), nickname: nick, number: t.number || dg(16), expiry: expiryFrom(ts), cvv: dg(3), limit: round2(t.limit) || 500, status: "active", createdAt: ts, gradient: GRADIENTS[(parseInt(t.color) || 0) % GRADIENTS.length], spent: 0 }; s.cards.push(c); if (!t.quiet) log({ kind: "card", amount: 0, to: c.id, note: 'Created card "' + nick + '"' }); }
    else if (t.action === "cancelCard") { const c = find(s.cards, t.card); if (c && c.status === "active") { c.status = "canceled"; log({ kind: "card", amount: 0, to: c.id, note: 'Canceled card "' + c.nickname + '"' }); } }
-   else if (t.action === "openLoan") { if (amt > 0) { const term = parseInt(t.term) || 24, apr = loanApr(amt, term), purpose = t.purpose || "Personal loan"; const dest = s.accounts.find(x => x.type === "checking") || s.accounts[0]; const l = { id: "l" + (++n.l), name: purpose, principal: amt, apr, termMonths: term, balance: amt, status: "active", createdAt: ts, payments: [] }; s.loans.push(l); if (dest) dest.balance = round2(dest.balance + amt); log({ kind: "loan", amount: amt, to: dest ? dest.id : null, note: purpose + " · " + (apr * 100).toFixed(1) + "% APR" }); } }
+   else if (t.action === "openLoan") { if (amt > 0) { const term = parseInt(t.term) || 24, apr = loanApr(amt, term), purpose = t.purpose || "Personal loan"; const dest = s.accounts.find(x => x.currency === "USD") || s.accounts[0]; const l = { id: "l" + (++n.l), name: purpose, principal: amt, apr, termMonths: term, balance: amt, status: "active", createdAt: ts, payments: [] }; s.loans.push(l); if (dest) dest.balance = round2(dest.balance + amt); log({ kind: "loan", amount: amt, to: dest ? dest.id : null, note: purpose + " · " + (apr * 100).toFixed(1) + "% APR" }); } }
    else if (t.action === "payLoan") { const l = find(s.loans, t.loan); if (l && l.status !== "paid" && from && amt > 0) { const pay = Math.min(amt, l.balance); if (from.balance >= pay) { from.balance = round2(from.balance - pay); l.balance = round2(l.balance - pay); l.payments.push({ ts, amount: pay }); if (l.balance <= 0.005) { l.balance = 0; l.status = "paid"; } log({ kind: "payment", amount: pay, from: from.id, to: l.id, note: "Payment · " + l.name }); } } }
    else if (t.action === "requestMoney") { if (amt > 0) s.requests.push({ id: "r" + (++n.r), name: t.name || "Requester", amount: amt, note: t.note || "", status: "pending", createdAt: ts }); }
    else if (t.action === "approveRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending" && from && from.balance >= rq.amount) { from.balance = round2(from.balance - rq.amount); rq.status = "paid"; log({ kind: "request", amount: rq.amount, from: from.id, note: "Paid " + rq.name + (rq.note ? " · " + rq.note : "") }); } }
@@ -660,7 +668,7 @@ body.drag-over .drop-overlay{display:grid}
   return new Patch(txs.map(t => {
    const row = [t.action], sec = Math.round(parseTime(t.time, 0) / 1000);
    if (sec !== prev) { row.push("at", String(sec)); prev = sec; }
-   Object.keys(t).forEach(k => { const v = t[k]; if (k !== "action" && k !== "time" && v !== undefined && v !== null && v !== "") row.push(k, String(v)); });
+   Object.keys(t).forEach(k => { const v = t[k]; if (k !== "action" && k !== "time" && v !== undefined && v !== null && v !== "") row.push(k, txValue(v)); });
    return row;
   })).uriEncodedString;
  }
@@ -723,7 +731,7 @@ body.drag-over .drop-overlay{display:grid}
  // ===== Rendering =====
  const empty = text => '<div class="empty">' + esc(text) + "</div>";
  function renderTotals() {
-  const cash = round2(state.accounts.reduce((s, a) => s + a.balance, 0));
+  const cash = round2(state.accounts.reduce((s, a) => s + (isFiat(a.currency) ? a.balance : 0), 0));
   const owed = round2(state.loans.reduce((s, l) => s + l.balance, 0));
   $("#total-balance").textContent = money(cash);
   $("#stat-available").textContent = money(cash);
@@ -737,10 +745,10 @@ body.drag-over .drop-overlay{display:grid}
   if (!state.accounts.length) { grid.innerHTML = empty("No accounts yet. Open your first one."); return; }
   grid.innerHTML = state.accounts.map(a => {
    const gain = accruedInterest(a, Date.now());
-   return '<article class="account ' + a.type + '">' +
-    '<div class="acct-top"><div><div class="acct-name">' + esc(a.name) + '</div><div class="acct-num">' + label(a.type) + " •• " + a.number + '</div></div><span class="pill ' + a.type + '">' + label(a.type) + "</span></div>" +
-    '<div class="acct-bal">' + money(a.balance) + "</div>" +
-    (gain > 0.01 ? '<div class="acct-interest">+' + money(gain) + " interest ready</div>" : "") +
+   return '<article class="account">' +
+    '<div class="acct-top"><div><div class="acct-name">' + esc(a.name) + '</div><div class="acct-num">' + (a.location ? esc(a.location) + " · " : "") + "•• " + a.number + '</div></div><span class="pill">' + esc(a.currency) + "</span></div>" +
+    '<div class="acct-bal">' + formatMoney(a.balance, a.currency) + "</div>" +
+    (gain > 0.01 ? '<div class="acct-interest">+' + formatMoney(gain, a.currency) + " interest ready</div>" : "") +
     '<div class="acct-actions"><a class="btn small" href="#transfer?from=' + a.id + '">Transfer</a><a class="btn small" href="#deposit?account=' + a.id + '">Add</a><a class="btn ghost small" href="#account/' + a.id + '">Details</a></div>' +
     "</article>";
   }).join("");
@@ -792,6 +800,7 @@ body.drag-over .drop-overlay{display:grid}
    "</div>"
   ).join("");
  }
+ const txCurrency = t => { const a = getAccount(t.kind === "transfer" ? t.from : t.to) || getAccount(t.from); return a ? a.currency : "USD"; };
  function txMeta(t) {
   if (t.kind === "send") return { icon: "↗", desc: "Sent to " + friendName(t.to) + (t.note ? " · " + t.note : ""), sign: -1 };
   if (t.kind === "transfer") return { icon: "⇄", desc: "Transfer" + (t.note ? " · " + t.note : ""), sign: 0 };
@@ -816,7 +825,7 @@ body.drag-over .drop-overlay{display:grid}
   if (!state.transactions.length) { list.innerHTML = empty("No activity yet. Try a transfer or a deposit."); return; }
   list.innerHTML = state.transactions.slice(0, 30).map(t => {
    const m = txMeta(t);
-   const amt = m.sign === 0 ? '<span class="tx-amt muted">—</span>' : '<span class="tx-amt ' + (m.sign > 0 ? "pos" : "neg") + '">' + (m.sign > 0 ? "+" : "−") + money(Math.abs(t.amount)) + "</span>";
+   const amt = m.sign === 0 ? '<span class="tx-amt muted">—</span>' : '<span class="tx-amt ' + (m.sign > 0 ? "pos" : "neg") + '">' + (m.sign > 0 ? "+" : "−") + formatMoney(Math.abs(t.amount), txCurrency(t)) + "</span>";
    return '<div class="tx"><span class="tx-ico">' + m.icon + '</span><div class="tx-main"><div class="tx-desc">' + esc(m.desc) + '</div><div class="tx-time">' + timeAgo(t.ts) + "</div></div>" + amt + "</div>";
   }).join("");
  }
@@ -831,7 +840,7 @@ body.drag-over .drop-overlay{display:grid}
  }
  // ===== Selects + prefill =====
  function accountOptions(selected) {
-  return state.accounts.map(a => '<option value="' + a.id + '"' + (a.id === selected ? " selected" : "") + ">" + esc(a.name) + " · " + money(a.balance) + "</option>").join("");
+  return state.accounts.map(a => '<option value="' + a.id + '"' + (a.id === selected ? " selected" : "") + ">" + esc(a.name) + " · " + formatMoney(a.balance, a.currency) + "</option>").join("");
  }
  function friendOptions(selected) {
   return state.friends.map(f => '<option value="' + f.id + '"' + (f.id === selected ? " selected" : "") + ">" + esc(f.name) + " " + esc(f.handle) + "</option>").join("");
@@ -867,7 +876,7 @@ body.drag-over .drop-overlay{display:grid}
  const FIELDS = {
   "name": { name: "name-input" },
   "friend": { name: "fr-name", handle: "fr-handle" },
-  "new-account": { name: "account-name", type: "account-type", opening: "account-opening" },
+  "new-account": { name: "account-name", currency: "account-currency", location: "account-location", opening: "account-opening" },
   "transfer": { from: "transfer-from", to: "transfer-to", amount: "transfer-amount", note: "transfer-note" },
   "send": { to: "send-friend", from: "send-from", amount: "send-amount", note: "send-note" },
   "deposit": { account: "deposit-account", amount: "deposit-amount" },
@@ -927,7 +936,7 @@ body.drag-over .drop-overlay{display:grid}
   if (!a) return;
   $("#detail-title").textContent = a.name;
   $("#detail-body").innerHTML =
-   '<div class="detail-hero"><span class="k">Balance</span><div class="detail-big">' + money(a.balance) + '</div><div class="muted">' + label(a.type) + " •• " + a.number + (a.type === "savings" ? " · " + (a.rate * 100).toFixed(2) + "% APY" : "") + "</div></div>" +
+   '<div class="detail-hero"><span class="k">Balance</span><div class="detail-big">' + formatMoney(a.balance, a.currency) + '</div><div class="muted">' + esc(a.currency) + (a.location ? " · " + esc(a.location) : "") + " · •• " + a.number + (a.rate ? " · " + (a.rate * 100).toFixed(2) + "% APY" : "") + "</div></div>" +
    '<div class="detail-actions"><a class="btn small" href="#transfer?from=' + a.id + '">Transfer out</a><a class="btn small" href="#deposit?account=' + a.id + '">Add money</a>' + (a.balance < 0.01 ? '<button class="btn danger small" data-action="close-account" data-account="' + a.id + '">Close account</button>' : "") + "</div>";
   openModal("detail", null, { path: "account", arg: a.id, key: "account" });
  }
@@ -990,24 +999,25 @@ body.drag-over .drop-overlay{display:grid}
    return closeAndClear();
   }
   if (name === "new-account") {
-   const type = val("account-type");
-   const nm = val("account-name").trim() || (type === "savings" ? "Savings" : "Checking");
+   const currency = val("account-currency").trim() || "USD", location = val("account-location").trim();
+   const nm = val("account-name").trim() || (currency + " account");
    const opening = round2(parseFloat(val("account-opening")) || 0);
-   const id = "a" + (fullLog().filter(t => t.action === "openAccount").length + 1);
-   const txs = [{ action: "openAccount", name: nm, kind: type }];
+   const id = "a" + (fullLog().filter(t => t.action === "createAccount").length + 1);
+   const txs = [{ action: "createAccount", name: nm, currency, location }];
    if (opening > 0) txs.push({ action: "depositMoney", account: id, amount: opening, note: "Opening deposit · " + nm });
    append.apply(null, txs);
-   commit("Opened " + nm + " with " + money(opening));
+   commit("Created " + nm + " with " + formatMoney(opening, currency));
    return closeAndClear();
   }
   if (name === "transfer") {
    const from = getAccount(val("transfer-from")), to = getAccount(val("transfer-to")), amount = round2(parseFloat(val("transfer-amount")));
    if (!from || !to) return fail("Choose two accounts");
    if (from.id === to.id) return fail("Pick two different accounts");
+   if (from.currency !== to.currency) return fail("Accounts must use the same currency");
    if (!(amount > 0)) return fail("Enter an amount greater than zero");
    if (from.balance < amount) return fail("Not enough money in " + from.name);
    append({ action: "transferMoney", from: from.id, to: to.id, amount, note: val("transfer-note").trim() });
-   commit("Transferred " + money(amount));
+   commit("Transferred " + formatMoney(amount, from.currency));
    return closeAndClear();
   }
   if (name === "send") {
@@ -1017,7 +1027,7 @@ body.drag-over .drop-overlay{display:grid}
    if (!(amount > 0)) return fail("Enter an amount greater than zero");
    if (from.balance < amount) return fail("Not enough money in " + from.name);
    append({ action: "sendMoney", from: from.id, to: friend.id, amount, note: val("send-note").trim() });
-   commit("Sent " + money(amount) + " to " + friend.name);
+   commit("Sent " + formatMoney(amount, from.currency) + " to " + friend.name);
    return closeAndClear();
   }
   if (name === "deposit") {
@@ -1026,7 +1036,7 @@ body.drag-over .drop-overlay{display:grid}
    if (!acc) return fail("Choose an account");
    if (!(amount > 0)) return fail("Enter an amount");
    append({ action: "depositMoney", account: acc.id, amount });
-   commit("Added " + money(amount) + " to " + acc.name);
+   commit("Added " + formatMoney(amount, acc.currency) + " to " + acc.name);
    return closeAndClear();
   }
   if (name === "apply-loan") {
@@ -1094,7 +1104,7 @@ body.drag-over .drop-overlay{display:grid}
  function approveRequest(id) {
   const r = getRequest(id);
   if (!r || r.status !== "pending") return;
-  const acc = state.accounts.find(a => a.type === "checking" && a.balance >= r.amount) || state.accounts.find(a => a.balance >= r.amount);
+  const acc = state.accounts.find(a => a.balance >= r.amount);
   if (!acc) return fail("Not enough money to approve " + money(r.amount));
   const len = append({ action: "approveRequest", request: id, from: acc.id });
   toast("Paid " + money(r.amount) + " to " + r.name, { label: "Undo", fn: undoLast(len) });
@@ -1166,7 +1176,7 @@ body.drag-over .drop-overlay{display:grid}
    return msg;
   }
  }
- const VALID_ACTIONS = new Set(["createFile", "setName", "addFriend", "editFriend", "openAccount", "closeAccount", "depositMoney", "transferMoney", "sendMoney", "collectInterest", "createCard", "cancelCard", "openLoan", "payLoan", "requestMoney", "approveRequest", "declineRequest", "clearActivity"]);
+ const VALID_ACTIONS = new Set(["createFile", "setName", "addFriend", "editFriend", "createAccount", "closeAccount", "depositMoney", "transferMoney", "sendMoney", "collectInterest", "createCard", "cancelCard", "openLoan", "payLoan", "requestMoney", "approveRequest", "declineRequest", "clearActivity"]);
  const AMOUNT_ACTIONS = new Set(["depositMoney", "transferMoney", "sendMoney", "openLoan", "payLoan", "requestMoney"]);
  const BINARY_EXT_RE = /\.(mp4|mov|m4v|mkv|avi|webm|wmv|flv|mp3|wav|m4a|flac|ogg|png|jpe?g|gif|webp|heic|svg|bmp|ico|pdf|zip|gz|tar|dmg|pkg|exe|app|docx?|xlsx?|pptx?)$/i;
  const MAX_TX_FILE_BYTES = 5 * 1024 * 1024;
@@ -1177,7 +1187,7 @@ body.drag-over .drop-overlay{display:grid}
    (detail ? '<p class="muted" style="font-size:13px;margin:0 0 12px">' + esc(detail) + "</p>" : "") +
    (showExample
     ? '<p class="muted" style="font-size:12.5px;margin:0 0 6px">A transactions file is plain text with blocks separated by blank lines, each starting with <code>action</code>:</p>' +
-      '<pre style="font-size:12px;line-height:1.45;background:var(--surface-2);padding:10px 12px;border-radius:10px;margin:0 0 14px;font-family:var(--mono);overflow:auto">action createFile\ntime 12/20/26 5:27am Hawaii\n\naction openAccount\nname Everyday Checking\nkind checking</pre>'
+      '<pre style="font-size:12px;line-height:1.45;background:var(--surface-2);padding:10px 12px;border-radius:10px;margin:0 0 14px;font-family:var(--mono);overflow:auto">action createFile\ntime 12/20/26 5:27am Hawaii\n\naction createAccount\nname Everyday Checking\ncurrency USD\nlocation Bank of Breck</pre>'
     : "") +
    '<div class="detail-actions"><button class="btn small" data-action="close">Close</button></div>';
   openModal("detail");
@@ -1289,7 +1299,7 @@ body.drag-over .drop-overlay{display:grid}
   openModal("detail", null, { path: "history", arg: "", key: "history" });
  }
  const SHORTCUTS = [
-  { key: "e", label: "Transactions file", hash: "#history" },
+  { key: "f", label: "Transactions file", hash: "#history" },
   { key: "a", label: "Create account", hash: "#new-account" },
   { key: "?", label: "Keyboard shortcuts", hash: "#shortcuts" },
   { key: "Esc", label: "Close modal" }
@@ -1403,7 +1413,7 @@ body.drag-over .drop-overlay{display:grid}
  const RF = {
   "name": { setName: { name: "name-input" } },
   "friend": { addFriend: { name: "fr-name", handle: "fr-handle" }, editFriend: { name: "fr-name", handle: "fr-handle" } },
-  "new-account": { openAccount: { name: "account-name", kind: "account-type" }, depositMoney: { amount: "account-opening" } },
+  "new-account": { createAccount: { name: "account-name", currency: "account-currency", location: "account-location" }, depositMoney: { amount: "account-opening" } },
   "transfer": { transferMoney: { from: "transfer-from", to: "transfer-to", amount: "transfer-amount", note: "transfer-note" } },
   "send": { sendMoney: { to: "send-friend", from: "send-from", amount: "send-amount", note: "send-note" } },
   "deposit": { depositMoney: { account: "deposit-account", amount: "deposit-amount" } },
@@ -1468,7 +1478,7 @@ body.drag-over .drop-overlay{display:grid}
   const amt = round2(t.amount);
   switch (t.action) {
    case "setName": return after.holder === (t.name || "");
-   case "addFriend": case "openAccount": case "createCard": return grew({ addFriend: "friends", openAccount: "accounts", createCard: "cards" }[t.action]);
+   case "addFriend": case "createAccount": case "createCard": return grew({ addFriend: "friends", createAccount: "accounts", createCard: "cards" }[t.action]);
    case "editFriend": return before.friends.some(f => f.id === t.friend);
    case "closeAccount": return before.accounts.some(a => a.id === t.account) && !after.accounts.some(a => a.id === t.account);
    case "depositMoney": { const a = acc(before, t.account); return !!a && amt > 0 && Math.abs(acc(after, t.account).balance - a.balance - amt) < 0.005; }
@@ -1543,6 +1553,7 @@ body.drag-over .drop-overlay{display:grid}
  window.addEventListener("hashchange", route);
  window.addEventListener("popstate", route);
  ["input", "change"].forEach(t => document.addEventListener(t, e => { if (view && e.target.closest && e.target.closest(".modal.open")) syncUrl(); }));
+ [["account-currency", "USD USDC BTC NEAR SOL ETH XRP XLM Cash Tokens Tickets".split(" ")], ["account-location", ["Bank of America", "Coinbase", "Fun Factory", "Bank of Breck", "Wallet", "Cash"]]].forEach(([id, vals]) => { const dl = document.createElement("datalist"); dl.id = id + "-list"; dl.innerHTML = vals.map(v => '<option value="' + v + '">').join(""); document.body.appendChild(dl); document.getElementById(id).setAttribute("list", dl.id); });
  ["loan-amount", "loan-term"].forEach(id => { const el = document.getElementById(id); if (el) { el.addEventListener("input", updateLoanPreview); el.addEventListener("change", updateLoanPreview); } });
  // ===== Boot: read the history file from the URL and replay it =====
  async function boot() {

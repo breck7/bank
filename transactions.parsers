@@ -1,6 +1,6 @@
-// Parsers for the starter transactions at the top of readme.scroll.
+// Parsers for the transactions in demoTransactionsFile.scroll.
 // Each transaction is a ScrollSet concept that starts with an "action" line.
-// The lines print nothing on the page; buildConcepts turns them into bankSeed.json.
+// The lines print nothing on the page. inlineText inlines demoTransactionsFile.scroll into index.html.
 abstractTxMeasureParser
  extends abstractStringMeasureParser
  javascript
@@ -100,3 +100,13 @@ txPrivateKeyPhraseParser
  cue privateKeyPhrase
  extends abstractTxMeasureParser
  float sortIndex 2
+inlineTextParser
+ cue inlineText
+ description Inline a text file as <script type="text/plain" id="<basename>"> so the page can read it offline.
+ extends abstractScrollParser
+ atoms cueAtom filePathAtom
+ javascript
+  buildHtml() {
+   const name = this.getAtom(1)
+   return `<script type="text/plain" id="${name.replace(/\.[^.]*$/, "")}">${this.root.readFile(name).replace(/<\/(script)/gi, "<\\/$1")}</script>`
+  }

@@ -1,0 +1,33 @@
+action createFile
+time -140d
+publicKey pk_7c8f4a2e9b1d6053c8a1f4e2d9b76305
+privateKeyPhrase amber cedar harbor lantern orbit meadow
+
+action openAccount
+time -42d
+name Everyday Checking
+kind checking
+
+action addFriend
+time -140d
+name Breck Yunits
+handle @breckyunits
+color #3d6fd6
+
+action depositMoney
+time -42d
+account a1
+amount 740000.00
+note Opening deposit
+
+action requestMoney
+time -2d
+name X Premium
+amount 8.00
+note Monthly subscription
+
+action requestMoney
+time -1d
+name Cap.so
+amount 12.00
+note Pro plan

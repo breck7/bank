@@ -9,51 +9,11 @@ favicon favicon.svg
 keywords bank, virtual bank, checking, savings, loans, virtual cards, ScrollSet, front-end
 metaTags
 
-// ===== Starter transactions =====
-// The demo bank is built by replaying these, then any transactions in the URL.
-// Edit by hand: one transaction per block, blocks separated by a blank line,
-// "key value" lines, same keys as the History file.
-// time: omit for "now", or use relative ("-42d", "-6h", "-30m") or a date ("2026-01-15").
-// IDs are assigned in order: accounts a1 a2..., friends f1..., cards c1..., loans l1...
-// Note: changing this list changes what existing share links point to.
-
-action createFile
-time -140d
-publicKey pk_7c8f4a2e9b1d6053c8a1f4e2d9b76305
-privateKeyPhrase amber cedar harbor lantern orbit meadow
-
-action openAccount
-time -42d
-name Everyday Checking
-kind checking
-
-action addFriend
-time -140d
-name Breck Yunits
-handle @breckyunits
-color #3d6fd6
-
-action depositMoney
-time -42d
-account a1
-amount 740000.00
-note Opening deposit
-
-action requestMoney
-time -2d
-name X Premium
-amount 8.00
-note Monthly subscription
-
-action requestMoney
-time -1d
-name Cap.so
-amount 12.00
-note Pro plan
-
-// Emit the starter transactions as bankSeed.json and inline them as window.bankSeed
-buildConcepts bankSeed.json
-jsonScript bankSeed.json
+// ===== Demo transactions file =====
+// The demo bank is built by replaying demoTransactionsFile.scroll (a plain transactions file, same format
+// as a downloaded transactions.scroll), then any transactions in the URL. It is inlined below at build time.
+// Note: changing that file changes what existing share links point to.
+inlineText demoTransactionsFile.scroll
 
 css
  /* ===== tokens ===== */
@@ -198,6 +158,19 @@ css
  .field input:focus,.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
  .modal-actions{display:flex;gap:10px;justify-content:flex-end;padding:0 20px 20px}
  .modal-actions.inline{padding:0;justify-content:flex-start}
+ /* ===== form / raw toggle ===== */
+ .raw-toggle{display:flex;justify-content:flex-end;gap:4px;padding:10px 20px 0}
+ .raw-toggle button{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+ .raw-toggle button.on{background:var(--accent-soft);color:var(--accent-dark);border-color:transparent}
+ .raw-fields{display:grid;gap:14px}
+ .raw-editor{display:grid;gap:8px;padding:14px 20px 0}
+ .raw-fields[hidden],.raw-editor[hidden]{display:none}
+ .raw-tx{width:100%;min-height:170px;resize:vertical;font-family:var(--mono);font-size:12.5px;line-height:1.5;padding:11px 13px;border-radius:11px;border:1px solid var(--line-2);background:var(--surface-2)}
+ .raw-tx:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+ .raw-err{color:var(--danger);font-size:13px}
+ .raw-err:empty{display:none}
+ .modal-body .raw-toggle{padding:0}
+ .modal-body .raw-editor{padding:0}
  .detail-hero .detail-big{font-family:var(--serif);font-size:40px;line-height:1;letter-spacing:-.03em;margin:6px 0}
  .detail-actions{display:flex;gap:10px;flex-wrap:wrap}
  .bigcard{border-radius:16px;color:#fff;padding:18px;box-shadow:var(--shadow);text-shadow:0 1px 2px rgba(0,0,0,.18)}
@@ -211,6 +184,8 @@ css
  .toast button{color:#8fe3bf;font-weight:700;font-size:13.5px}
  footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);font-size:12.5px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
  footer .spacer{flex:1}
+ footer .foot-actions{display:flex;align-items:center;gap:6px}
+ footer .foot-sep{color:var(--muted);opacity:.5;user-select:none}
  /* ===== file drop overlay ===== */
  .drop-overlay{position:fixed;inset:12px;z-index:200;display:none;place-items:center;border:2.5px dashed var(--accent);border-radius:var(--radius);background:rgba(226,245,236,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--accent-dark);font-weight:700;font-size:18px;letter-spacing:-.01em;pointer-events:none}
  body.drag-over .drop-overlay{display:grid}
@@ -426,9 +401,16 @@ footer
  span Bank of Breck — a front-end-only demo. No real money, no server.
  div
   addClass spacer
- button Create new file
-  class btn ghost small
-  data-action create-file
+ div
+  addClass foot-actions
+  button Create new file
+   class btn ghost small
+   data-action create-file
+  span |
+   class foot-sep
+  button Create from Demo
+   class btn ghost small
+   data-action create-demo
 
 div
  addClass modal
@@ -1080,12 +1062,13 @@ script
    });
    return s;
   }
-  // Starter transactions come from the ScrollSet at the top of readme.scroll (window.bankSeed).
+  // Starter transactions come from demoTransactionsFile.scroll, inlined as <script type="text/plain">.
   function seedTime(v, now) {
    return parseTime(v, now);
   }
   function seedLog(now) {
-   return (window.bankSeed || []).map(t => {
+   const demo = document.getElementById("demoTransactionsFile");
+   return parseLog(demo ? demo.textContent : "").map(t => {
     const o = Object.assign({}, t);
     o.time = formatHumanTime(seedTime(t.time, now));
     if (t.accruedFrom) o.accruedFrom = formatHumanTime(seedTime(t.accruedFrom, now));
@@ -1246,13 +1229,14 @@ script
    clearTimeout(toastTimer);
    toastTimer = setTimeout(() => { t.classList.remove("show"); pendingUndo = null; }, undo ? 6000 : 2600);
   }
-  const fail = message => toast(message);
+  const fail = message => { if (!rawCapture) toast(message); };
   function refresh() { state = replay(fullLog()); render(); renderInterest(); persist(); }
   // Append transactions to the history file, then rebuild state from it.
-  function append() { const now = formatHumanTime(nowSec()); Array.from(arguments).forEach(t => txLog.push(Object.assign({ time: now }, t))); refresh(); return txLog.length; }
+  let rawCapture = null;
+  function append() { if (rawCapture) { Array.from(arguments).forEach(t => rawCapture.push(Object.assign({}, t))); return 0; } const now = formatHumanTime(nowSec()); Array.from(arguments).forEach(t => txLog.push(Object.assign({ time: now }, t))); refresh(); return txLog.length; }
   // Undo = drop the transaction from the end of the log (if it is still last).
   const undoLast = len => () => { if (txLog.length === len) { txLog.pop(); refresh(); return true; } return false; };
-  function commit(message, undo) { if (message) toast(message, undo); }
+  function commit(message, undo) { if (rawCapture) return; if (message) toast(message, undo); }
   function runUndo() { if (pendingUndo) { pendingUndo.fn(); pendingUndo = null; } }
   // ===== Rendering =====
   const empty = text => '<div class="empty">' + esc(text) + "</div>";
@@ -1395,7 +1379,7 @@ script
   // ===== Modals =====
   function closeModals() { view = null; $$(".modal.open").forEach(m => m.classList.remove("open")); }
   function clearHash() { if (location.hash) history.replaceState(null, "", location.pathname + location.search); }
-  function closeAndClear() { closeModals(); clearHash(); }
+  function closeAndClear() { if (rawCapture) return; closeModals(); clearHash(); }
   // ===== URL state: every form field in an open view is mirrored into the hash =====
   // Param names per view. Values equal to the view's defaults are left out of the URL.
   const FIELDS = {
@@ -1449,6 +1433,7 @@ script
    view = v;
    syncUrl();
    if (name === "apply-loan") updateLoanPreview();
+   initRawForm(form);
    el.classList.add("open");
    const field = el.querySelector("input:not([type=hidden]), select");
    if (field) setTimeout(() => field.focus(), 40);
@@ -1501,7 +1486,8 @@ script
    const monthly = amount * r / (1 - Math.pow(1 + r, -term));
    el.innerHTML = "Estimated <strong>" + (apr * 100).toFixed(1) + "% APR</strong> · <strong>" + money(monthly) + "/mo</strong> for " + term + " months";
   }
-  function handleForm(name, form) {
+  function handleForm(name, form, dry) {
+   if (dry) rawCapture = [];
    if (name === "friend") {
     // Forgiving: trims, collapses spaces, adds @ to handles, uses the handle when the name is blank.
     let h = val("fr-handle").replace(/\s+/g, "").replace(/^@*/, "");
@@ -1595,6 +1581,7 @@ script
     if (acc.balance < Math.min(amount, loan.balance)) return fail("Not enough money in " + acc.name);
     append({ action: "payLoan", loan: loanId, from: acc.id, amount });
     commit("Payment made");
+    if (rawCapture) return;
     return openLoanDetail(loanId);
    }
   }
@@ -1655,6 +1642,14 @@ script
    refresh();
    closeAndClear();
    toast("Created new file");
+  }
+  function createFromDemo() {
+   if (!confirm("Create a new file from Demo? This replaces the current file in your browser.")) return;
+   txLog = [];
+   overrideSeed = false;
+   refresh();
+   closeAndClear();
+   toast("Created from Demo");
   }
   // ===== History file view =====
   const EDIT_KEY = "bankOfBreck.historyEditable";
@@ -1907,11 +1902,114 @@ script
    if (p === "history") return openHistory();
    closeModals();
   }
+  
+  // ===== Form / Raw toggle: every action form can flip to the raw transaction block(s) it will append =====
+  const RF = {
+   "name": { setName: { name: "name-input" } },
+   "friend": { addFriend: { name: "fr-name", handle: "fr-handle" }, editFriend: { name: "fr-name", handle: "fr-handle" } },
+   "new-account": { openAccount: { name: "account-name", kind: "account-type" }, depositMoney: { amount: "account-opening" } },
+   "transfer": { transferMoney: { from: "transfer-from", to: "transfer-to", amount: "transfer-amount", note: "transfer-note" } },
+   "send": { sendMoney: { to: "send-friend", from: "send-from", amount: "send-amount", note: "send-note" } },
+   "deposit": { depositMoney: { account: "deposit-account", amount: "deposit-amount" } },
+   "apply-loan": { openLoan: { amount: "loan-amount", term: "loan-term", purpose: "loan-purpose" } },
+   "new-card": { createCard: { nickname: "card-nickname", limit: "card-limit", color: "card-color" } },
+   "new-request": { requestMoney: { name: "request-name", amount: "request-amount", note: "request-note" } },
+   "pay-loan": { payLoan: { loan: "pay-loan-id", from: "pay-account", amount: "pay-amount" } }
+  };
+  function rawTxsFromForm(form) {
+   const name = form.getAttribute("data-form");
+   handleForm(name, form, true); // dry run: let the normal handler build the transaction(s) without saving
+   const txs = rawCapture || [];
+   rawCapture = null;
+   if (txs.length) return txs;
+   const action = Object.keys(RF[name] || {})[0], o = { action };
+   Object.keys((RF[name] || {})[action] || {}).forEach(k => { o[k] = val(RF[name][action][k]); });
+   return [o];
+  }
+  function rawTxsToForm(form, txs) {
+   const spec = RF[form.getAttribute("data-form")] || {};
+   txs.forEach(t => { const m = spec[t.action]; if (m) Object.keys(m).forEach(k => { const el = document.getElementById(m[k]); if (el && t[k] != null) el.value = t[k]; }); });
+   if (form.getAttribute("data-form") === "new-account" && !txs.some(t => t.action === "depositMoney")) $("#account-opening").value = 0;
+   if (form.getAttribute("data-form") === "apply-loan") updateLoanPreview();
+  }
+  function setRawMode(form, raw) {
+   if (!form || !form._raw) return;
+   form.dataset.rawMode = raw ? "1" : "";
+   form.noValidate = raw;
+   form._raw.fields.hidden = raw;
+   form._raw.editor.hidden = !raw;
+   $$("[data-raw]", form._raw.bar).forEach(b => b.classList.toggle("on", (b.dataset.raw === "1") === raw));
+   $(".raw-err", form).textContent = "";
+  }
+  function initRawForm(form) {
+   if (!form || !RF[form.getAttribute("data-form")]) return;
+   if (!form._raw) {
+    const fields = document.createElement("div"), bar = document.createElement("div"), editor = document.createElement("div");
+    fields.className = "raw-fields";
+    bar.className = "raw-toggle";
+    bar.innerHTML = '<button type="button" data-raw="0">Form</button><button type="button" data-raw="1">Raw</button>';
+    editor.className = "raw-editor";
+    editor.innerHTML = '<textarea class="raw-tx" spellcheck="false" aria-label="Raw transaction"></textarea><p class="raw-err"></p>';
+    Array.from(form.children).filter(c => !c.classList.contains("modal-actions")).forEach(c => fields.appendChild(c));
+    form.prepend(bar, fields, editor);
+    form._raw = { fields, bar, editor };
+    bar.addEventListener("click", e => {
+     const b = e.target.closest("[data-raw]");
+     if (!b) return;
+     const raw = b.dataset.raw === "1";
+     if (raw === (form.dataset.rawMode === "1")) return;
+     if (raw) $(".raw-tx", form).value = logToText(rawTxsFromForm(form).map(t => Object.assign({ time: formatHumanTime(nowSec()) }, t))).trim();
+     else rawTxsToForm(form, parseLog($(".raw-tx", form).value));
+     setRawMode(form, raw);
+     (raw ? $(".raw-tx", form) : $("input:not([type=hidden]), select", fields) || form).focus();
+    });
+   }
+   setRawMode(form, false);
+  }
+  function rawApplied(before, after, t) {
+   const grew = k => after[k].length === before[k].length + 1;
+   const acc = (s, id) => s.accounts.find(a => a.id === id);
+   const amt = round2(t.amount);
+   switch (t.action) {
+    case "setName": return after.holder === (t.name || "");
+    case "addFriend": case "openAccount": case "createCard": return grew({ addFriend: "friends", openAccount: "accounts", createCard: "cards" }[t.action]);
+    case "editFriend": return before.friends.some(f => f.id === t.friend);
+    case "closeAccount": return before.accounts.some(a => a.id === t.account) && !after.accounts.some(a => a.id === t.account);
+    case "depositMoney": { const a = acc(before, t.account); return !!a && amt > 0 && Math.abs(acc(after, t.account).balance - a.balance - amt) < 0.005; }
+    case "transferMoney": case "sendMoney": { const f = acc(before, t.from), to = t.action === "sendMoney" ? before.friends.some(x => x.id === t.to) : acc(before, t.to) && t.to !== t.from; return !!f && !!to && amt > 0 && f.balance >= amt; }
+    case "cancelCard": return before.cards.some(c => c.id === t.card && c.status === "active");
+    case "openLoan": case "requestMoney": return amt > 0 && grew(t.action === "openLoan" ? "loans" : "requests");
+    case "payLoan": { const l = before.loans.find(x => x.id === t.loan), a = after.loans.find(x => x.id === t.loan); return !!l && !!a && a.payments.length === l.payments.length + 1; }
+    case "approveRequest": case "declineRequest": return before.requests.some(r => r.id === t.request && r.status === "pending") && after.requests.some(r => r.id === t.request && r.status === (t.action === "approveRequest" ? "paid" : "declined"));
+   }
+   return true;
+  }
+  function submitRawForm(form) {
+   const ta = $(".raw-tx", form), err = $(".raw-err", form);
+   err.textContent = "";
+   const res = validateTransactionsText(ta.value);
+   if (res.error) { err.textContent = res.error + (res.detail ? " " + res.detail : ""); return; }
+   const now = formatHumanTime(nowSec());
+   const txs = res.txs.map(t => t.time ? t : Object.assign({}, t, { time: now }));
+   let log = fullLog();
+   txs.forEach((t, i) => {
+    if (err.textContent) return;
+    const before = replay(log);
+    log = log.concat([txs[i]]);
+    if (!rawApplied(before, replay(log), txs[i])) { err.textContent = "Transaction " + (i + 1) + " (" + txs[i].action + ") could not be applied. Check the ids, amounts, and balances."; return; }
+   });
+   if (err.textContent) return;
+   txs.forEach(t => txLog.push(t));
+   refresh();
+   closeAndClear();
+   toast("Saved");
+  }
   // ===== Events =====
   document.addEventListener("submit", e => {
    const form = e.target.closest("form[data-form]");
    if (!form) return;
    e.preventDefault();
+   if (form.dataset.rawMode === "1") return submitRawForm(form);
    handleForm(form.getAttribute("data-form"), form);
   });
   document.addEventListener("click", e => {
@@ -1926,6 +2024,7 @@ script
     if (action === "interest") { e.preventDefault(); return collectInterest(); }
     if (action === "toast-undo") { e.preventDefault(); return runUndo(); }
     if (action === "create-file") { e.preventDefault(); return createNewFile(); }
+    if (action === "create-demo") { e.preventDefault(); return createFromDemo(); }
     if (action === "download-log") { e.preventDefault(); return downloadLog(); }
     if (action === "upload-log") { e.preventDefault(); const fi = $("#history-file-input"); if (fi) fi.click(); return; }
     if (action === "clear-activity") { e.preventDefault(); return clearActivity(); }
@@ -1966,7 +2065,7 @@ script
 // ===== Skills =====
 // Add a friend: click "Add friend" on the Friends card (or open #friend). Name + handle; "@" is added for you.
 // Edit a friend: click "Edit" next to them (or open #friend/f2). Saved as an editFriend transaction in the URL.
-// Permanent starter friend for everyone: add a block in Starter transactions at the top:
+// Permanent starter friend for everyone: add a block in demoTransactionsFile.scroll:
 //  action addFriend / name Sam Smith / handle @sam / color #2f9e6e  (one key per line), then run scroll build.
 // Note: new starter friends get the next id (f2, f3...), so append them after existing ones to keep share links working.
 // Requests: a company asks you for money (e.g. a subscription) and nothing is paid until you click Approve. Add one with "New request" (or #new-request); approving pays from your checking account and logs it in activity.

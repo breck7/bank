@@ -1806,6 +1806,19 @@ script
    fillHistoryBody();
    openModal("detail", null, { path: "history", arg: "", key: "history" });
   }
+  const SHORTCUTS = [
+   { key: "e", label: "Transactions file", hash: "#history" },
+   { key: "a", label: "Create account", hash: "#new-account" },
+   { key: "?", label: "Keyboard shortcuts", hash: "#shortcuts" },
+   { key: "Esc", label: "Close modal" }
+  ];
+  function openShortcuts() {
+   $("#detail-title").textContent = "Keyboard shortcuts";
+   $("#detail-body").innerHTML = '<div style="display:grid;gap:10px">' + SHORTCUTS.map(s =>
+    '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><span>' + esc(s.label) + '</span><kbd style="font-family:var(--mono);font-size:12.5px;padding:3px 8px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface-2)">' + esc(s.key) + "</kbd></div>"
+   ).join("") + "</div>";
+   openModal("detail", null, { path: "shortcuts", arg: "", key: "shortcuts" });
+  }
   function downloadLog() {
    const url = URL.createObjectURL(new Blob([logToText(fullLog())], { type: "text/plain" }));
    const link = document.createElement("a");
@@ -1900,6 +1913,7 @@ script
    if (p === "card" && r.arg) return openCardDetail(r.arg);
    if (p === "loan" && r.arg) return openLoanDetail(r.arg, r.params);
    if (p === "history") return openHistory();
+   if (p === "shortcuts") return openShortcuts();
    closeModals();
   }
   
@@ -2032,7 +2046,18 @@ script
    }
    if (e.target.classList && e.target.classList.contains("modal")) closeAndClear();
   });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") closeAndClear(); });
+  document.addEventListener("keydown", e => {
+   if (e.key === "Escape") return closeAndClear();
+   if (e.metaKey || e.ctrlKey || e.altKey) return;
+   const t = e.target;
+   if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+   const k = e.key === "?" ? "?" : e.key.toLowerCase();
+   const sc = SHORTCUTS.find(s => s.hash && s.key === k);
+   if (!sc) return;
+   e.preventDefault();
+   if (location.hash === sc.hash && k === "?") return closeAndClear();
+   if (location.hash !== sc.hash) { history.pushState(null, "", location.pathname + location.search + sc.hash); route(); }
+  });
   window.addEventListener("hashchange", route);
   window.addEventListener("popstate", route);
   ["input", "change"].forEach(t => document.addEventListener(t, e => { if (view && e.target.closest && e.target.closest(".modal.open")) syncUrl(); }));

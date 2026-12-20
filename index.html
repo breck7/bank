@@ -3,13 +3,13 @@
 <head>
  <meta charset="utf-8">
  <title>Bank of Breck — your friendly virtual bank</title>
- <script>/* This HTML was generated from readme.scroll by 📜 Scroll v180.0.1. https://scroll.surf */</script>
+ <script>/* This HTML was generated from readme.scroll by 📜 Scroll v181.2.0. https://scroll.surf */</script>
  <style>@media print {.doNotPrint {display: none !important;}}</style>
  <link rel="canonical" href="https://bank.breck.lol/">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="description" content="Bank of Breck is a front-end-only bank. Open unlimited checking and savings accounts, transfer money, send to friends, earn interest, apply for and pay off loans, approve money requests, and spin up unlimited virtual cards with nicknames you can cancel in one click. Everything is stored in the URL.">
  <meta name="keywords" content="bank, virtual bank, checking, savings, loans, virtual cards, ScrollSet, front-end">
- <meta name="generator" content="Scroll v180.0.1">
+ <meta name="generator" content="Scroll v181.2.0">
  <meta property="og:title" content="Bank of Breck — your friendly virtual bank">
  <meta property="og:description" content="Bank of Breck is a front-end-only bank. Open unlimited checking and savings accounts, transfer money, send to friends, earn interest, apply for and pay off loans, approve money requests, and spin up unlimited virtual cards with nicknames you can cancel in one click. Everything is stored in the URL.">
  <meta property="og:image" content="https://bank.breck.lol/og.png">
@@ -17,6 +17,7 @@
  <link rel="source" type="application/git" title="Source Code Repository" href="readme.scroll">
  
  <meta name="twitter:card" content="summary_large_image">
+ 
 </head>
 <body>
 <script>window.bankSeed = [
@@ -81,9 +82,8 @@ section[id]{scroll-margin-top:84px}
 .navlinks a{padding:8px 12px;border-radius:999px;color:var(--muted);font-weight:500;font-size:14px;transition:background .15s,color .15s}
 .navlinks a:hover{background:rgba(19,34,28,.05);color:var(--ink)}
 .navlinks a.active{background:var(--ink);color:#fff}
-.networth{margin-left:auto;text-align:right;line-height:1.15}
+.history-link{margin-left:auto}
 .k{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:700}
-.networth .v{font-family:var(--mono);font-weight:600;font-size:15px}
 /* ===== layout ===== */
 main{padding:26px 0 40px}
 .row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;align-items:start;margin-bottom:18px}
@@ -214,7 +214,7 @@ footer .spacer{flex:1}
 /* ===== responsive ===== */
 @media(max-width:940px){.row{grid-template-columns:minmax(0,1fr)}.c4,.c5,.c7,.c8,.c12{grid-column:auto}}
 @media(max-width:820px){.navlinks{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:60;margin:0;padding:6px 4px;justify-content:space-around;background:rgba(255,254,251,.97);backdrop-filter:blur(12px);border-top:1px solid var(--line)}.navlinks a{flex:1;text-align:center;padding:7px 2px;font-size:12px}body{padding-bottom:70px}.total{font-size:clamp(34px,10vw,44px)}}
-@media(max-width:520px){.stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.networth{display:none}}</style>
+@media(max-width:520px){.stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}}</style>
 <header id="particle80" class="topbar"><div id="particle1" class="topbar-inner wrap" class="topbar-inner wrap"><a id="particle1" href="#/" class="brand"><span id="particle2" class="brand-mark">B</span>
 <span id="particle3" >Bank of Breck</span></a>
 <nav id="particle2" class="navlinks"><a id="particle1" href="#/" data-nav="dashboard" >Dashboard</a>
@@ -224,8 +224,7 @@ footer .spacer{flex:1}
 <a id="particle5" href="#requests" data-nav="requests" >Requests</a>
 <a id="particle6" href="#friends" data-nav="friends" >Friends</a>
 <a id="particle7" href="#activity" data-nav="activity" >Activity</a></nav>
-<div id="particle3" class="networth"><span id="particle1" class="k">NET WORTH</span>
-<strong id="net-worth" class="v">$0.00</strong></div></div></header>
+<a id="particle3" class="btn ghost small history-link" href="#history" class="btn ghost small history-link">Transactions file</a></div></header>
 <main id="particle82" class="wrap"><div id="particle1" class="row"><section class="card pad c5" id="sec-overview" class="card pad c5"><button id="greeting" data-action="edit-name" title="Tell us your name" class="greeting">Good morning.</button>
 <h1 id="particle3" class="hero-title">Money is just a number.</h1>
 <p id="particle4" class="sub">At Bank of Breck, <i>you</i> tell <i>us</i> how much money you have.</p>
@@ -274,8 +273,7 @@ footer .spacer{flex:1}
 <div id="requests-list" class="loans-list"></div></section></div></main>
 <footer id="particle84" class="wrap"><span id="particle1" >Bank of Breck — a front-end-only demo. No real money, no server.</span>
 <div id="particle2" class="spacer"></div>
-<a id="particle3" class="btn ghost small" href="#history" class="btn ghost small">History file</a>
-<button id="particle4" class="btn ghost small" data-action="reset" class="btn ghost small">Reset demo data</button></footer>
+<button id="particle3" class="btn ghost small" data-action="reset" class="btn ghost small">Reset demo data</button></footer>
 <div id="modal-new-account" data-modal="new-account" class="modal"><div id="particle3" class="modal-card"><div id="particle1" class="modal-head"><h3 id="particle1" >Open an account</h3>
 <button id="particle2" data-action="close" aria-label="Close" class="icon-btn">×</button></div>
 <form id="particle2" data-form="new-account" ><div id="particle1" class="modal-body"><div id="particle1" class="field"><label id="particle1" for="account-name" >Account name</label>
@@ -663,7 +661,6 @@ footer .spacer{flex:1}
   const cash = round2(state.accounts.reduce((s, a) => s + a.balance, 0));
   const owed = round2(state.loans.reduce((s, l) => s + l.balance, 0));
   $("#total-balance").textContent = money(cash);
-  $("#net-worth").textContent = money(cash - owed);
   $("#stat-available").textContent = money(cash);
   $("#stat-owed").textContent = money(owed);
   $("#stat-accounts").textContent = state.accounts.length;
@@ -1098,7 +1095,7 @@ footer .spacer{flex:1}
   });
  }
  function openHistory() {
-  $("#detail-title").textContent = "History file";
+  $("#detail-title").textContent = "Transactions file";
   fillHistoryBody();
   openModal("detail", null, { path: "history", arg: "", key: "history" });
  }

@@ -77,9 +77,8 @@ css
  .navlinks a{padding:8px 12px;border-radius:999px;color:var(--muted);font-weight:500;font-size:14px;transition:background .15s,color .15s}
  .navlinks a:hover{background:rgba(19,34,28,.05);color:var(--ink)}
  .navlinks a.active{background:var(--ink);color:#fff}
- .networth{margin-left:auto;text-align:right;line-height:1.15}
+ .history-link{margin-left:auto}
  .k{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:700}
- .networth .v{font-family:var(--mono);font-weight:600;font-size:15px}
  /* ===== layout ===== */
  main{padding:26px 0 40px}
  .row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;align-items:start;margin-bottom:18px}
@@ -210,7 +209,7 @@ css
  /* ===== responsive ===== */
  @media(max-width:940px){.row{grid-template-columns:minmax(0,1fr)}.c4,.c5,.c7,.c8,.c12{grid-column:auto}}
  @media(max-width:820px){.navlinks{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:60;margin:0;padding:6px 4px;justify-content:space-around;background:rgba(255,254,251,.97);backdrop-filter:blur(12px);border-top:1px solid var(--line)}.navlinks a{flex:1;text-align:center;padding:7px 2px;font-size:12px}body{padding-bottom:70px}.total{font-size:clamp(34px,10vw,44px)}}
- @media(max-width:520px){.stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.networth{display:none}}
+ @media(max-width:520px){.stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}}
 
 header
  addClass topbar
@@ -245,13 +244,9 @@ header
    a Activity
     href #activity
     data-nav activity
-  div
-   addClass networth
-   span NET WORTH
-    addClass k
-   strong $0.00
-    addClass v
-    id net-worth
+  a Transactions file
+   class btn ghost small history-link
+   href #history
 
 main
  addClass wrap
@@ -423,9 +418,6 @@ footer
  span Bank of Breck — a front-end-only demo. No real money, no server.
  div
   addClass spacer
- a History file
-  class btn ghost small
-  href #history
  button Reset demo data
   class btn ghost small
   data-action reset
@@ -1215,7 +1207,6 @@ script
    const cash = round2(state.accounts.reduce((s, a) => s + a.balance, 0));
    const owed = round2(state.loans.reduce((s, l) => s + l.balance, 0));
    $("#total-balance").textContent = money(cash);
-   $("#net-worth").textContent = money(cash - owed);
    $("#stat-available").textContent = money(cash);
    $("#stat-owed").textContent = money(owed);
    $("#stat-accounts").textContent = state.accounts.length;
@@ -1650,7 +1641,7 @@ script
    });
   }
   function openHistory() {
-   $("#detail-title").textContent = "History file";
+   $("#detail-title").textContent = "Transactions file";
    fillHistoryBody();
    openModal("detail", null, { path: "history", arg: "", key: "history" });
   }

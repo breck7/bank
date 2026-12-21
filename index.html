@@ -202,6 +202,19 @@ main.stage{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) aut
 .range-pills button{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--muted);padding:2px 9px;border-radius:999px;transition:background .12s,color .12s}
 .range-pills button.on{background:var(--ink);color:#fff}
 .tx-chart{width:100%;height:94px;display:block;overflow:visible}
+.tx-seg{transition:opacity .1s}
+#tx-chart .hot .tx-seg,#tx-chart .tx-seg.hot{stroke:var(--ink);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.chart-tip{position:fixed;pointer-events:none;z-index:150;display:none;background:var(--ink);color:#fff;border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,.18);max-width:min(340px,calc(100vw - 16px))}
+.chart-tip .tip-head{font-family:var(--mono);font-size:10.5px;opacity:.65;margin-bottom:2px}
+.chart-tip .tip-row{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:2px 4px;border-radius:4px;opacity:.7}
+.chart-tip .tip-row.hot,.chart-tip .tip-row:only-of-type{opacity:1}
+.chart-tip .tip-row.hot{background:rgba(255,255,255,.12)}
+.chart-tip .tip-desc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chart-tip .tip-amt{font-family:var(--mono);font-weight:700;text-align:right}
+.chart-tip .tip-amt.pos{color:#4ade80}
+.chart-tip .tip-amt.neg{color:#f87171}
+.chart-tip .tip-amt.neu{color:#cbd5e1}
+.chart-tip .tip-time{grid-column:1 / -1;font-family:var(--mono);font-size:10.5px;opacity:.65}
 /* ===== bottom pictograph strip (friends + secondary) ===== */
 .bottom-strip{display:flex;align-items:center;gap:12px;min-height:84px}
 .friends-strip{display:flex;align-items:center;gap:10px;flex:1;min-width:0;overflow-x:auto;padding:2px 0}
@@ -948,6 +961,11 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   const d = new Date(ts);
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
  }
+ // ===== Transactions chart: one segment per transaction, shaded by magnitude =====
+ const SHADE_IN = ["#bbf7d0", "#4ade80", "#16a34a", "#14532d"], SHADE_OUT = ["#fecaca", "#f87171", "#dc2626", "#7f1d1d"], SHADE_NEUTRAL = "#94a3b8";
+ const shadeIdx = amt => amt < 50 ? 0 : amt < 250 ? 1 : amt < 1000 ? 2 : 3;
+ const txShade = (sign, amt) => sign > 0 ? SHADE_IN[shadeIdx(amt)] : sign < 0 ? SHADE_OUT[shadeIdx(amt)] : SHADE_NEUTRAL;
+ let chartBuckets = [];
  function renderChart() {
   const wrap = $("#chart-wrap"), summary = $("#chart-summary");
   if (!wrap) return;
@@ -960,40 +978,51 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   for (let i = 0; i < n; i++) {
    const d = new Date(hourly ? start + i * 3600000 : start + i * DAY);
    const k = hourly ? i : dayKey(d.getTime());
-   const b = { key: k, label: hourly ? d.toLocaleTimeString("en-US", { hour: "numeric" }) : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }), inc: 0, exp: 0, count: 0 };
+   const b = { key: k, label: hourly ? d.toLocaleTimeString("en-US", { hour: "numeric" }) : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }), inc: 0, exp: 0, count: 0, txs: [] };
    buckets.push(b); map[k] = b;
   }
   let totalIn = 0, totalOut = 0, totalCnt = 0;
-  state.transactions.forEach(t => {
+  state.transactions.slice().sort((a, b) => a.ts - b.ts).forEach(t => {
    const b = map[hourly ? (t.ts >= start ? hourKey(t.ts) : -1) : dayKey(t.ts)];
    if (!b) return;
    const m = txMeta(t), amt = Math.abs(Number(t.amount) || 0);
-   b.count++; totalCnt++;
+   b.count++; totalCnt++; b.txs.push({ t, sign: m.sign, amt, desc: m.desc });
    if (m.sign > 0) { b.inc = round2(b.inc + amt); totalIn = round2(totalIn + amt); }
    else if (m.sign < 0) { b.exp = round2(b.exp + amt); totalOut = round2(totalOut + amt); }
   });
+  chartBuckets = buckets;
   if (summary) {
    summary.innerHTML = '<span class="chart-in">+' + money(totalIn) + '</span><span class="chart-out">−' + money(totalOut) + '</span><span class="chart-cnt">' + totalCnt + " tx</span>";
   }
   $$("#chart-ranges button").forEach(btn => btn.classList.toggle("on", Number(btn.dataset.range) === days));
-  const W = 1000, H = 94, mid = 44, maxH = 34;
-  const maxAmt = Math.max(1, ...buckets.map(b => Math.max(b.inc, b.exp)));
+  const W = 1000, H = 94, mid = 44, maxH = 34, gap = 1;
+  const segH = amt => Math.max(3, 4 + shadeIdx(amt) * 3 + Math.min(1, Math.log10(1 + amt) / 4) * 3);
   const step = W / n;
   const bw = Math.max(3, Math.min(28, step * 0.7));
-  const barH = v => v > 0 ? Math.max(4, Math.sqrt(v / maxAmt) * maxH) : 0;
+  const rect = (cls, x, y, w, h, fill, b, i) => '<rect class="' + cls + '" data-b="' + b + '" data-i="' + i + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="1.5" fill="' + fill + '"/>';
   const parts = ['<line x1="0" y1="' + mid + '" x2="' + W + '" y2="' + mid + '" stroke="#e3e3d8" stroke-width="1"/>'];
   buckets.forEach((b, i) => {
-   const x = i * step + (step - bw) / 2;
-   const cx = x + bw / 2;
-   const ih = barH(b.inc), eh = barH(b.exp);
-   const tip = b.label + " · " + b.count + " tx" + (b.inc ? " · +" + money(b.inc) : "") + (b.exp ? " · −" + money(b.exp) : "");
-   parts.push('<g class="day-col"><title>' + esc(tip) + "</title>");
-   parts.push('<rect x="' + (i * step).toFixed(1) + '" y="0" width="' + step.toFixed(1) + '" height="' + (H - 12) + '" fill="transparent"/>');
-   if (ih > 0) parts.push('<rect class="bar-in" x="' + x.toFixed(1) + '" y="' + (mid - ih).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + ih.toFixed(1) + '" rx="2" fill="#16a34a"/>');
-   if (eh > 0) parts.push('<rect class="bar-out" x="' + x.toFixed(1) + '" y="' + mid + '" width="' + bw.toFixed(1) + '" height="' + eh.toFixed(1) + '" rx="2" fill="#dc2626"/>');
+   const x = i * step + (step - bw) / 2, cx = x + bw / 2;
+   const ins = b.txs.filter(s => s.sign > 0), outs = b.txs.filter(s => s.sign < 0), neus = b.txs.filter(s => s.sign === 0);
+   const stackH = arr => arr.reduce((s, e) => s + segH(e.amt), 0) + Math.max(0, arr.length - 1) * gap;
+   const k = Math.min(1, (maxH - 8) / Math.max(1, stackH(ins), stackH(outs)));
+   const segs = [];
+   let y = mid - 1;
+   ins.forEach(e => { const h = segH(e.amt) * k; y -= h; segs.push(rect("tx-seg", x, y, bw, h, txShade(1, e.amt), i, b.txs.indexOf(e))); y -= gap * k; });
+   const top = ins.length ? y + gap * k : mid;
+   y = mid + 1;
+   outs.forEach(e => { const h = segH(e.amt) * k; segs.push(rect("tx-seg", x, y, bw, h, txShade(-1, e.amt), i, b.txs.indexOf(e))); y += h + gap * k; });
+   const bot = outs.length ? y - gap * k : mid;
+   if (neus.length) {
+    const nw = (bw - (neus.length - 1) * gap) / neus.length, nh = 5;
+    neus.forEach((e, j) => segs.push(rect("tx-seg tx-neutral", x + j * (nw + gap), mid - nh / 2, nw, nh, SHADE_NEUTRAL, i, b.txs.indexOf(e))));
+   }
+   parts.push('<g class="day-col">');
+   parts.push('<rect class="day-hit" data-b="' + i + '" x="' + (i * step).toFixed(1) + '" y="0" width="' + step.toFixed(1) + '" height="' + (H - 12) + '" fill="transparent"/>');
+   parts.push(segs.join(""));
    if (b.count > 0) {
-    const ty = ih > 0 ? Math.max(9, mid - ih - 3) : (eh > 0 ? Math.min(H - 14, mid + eh + 9) : mid - 4);
-    parts.push('<text x="' + cx.toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="middle" font-size="9" font-family="ui-monospace,monospace" fill="#6c7570">' + b.count + "</text>");
+    const ty = ins.length ? Math.max(9, top - 3) : (outs.length ? Math.min(H - 14, bot + 9) : mid - 5);
+    parts.push('<text x="' + cx.toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="middle" font-size="9" font-family="ui-monospace,monospace" fill="#6c7570" pointer-events="none">' + b.count + "</text>");
    }
    parts.push("</g>");
   });
@@ -1001,7 +1030,41 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   parts.push('<text x="' + (W / 2) + '" y="' + (H - 2) + '" text-anchor="middle" font-size="9.5" font-family="ui-monospace,monospace" fill="#8b948e">' + esc(buckets[Math.floor(n / 2)].label) + "</text>");
   parts.push('<text x="' + (W - 2) + '" y="' + (H - 2) + '" text-anchor="end" font-size="9.5" font-family="ui-monospace,monospace" fill="#8b948e">' + (hourly ? "Now" : "Today") + '</text>');
   wrap.innerHTML = '<svg id="tx-chart" class="tx-chart" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none">' + parts.join("") + "</svg>";
+  hideChartTip();
  }
+ // Floating tooltip: shows the hovered transaction (or every transaction in the hovered bucket).
+ const chartTip = document.createElement("div");
+ chartTip.className = "chart-tip"; chartTip.id = "chart-tip";
+ document.body.appendChild(chartTip);
+ function hideChartTip() { chartTip.style.display = "none"; $$("#tx-chart .hot").forEach(el => el.classList.remove("hot")); }
+ function tipRow(e, hot) {
+  const cls = e.sign > 0 ? "pos" : e.sign < 0 ? "neg" : "neu";
+  const amt = e.amt ? (e.sign > 0 ? "+" : e.sign < 0 ? "−" : "") + formatMoney(e.amt, txCurrency(e.t)) : "—";
+  return '<div class="tip-row' + (hot ? " hot" : "") + '"><span class="tip-desc">' + esc(e.desc) + '</span><span class="tip-amt ' + cls + '">' + esc(amt) + '</span><span class="tip-time">' + esc(formatHumanTime(e.t.ts)) + "</span></div>";
+ }
+ function showChartTip(target, ev) {
+  const b = chartBuckets[Number(target.dataset.b)];
+  if (!b || !b.txs.length) return hideChartTip();
+  const seg = target.classList.contains("tx-seg"), hi = seg ? Number(target.dataset.i) : -1;
+  chartTip.innerHTML = '<div class="tip-head">' + esc(b.label) + " · " + b.count + " tx</div>" + b.txs.map((e, i) => tipRow(e, i === hi)).join("");
+  chartTip.style.display = "block";
+  $$("#tx-chart .hot").forEach(el => el.classList.remove("hot"));
+  (seg ? target : target.parentNode).classList.add("hot");
+  const r = chartTip.getBoundingClientRect(), pad = 8;
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + r.width > innerWidth - pad) x = ev.clientX - r.width - 14;
+  if (y + r.height > innerHeight - pad) y = ev.clientY - r.height - 14;
+  chartTip.style.left = Math.max(pad, Math.min(x, innerWidth - r.width - pad)) + "px";
+  chartTip.style.top = Math.max(pad, Math.min(y, innerHeight - r.height - pad)) + "px";
+ }
+ document.addEventListener("pointermove", ev => {
+  const wrap = $("#chart-wrap");
+  if (!wrap || !wrap.contains(ev.target)) return hideChartTip();
+  const hit = ev.target.closest(".tx-seg, .day-hit");
+  if (hit) showChartTip(hit, ev); else hideChartTip();
+ });
+ document.addEventListener("pointerleave", hideChartTip);
+ window.addEventListener("scroll", hideChartTip, true);
  function renderGreeting() {
   const el = $("#holder-name");
   if (!el) return;

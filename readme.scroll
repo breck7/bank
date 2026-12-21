@@ -354,11 +354,17 @@ css
  .detail-inline{display:flex;gap:6px;align-items:center}
  .detail-inline input,.detail-inline select{min-width:0;flex:1;padding:6px 9px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface-2);font-size:12.5px}
  .detail-inline input[type=number]{max-width:110px}
- .tag-list{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+ .tag-row{display:flex;align-items:center;gap:8px}
+ .tag-row .k{flex:none}
+ .tag-list{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
  .tag-pill{display:inline-flex;align-items:center;gap:2px;font-family:var(--mono);font-size:11.5px;padding:2px 4px 2px 9px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface-2)}
  .tag-pill button{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:13px}
  .tag-pill button:hover{color:var(--ink);background:var(--surface)}
- .tag-add{width:84px;flex:none;font-size:12px;padding:3px 9px;border-radius:999px;border:1px dashed var(--line-2);background:transparent}
+ .tag-plus{width:22px;height:22px;border-radius:999px;border:1px dashed var(--line-2);background:transparent;color:var(--muted);display:inline-grid;place-items:center;font-size:14px;line-height:1;cursor:pointer;padding:0;flex:none;transition:border-color .15s,color .15s,background .15s}
+ .tag-plus:hover{border-color:rgba(26,36,33,.4);color:var(--ink);background:var(--surface-2)}
+ .tag-add-form{display:inline-flex;align-items:center}
+ .tag-add-form[hidden]{display:none}
+ .tag-add{width:88px;flex:none;font-family:var(--mono);font-size:11.5px;padding:2px 9px;border-radius:999px;border:1px solid rgba(26,36,33,.35);background:var(--surface-2);outline:none}
  .link-group{display:grid;gap:4px}
  .link-group .k{font-size:11px}
  /* ===== detail views inside modal ===== */
@@ -1825,10 +1831,10 @@ script
     : '<div class="detail-hero"><span class="k">External account</span><div class="muted">' + esc(a.currency) + (a.location ? " · " + esc(a.location) : "") + "</div></div>";
    const hasAssetTag = (a.tags || []).includes("asset");
    const tags = a.tags || [];
-   const tagsHtml = '<div class="detail-sec"><div class="detail-sec-head"><span class="k">Tags</span></div><div class="tag-list">' +
+   const tagsHtml = '<div class="tag-row"><span class="k">Tags</span><div class="tag-list">' +
     tags.map(tg => '<span class="tag-pill">' + esc(tg) + '<button type="button" data-action="remove-tag" data-account="' + esc(addr) + '" data-tag="' + esc(tg) + '" title="Remove tag" aria-label="Remove tag">×</button></span>').join("") +
-    '<form data-form="add-tag" data-account="' + esc(addr) + '" style="display:contents"><input class="tag-add" data-id-pattern="nospace" id="tag-input" type="text" placeholder="+ tag" aria-label="Add tag" list="tag-suggestions" autocomplete="off" spellcheck="false">' +
-    '<button type="submit" class="di-del" title="Add tag" aria-label="Add tag">+</button><datalist id="tag-suggestions"><option value="asset"></datalist></form></div></div>';
+    '<button type="button" class="tag-plus" id="tag-plus-btn" data-action="start-add-tag" title="Add tag" aria-label="Add tag">+</button>' +
+    '<form class="tag-add-form" id="tag-add-form" data-form="add-tag" data-account="' + esc(addr) + '" hidden><input class="tag-add" data-id-pattern="nospace" id="tag-input" type="text" placeholder="tag" aria-label="Add tag" list="tag-suggestions" autocomplete="off" spellcheck="false"><datalist id="tag-suggestions"><option value="asset"></datalist></form></div></div>';
    const assetsHtml = own && hasAssetTag ? '<div class="detail-sec"><div class="detail-sec-head"><span class="k">Assets</span></div>' +
     (a.assets && a.assets.length ? '<div class="detail-list">' + a.assets.map(as =>
      '<div class="detail-item"><span class="di-name">' + esc(as.id) + '</span><span class="di-meta">' + esc(formatMoney(as.value, a.currency)) + '</span><button type="button" class="di-del" data-action="remove-asset" data-account="' + esc(addr) + '" data-asset="' + esc(as.id) + '" title="Remove asset" aria-label="Remove asset">×</button></div>'
@@ -1866,6 +1872,31 @@ script
    const len = append({ action: "addTag", account: accountAddr(a), tag });
    openAccountDetail(accountAddr(a));
    toast("Tagged " + tag, { label: "Undo", fn: undoLast(len) });
+  }
+  function startAddTag() {
+   const btn = $("#tag-plus-btn"), form = $("#tag-add-form"), inp = $("#tag-input");
+   if (!btn || !form || !inp) return;
+   btn.hidden = true;
+   form.hidden = false;
+   inp.value = "";
+   inp.focus();
+  }
+  function cancelAddTag() {
+   const btn = $("#tag-plus-btn"), form = $("#tag-add-form"), inp = $("#tag-input");
+   if (!btn || !form || !inp) return;
+   inp.value = "";
+   form.hidden = true;
+   btn.hidden = false;
+  }
+  function stepSlip(delta) {
+   if (!view || view.key !== "slip" || !state.slips.length) return;
+   const curIdx = parseInt(view.arg, 10);
+   const ordered = state.slips.map((t, idx) => ({ t, idx })).sort((a, b) => a.t.ts - b.t.ts || b.idx - a.idx);
+   const pos = ordered.findIndex(o => o.idx === curIdx);
+   if (pos < 0) return;
+   const nextPos = Math.max(0, Math.min(ordered.length - 1, pos + delta));
+   if (nextPos === pos) return;
+   openSlipDetail(String(ordered[nextPos].idx));
   }
   // ===== Max amount buttons =====
   function maxAmountFor(id) {
@@ -2556,19 +2587,27 @@ script
     if (action === "add-link") { e.preventDefault(); const from = el.getAttribute("data-account"), to = val("link-target"); if (!from || !to) return; const len = append({ action: "addLink", from, to }); openAccountDetail(from); toast("Linked " + to, { label: "Undo", fn: undoLast(len) }); return; }
     if (action === "remove-link") { e.preventDefault(); const from = el.getAttribute("data-from"), to = el.getAttribute("data-to"); const len = append({ action: "removeLink", from, to }); openLinksModal(); toast("Removed link", { label: "Undo", fn: undoLast(len) }); return; }
     if (action === "remove-tag") { e.preventDefault(); const ad = el.getAttribute("data-account"), tag = el.getAttribute("data-tag"); const len = append({ action: "removeTag", account: ad, tag }); openAccountDetail(ad); toast("Removed " + tag, { label: "Undo", fn: undoLast(len) }); return; }
+    if (action === "start-add-tag") { e.preventDefault(); return startAddTag(); }
     if (action === "quick-link") { e.preventDefault(); const from = el.getAttribute("data-from"), to = el.getAttribute("data-to"), fk = el.getAttribute("data-form-kind"); const len = append({ action: "addLink", from, to }); updateRoutePreview(fk); toast("Linked accounts", { label: "Undo", fn: undoLast(len) }); return; }
     if (action === "remove-asset") { e.preventDefault(); const ad = el.getAttribute("data-account"), aid = el.getAttribute("data-asset"); const len = append({ action: "removeAsset", account: ad, id: aid }); openAccountDetail(ad); toast("Removed " + aid, { label: "Undo", fn: undoLast(len) }); return; }
    }
    if (e.target.classList && e.target.classList.contains("modal")) closeAndClear();
   });
+  document.addEventListener("focusout", e => { if (e.target && e.target.id === "tag-input" && !e.target.value.trim()) cancelAddTag(); });
   document.addEventListener("keydown", e => {
-   if (e.key === "Escape") { if (e.target && e.target.id === "cal-search") { e.preventDefault(); if (calQuery || e.target.value) { e.target.value = ""; setCalQuery(""); } e.target.blur(); return; } if (sortMode && !document.querySelector(".modal.open")) return setSortMode(false); if (calRange !== "1mo" && !document.querySelector(".modal.open")) return setCalRange("1mo"); return closeAndClear(); }
+   if (e.key === "Escape") { if (e.target && e.target.id === "tag-input") { e.preventDefault(); e.stopPropagation(); cancelAddTag(); return; } if (e.target && e.target.id === "cal-search") { e.preventDefault(); if (calQuery || e.target.value) { e.target.value = ""; setCalQuery(""); } e.target.blur(); return; } if (sortMode && !document.querySelector(".modal.open")) return setSortMode(false); if (calRange !== "1mo" && !document.querySelector(".modal.open")) return setCalRange("1mo"); return closeAndClear(); }
    if (e.metaKey || e.ctrlKey || e.altKey) return;
    if ((e.key === "z" || e.key === "Z") && !e.shiftKey && !document.querySelector(".modal.open")) {
     const zt = e.target;
     if (zt && (zt.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(zt.tagName))) return;
     e.preventDefault();
     return cycleCalRange();
+   }
+   if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && view && view.key === "slip" && $("#modal-detail") && $("#modal-detail").classList.contains("open")) {
+    const st = e.target;
+    if (st && (st.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(st.tagName))) return;
+    e.preventDefault();
+    return stepSlip(e.key === "ArrowLeft" ? -1 : 1);
    }
    if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !sortMode && !document.querySelector(".modal.open")) {
     const at = e.target;

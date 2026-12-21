@@ -301,11 +301,6 @@ main.stage{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) aut
 .picto-mini .mini-sub{font-size:9.5px;color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-2px}
 .picto-mini .mini-badge{position:absolute;top:5px;right:6px;font-family:var(--mono);font-size:10px;font-weight:700;color:var(--muted)}
 .picto-mini .mini-badge.alert{color:var(--danger)}
-/* ===== footer ===== */
-footer{flex:none;height:38px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;display:flex;align-items:center;gap:10px}
-footer .spacer{flex:1}
-footer .foot-actions{display:flex;align-items:center;gap:6px}
-footer .foot-sep{color:var(--muted);opacity:.5;user-select:none}
 /* ===== modal & detail ===== */
 .modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(19,34,28,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .modal.open{display:flex;animation:fade .15s ease}
@@ -431,7 +426,7 @@ footer .foot-sep{color:var(--muted);opacity:.5;user-select:none}
 .drop-overlay{position:fixed;inset:12px;z-index:200;display:none;place-items:center;border:2.5px dashed var(--accent);border-radius:var(--radius);background:rgba(226,245,236,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--accent-dark);font-weight:700;font-size:17px;pointer-events:none}
 body.drag-over .drop-overlay{display:grid}
 html,body{max-width:100%;overflow-x:hidden}
-main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:100%}
+main.stage,.chart-card,.bottom-strip,.topbar-inner{min-width:0;max-width:100%}
 .modal-card,.modal-card *{max-width:100%}
 .modal-card pre,.raw-tx{overflow-wrap:anywhere}
 @media(max-width:640px){.help-grid{grid-template-columns:1fr}.picto-mini{width:68px;height:70px}
@@ -446,7 +441,6 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
  .range-pills button{padding:2px 7px}
  .bottom-strip{gap:8px}
  .sec-strip{min-width:0;overflow-x:auto}
- footer{gap:6px;white-space:nowrap}
  .modal{padding:10px}
  .rank-table{font-size:9.5px}
  .rank-table th,.rank-table td{padding:3px 2px}
@@ -479,11 +473,6 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
 <button id="particle6" class="on" type="button" data-range="100" class="on">100d</button></div></div>
 <div id="chart-wrap" ></div></section>
 <div id="particle3" class="bottom-strip"><div id="sec-strip" class="sec-strip"></div></div></main>
-<footer id="particle56" class="wrap"><a id="particle1" class="btn ghost small" href="#shortcuts" title="Commands (?)" class="btn ghost small">?</a>
-<div id="particle2" class="spacer"></div>
-<div id="particle3" class="foot-actions"><button id="particle1" class="btn ghost small" data-action="create-file" class="btn ghost small">Create new file</button>
-<span id="particle2" class="foot-sep" class="foot-sep">|</span>
-<button id="particle3" class="btn ghost small" data-action="create-demo" class="btn ghost small">Create from Demo</button></div></footer>
 <div id="modal-transfer" data-modal="transfer" class="modal"><div id="particle3" class="modal-card"><div id="particle1" class="modal-head"><h3 id="particle1" >Transfer money</h3>
 <button id="particle2" data-action="close" aria-label="Close" class="icon-btn">×</button></div>
 <form id="particle2" data-form="transfer" ><div id="particle1" class="modal-body"><div id="particle1" class="field"><label id="particle1" for="transfer-from" >From</label>

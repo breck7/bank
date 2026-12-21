@@ -16,6 +16,7 @@ metaTags
 inlineText demoSlipsFile.scroll
 
 css
+ @import url("https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&display=swap");
  /* ===== tokens ===== */
  :root{--bg:#f1f0e9;--surface:#fffefb;--surface-2:#f8f7f1;--ink:#13221c;--muted:#6c7570;--icon:#7a827d;--line:#e3e3d8;--line-2:#d3d5c7;--accent:#16a34a;--accent-dark:#12803a;--accent-soft:#e2f5ec;--danger:#dc2626;--danger-soft:#fbe8e6;--radius:16px;--shadow:0 1px 2px rgba(19,34,28,.04),0 10px 24px -18px rgba(19,34,28,.28);--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color-scheme:light}
  /* ===== base ===== */
@@ -189,6 +190,36 @@ css
  @keyframes cal-out-left{from{transform:translateX(0);opacity:1}to{transform:translateX(-106%);opacity:0}}
  @keyframes cal-in-right{from{transform:translateX(106%);opacity:0}to{transform:translateX(0);opacity:1}}
  @media(max-width:640px){.cal-grid .cal-day{height:36px}.cal-grid.rows-6 .cal-day{height:31px}}
+ /* ===== 4-leaf clover "Today" peg: 3D emerald clover token in a recessed socket, draggable (1mo/3mo), double-click snaps back ===== */
+ .cal-day.peg-at{z-index:8}
+ .cal-day.today{background:radial-gradient(ellipse at 82% 22%,rgba(34,197,94,.22),rgba(34,197,94,.07) 48%,rgba(34,197,94,0) 74%);border-radius:5px}
+ .today-socket{position:absolute;top:15px;right:13px;width:11px;height:5.5px;border-radius:50%;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 38%,#0b1a0d 0%,#1d3320 58%,rgba(30,50,32,.55) 82%,rgba(30,50,32,0) 100%);box-shadow:inset 0 1px 1.5px rgba(0,0,0,.85),0 1px 0 rgba(255,236,200,.42),0 0 0 1.2px rgba(214,170,96,.7),0 0 0 2.2px rgba(60,34,12,.25)}
+ .today-peg{position:absolute;top:-6px;right:2px;width:30px;height:28px;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transform-style:preserve-3d;outline:none;-webkit-tap-highlight-color:transparent}
+ .today-peg::after{content:"";position:absolute;left:50%;bottom:0;width:24px;height:6px;margin-left:-8px;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse,rgba(6,30,12,.5),rgba(6,30,12,.2) 55%,rgba(6,30,12,0) 75%)}
+ .peg-body{position:relative;z-index:1;display:block;width:26px;height:25px;transform:translateZ(8px) rotate(-6deg);transition:transform 160ms cubic-bezier(0.22, 1, 0.36, 1),filter 160ms ease;filter:drop-shadow(0 1.5px 0 #06401d) drop-shadow(0 2.5px 0 #032a12) drop-shadow(1px 4px 3px rgba(4,24,10,.45))}
+ .peg-clover{display:block;width:100%;height:100%;overflow:visible}
+ .peg-pin{position:relative;z-index:0;width:3.5px;height:5px;margin-top:-3px;border-radius:0 0 2px 2px;background:linear-gradient(90deg,#0a4a22,#3ddc78 45%,#0f6b31);box-shadow:0 1px 1px rgba(0,0,0,.45)}
+ .today-peg:hover .peg-body,.today-peg:focus-visible .peg-body{transform:translateZ(12px) rotate(-6deg) translateY(-1px) scale(1.06)}
+ .today-peg:focus-visible .peg-body{filter:drop-shadow(0 0 2px rgba(250,204,21,.95)) drop-shadow(0 2.5px 0 #032a12)}
+ .today-peg.peg-lifted{opacity:.28}
+ .today-peg.dragging{position:fixed;top:0;left:0;right:auto;cursor:grabbing;z-index:9999;pointer-events:none;opacity:1}
+ .today-peg.dragging .peg-body{transform:translateZ(0) rotate(-14deg) scale(1.18);filter:drop-shadow(0 2px 0 #06401d) drop-shadow(0 3px 0 #032a12) drop-shadow(6px 12px 8px rgba(4,20,8,.5))}
+ .today-peg.dragging::after{width:30px;height:8px;bottom:-8px;margin-left:-4px}
+ .cal-day.peg-drop{outline:2px dashed rgba(22,163,74,.9);outline-offset:-1px;border-radius:4px;background-color:rgba(34,197,94,.14)}
+ .cal-day.peg-snap .peg-body{animation:peg-snap 420ms cubic-bezier(0.22, 1, 0.36, 1)}
+ @keyframes peg-snap{0%{transform:translateZ(22px) rotate(-20deg) scale(1.25)}60%{transform:translateZ(6px) rotate(4deg) scale(.94)}100%{transform:translateZ(8px) rotate(-6deg)}}
+ .cal-quarter .today-peg{top:-5px;right:1px;width:25px;height:24px}
+ .cal-quarter .peg-body{width:22px;height:21px}
+ .cal-quarter .peg-pin{height:4px;width:3px}
+ .cal-quarter .today-socket{top:14px;right:8px;width:9px;height:4.5px}
+ .cal-quarter .today-peg::after{width:20px}
+ .cal-year .today-peg{top:-3px;right:-2px;width:16px;height:17px;cursor:default}
+ .cal-year .peg-body{width:15px;height:14.5px;transform:translateZ(5px) rotate(-6deg);filter:drop-shadow(0 1px 0 #043d1a) drop-shadow(.5px 2px 1.5px rgba(4,24,10,.5))}
+ .cal-year .peg-pin{width:2px;height:3px;margin-top:-1.5px}
+ .cal-year .today-socket{top:9px;right:3px;width:5px;height:2.5px;box-shadow:inset 0 .5px 1px rgba(0,0,0,.85),0 0 0 .8px rgba(214,170,96,.7)}
+ .cal-year .today-peg::after{width:11px;height:3px;margin-left:-4px}
+ .cal-year .today-peg:hover .peg-body{transform:translateZ(6px) rotate(-6deg) scale(1.1)}
+ @media(max-width:640px){.cal-grid .today-peg{top:-5px;right:0;width:25px;height:24px}.cal-grid .peg-body{width:21px;height:20px}.cal-grid .today-socket{top:13px;right:8px;width:9px;height:4.5px}.cal-quarter .today-peg{top:-4px;width:23px}.cal-quarter .peg-body{width:20px;height:19px}.cal-year .today-peg{top:-2px;width:12px;height:13px}.cal-year .peg-body{width:11px;height:10.5px}.cal-year .peg-pin{height:2px;width:1.5px}.cal-year .today-socket{top:6px;right:2px;width:4px;height:2px}}
  /* ===== themes: glass (default) & wood (keyboard shortcut m, no UI) ===== */
  html[data-theme="glass"] body,body{background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.78),rgba(226,238,236,.36) 56%,rgba(232,237,235,.92)),#eef2f0}
  .topbar{border-bottom:1.5px solid rgba(134,178,170,.42);background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(232,243,241,.68));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(132,168,164,.18),0 8px 20px -16px rgba(19,50,44,.28)}
@@ -254,6 +285,47 @@ css
  .cal-year .paper.expected{border-width:1px}
  .tx-paper-badge.expected{border:2px dashed rgba(19,34,28,.55);opacity:.8;box-shadow:none}
  .list-item.expected{border-style:dashed;background:transparent}
+ /* ===== miniature handwritten ink strokes on 3D calendar .paper slips ===== */
+ .paper::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background-repeat:no-repeat;background-position:center;background-size:90% 88%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cpath d='M3 5.5c2.2-1 4.4.8 6.8-.2 2.4-.9 4.5.9 7.2-.1 2.2-.8 4.4.6 6.8-.2M3.5 10c2.6.8 5-.9 7.8.1 2.5.9 5-.8 7.6.1M14 14.8c2.4-.7 4.8.7 7.4-.2 1.8-.6 3.2.4 4.8-.1' fill='none' stroke='%23162238' stroke-width='1.15' stroke-linecap='round' opacity='.48'/%3E%3C/svg%3E")}
+ .paper:nth-child(3n+2)::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cpath d='M3.2 5.2c2.8.9 5.2-.9 8 .1 2.6.8 5.2-.8 8.2.1 2 .6 3.8-.5 5.6.1M3.8 9.8c2.2-.8 4.8.8 7.4-.2 2.4-.7 4.6.8 7-.1M12.5 14.6c2.6.7 5-.7 7.8.1 2.2.6 4.2-.6 6 .1' fill='none' stroke='%23162238' stroke-width='1.15' stroke-linecap='round' opacity='.48'/%3E%3C/svg%3E")}
+ .paper:nth-child(3n)::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cpath d='M3.6 5.6c2.4-.8 4.6.7 7.2-.1 2.8-.9 5.4.8 8.4-.1 1.8-.5 3.6.5 5.4-.1M3.2 10.2c2.8.7 5.6-.8 8.4.1 2.2.6 4.2-.6 6.2.1M15 14.7c2.2-.6 4.6.6 6.8-.2 1.8-.5 3.2.4 4.6-.1' fill='none' stroke='%23162238' stroke-width='1.15' stroke-linecap='round' opacity='.48'/%3E%3C/svg%3E")}
+ .paper.dark-paper::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cpath d='M3 5.5c2.2-1 4.4.8 6.8-.2 2.4-.9 4.5.9 7.2-.1 2.2-.8 4.4.6 6.8-.2M3.5 10c2.6.8 5-.9 7.8.1 2.5.9 5-.8 7.6.1M14 14.8c2.4-.7 4.8.7 7.4-.2 1.8-.6 3.2.4 4.8-.1' fill='none' stroke='%23fffcf4' stroke-width='1.2' stroke-linecap='round' opacity='.58'/%3E%3C/svg%3E")}
+ .paper.dark-paper:nth-child(3n+2)::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cpath d='M3.2 5.2c2.8.9 5.2-.9 8 .1 2.6.8 5.2-.8 8.2.1 2 .6 3.8-.5 5.6.1M3.8 9.8c2.2-.8 4.8.8 7.4-.2 2.4-.7 4.6.8 7-.1M12.5 14.6c2.6.7 5-.7 7.8.1 2.2.6 4.2-.6 6 .1' fill='none' stroke='%23fffcf4' stroke-width='1.2' stroke-linecap='round' opacity='.58'/%3E%3C/svg%3E")}
+ .paper.dark-paper:nth-child(3n)::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cpath d='M3.6 5.6c2.4-.8 4.6.7 7.2-.1 2.8-.9 5.4.8 8.4-.1 1.8-.5 3.6.5 5.4-.1M3.2 10.2c2.8.7 5.6-.8 8.4.1 2.2.6 4.2-.6 6.2.1M15 14.7c2.2-.6 4.6.6 6.8-.2 1.8-.5 3.2.4 4.6-.1' fill='none' stroke='%23fffcf4' stroke-width='1.2' stroke-linecap='round' opacity='.58'/%3E%3C/svg%3E")}
+ /* ===== photographed real handwritten slip viewer (#slip/<index>) ===== */
+ #modal-detail.slip-mode .modal-card{width:min(510px,100%);background:transparent;border:0;box-shadow:none;padding:0;overflow:visible}
+ #modal-detail.slip-mode .modal-head{display:none}
+ #modal-detail.slip-mode .modal-body{padding:10px 6px;overflow:visible}
+ .hw-slip{position:relative;border-radius:4px 5px 4px 3px;padding:18px 22px 16px;transform:rotate(-.65deg);animation:hw-slip-in .26s cubic-bezier(0.22, 1, 0.36, 1) both;box-shadow:0 1px 1px rgba(0,0,0,.14),0 10px 22px -8px rgba(18,15,10,.36),0 30px 60px -16px rgba(18,15,10,.48);overflow:hidden;color:#1b263b}
+ @keyframes hw-slip-in{from{transform:rotate(-2.4deg) scale(.86) translateY(10px);opacity:0}to{transform:rotate(-.65deg) scale(1) translateY(0);opacity:1}}
+ .hw-slip::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 18% 12%,rgba(255,255,255,.32),rgba(255,255,255,0) 58%),radial-gradient(ellipse at 85% 90%,rgba(62,48,28,.09),rgba(62,48,28,0) 62%)}
+ .hw-slip.hw-in{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23f)' opacity='0.075'/%3E%3C/svg%3E"),linear-gradient(162deg,#ecf7ef 0%,#e0f1e5 55%,#d5ebd9 100%);border:1px solid rgba(52,116,74,.32);--rule:rgba(42,102,64,.16);--form-ink:rgba(28,74,46,.62)}
+ .hw-slip.hw-out{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23f)' opacity='0.075'/%3E%3C/svg%3E"),linear-gradient(162deg,#fcf0ed 0%,#f7e3de 55%,#f1d6d0 100%);border:1px solid rgba(154,68,60,.3);--rule:rgba(142,56,48,.16);--form-ink:rgba(116,42,36,.62)}
+ .hw-slip.hw-neu{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23f)' opacity='0.075'/%3E%3C/svg%3E"),linear-gradient(162deg,#fcf9f2 0%,#f5f0e4 55%,#ede6d6 100%);border:1px solid rgba(118,108,92,.34);--rule:rgba(66,82,108,.15);--form-ink:rgba(64,62,56,.62)}
+ .hw-slip.hw-exp{border-style:dashed}
+ .hw-head{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:8px;border-bottom:1.5px solid var(--rule);margin-bottom:10px}
+ .hw-bank{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--form-ink);font-weight:700}
+ .hw-close{width:26px;height:26px;border-radius:999px;display:grid;place-items:center;font-size:18px;line-height:1;color:var(--form-ink);cursor:pointer;transition:background .12s,color .12s}
+ .hw-close:hover{background:rgba(0,0,0,.07);color:#162238}
+ .hw-stamp{position:absolute;top:44px;right:20px;z-index:3;pointer-events:none;font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:800;letter-spacing:.18em;padding:3px 9px;border:2.5px solid currentColor;border-radius:4px;transform:rotate(9deg);opacity:.78;box-shadow:inset 0 0 0 1px currentColor}
+ .hw-stamp.due{color:#b91c1c}
+ .hw-stamp.exp{color:#15803d}
+ .hw-amt-row{position:relative;z-index:2;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:2px 0 8px;border-bottom:1px solid var(--rule);margin-bottom:6px}
+ .hw-amt-lbl{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--form-ink);font-weight:700}
+ .hw-amt-val{position:relative;font-family:"Caveat","Bradley Hand","Segoe Print",cursive;font-size:38px;font-weight:700;line-height:.95;color:#142547;letter-spacing:.01em}
+ .hw-amt-val svg{display:block;width:100%;height:7px;margin-top:-2px;overflow:visible}
+ .hw-amt-val path{fill:none;stroke:#142547;stroke-width:1.8;stroke-linecap:round;opacity:.55}
+ .hw-scroll-lines{position:relative;z-index:2;display:grid;gap:0}
+ .hw-row{display:grid;grid-template-columns:76px 1fr;align-items:baseline;gap:10px;padding:5px 0 4px;border-bottom:1px solid var(--rule)}
+ .hw-k{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.06em;color:var(--form-ink);text-transform:lowercase;user-select:all}
+ .hw-v{font-family:"Caveat","Bradley Hand","Segoe Print",cursive;font-size:23px;font-weight:600;line-height:1.15;color:#15284c;overflow-wrap:anywhere;user-select:all}
+ .hw-foot{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:8px;border-top:1px dashed var(--rule)}
+ .hw-nav{display:inline-flex;align-items:center;gap:4px}
+ .hw-nav-btn{width:26px;height:26px;border-radius:7px;border:1px solid var(--rule);display:grid;place-items:center;font-size:13px;color:var(--form-ink);cursor:pointer;transition:background .12s,color .12s}
+ .hw-nav-btn:hover{background:rgba(0,0,0,.06);color:#15284c}
+ .hw-foot-actions{display:inline-flex;align-items:center;gap:8px}
+ .hw-foot .btn.small{font-size:12px;padding:5px 10px}
+ @media(max-width:480px){.hw-slip{padding:14px 15px 13px;transform:rotate(-.35deg)}.hw-row{grid-template-columns:64px 1fr;gap:8px}.hw-amt-val{font-size:32px}.hw-v{font-size:20px}}
  .tx-detail{animation:tx-zoom .28s cubic-bezier(0.22, 1, 0.36, 1)}
  @keyframes tx-zoom{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
  .tx-paper-badge{width:54px;height:36px;border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.16),0 6px 12px rgba(0,0,0,.16);transform:rotate(-2deg);flex:none}
@@ -1522,10 +1594,95 @@ script
    return list.map((e, i) => {
     const pi = calPapers.push(e) - 1, rot = ((hashStr(e.t.id + "|" + e.idx) % 61) / 10 - 3).toFixed(1);
     const shade = txShade(e.sign, e.amt);
-    return '<button type="button" class="paper' + (e.sign === 0 ? " neutral" : "") + (e.t.kind === "bill" || e.t.kind === "income" ? " expected" : "") + '" data-paper="' + pi + '" style="--i:' + i + ";--r:" + rot + "deg" + (shade ? ";background:" + shade : "") + '" aria-label="' + esc(e.desc) + '"></button>';
+    return '<button type="button" class="paper' + (e.sign === 0 ? " neutral" : "") + (e.sign !== 0 && shadeIdx(e.amt) === 3 ? " dark-paper" : "") + (e.t.kind === "bill" || e.t.kind === "income" ? " expected" : "") + '" data-paper="' + pi + '" style="--i:' + i + ";--r:" + rot + "deg" + (shade ? ";background:" + shade : "") + '" aria-label="' + esc(e.desc) + '"></button>';
    }).join("");
   }
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  // Wooden "Today" peg: sits in today's socket; drag it to any day (session only), double-click snaps it back.
+  let todayPegKey = null, pegSnapAnim = false, pegDrag = null, pegSuppressClick = false;
+  function realTodayKey() { const t = new Date(); t.setHours(0, 0, 0, 0); return dayKey(t.getTime()); }
+  function pegKey() { return todayPegKey || realTodayKey(); }
+  function pegMoved() { return !!todayPegKey && todayPegKey !== realTodayKey(); }
+  function pegHtml(k, mini) {
+   if (k !== pegKey()) return "";
+   const moved = pegMoved();
+   const tip = mini ? "Today" : moved ? "Today clover (moved) — double-click to snap back to today" : "Today — drag the clover to another day";
+   return '<span class="today-socket" aria-hidden="true"></span><span class="today-peg' + (mini ? " mini" : "") + (moved ? " moved" : "") + '"' + (mini ? "" : ' tabindex="0" role="button"') + ' title="' + tip + '" aria-label="' + tip + '"><span class="peg-body"><svg class="peg-clover" viewBox="-15 -15.5 30 31" aria-hidden="true"><defs><radialGradient id="clvGrad" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#6ee7a0"/><stop offset=".45" stop-color="#22c55e"/><stop offset="1" stop-color="#0f7a37"/></radialGradient></defs><g transform="translate(.6 1.4)" fill="#053d1a" stroke="#042f14" stroke-width=".8" stroke-linejoin="round"><path d="M0 0 C-1.5 -3.2 -8.6 -4.4 -8.4 -9.4 C-8.2 -13.2 -2.9 -14.4 0 -10.2 C2.9 -14.4 8.2 -13.2 8.4 -9.4 C8.6 -4.4 1.5 -3.2 0 0 Z" transform="rotate(0)"/><path d="M0 0 C-1.5 -3.2 -8.6 -4.4 -8.4 -9.4 C-8.2 -13.2 -2.9 -14.4 0 -10.2 C2.9 -14.4 8.2 -13.2 8.4 -9.4 C8.6 -4.4 1.5 -3.2 0 0 Z" transform="rotate(90)"/><path d="M0 0 C-1.5 -3.2 -8.6 -4.4 -8.4 -9.4 C-8.2 -13.2 -2.9 -14.4 0 -10.2 C2.9 -14.4 8.2 -13.2 8.4 -9.4 C8.6 -4.4 1.5 -3.2 0 0 Z" transform="rotate(180)"/><path d="M0 0 C-1.5 -3.2 -8.6 -4.4 -8.4 -9.4 C-8.2 -13.2 -2.9 -14.4 0 -10.2 C2.9 -14.4 8.2 -13.2 8.4 -9.4 C8.6 -4.4 1.5 -3.2 0 0 Z" transform="rotate(270)"/></g><g fill="url(#clvGrad)" stroke="#064e23" stroke-width=".9" stroke-linejoin="round"><path d="M0 0 C-1.5 -3.2 -8.6 -4.4 -8.4 -9.4 C-8.2 -13.2 -2.9 -14.4 0 -10.2 C2.9 -14.4 8.2 -13.2 8.4 -9.4 C8.6 -4.4 1.5 -3.2 0 0 Z" transform="rotate(0)"/><path d="M0 0 C-1.5 -3.2 -8.6 -4.4 -8.4 -9.4 C-8.2 -13.2 -2.9 -14.4 0 -10.2 C2.9 -14.4 8.2 -13.2 8.4 -9.4 C8.6 -4.4 1.5 -3.2 0 0 Z" transform="rotate(90)"/><path d="M0 0 C-1.5 -3.2 -8.6 -4.4 -8.4 -9.4 C-8.2 -13.2 -2.9 -14.4 0 -10.2 C2.9 -14.4 8.2 -13.2 8.4 -9.4 C8.6 -4.4 1.5 -3.2 0 0 Z" transform="rotate(180)"/><path d="M0 0 C-1.5 -3.2 -8.6 -4.4 -8.4 -9.4 C-8.2 -13.2 -2.9 -14.4 0 -10.2 C2.9 -14.4 8.2 -13.2 8.4 -9.4 C8.6 -4.4 1.5 -3.2 0 0 Z" transform="rotate(270)"/></g><g fill="none" stroke="rgba(240,253,244,.6)" stroke-width=".9" stroke-linecap="round"><path class="clv-vein" d="M0 -2.6 L0 -8.6" transform="rotate(0)"/><path class="clv-vein" d="M0 -2.6 L0 -8.6" transform="rotate(90)"/><path class="clv-vein" d="M0 -2.6 L0 -8.6" transform="rotate(180)"/><path class="clv-vein" d="M0 -2.6 L0 -8.6" transform="rotate(270)"/></g><circle r="1.7" fill="#fde047" stroke="#a16207" stroke-width=".5"/></svg></span><span class="peg-pin" aria-hidden="true"></span></span>';
+  }
+  function pegCellClass(k) { return k === pegKey() ? " peg-at" + (pegSnapAnim ? " peg-snap" : "") : ""; }
+  function pegCellAt(x, y) {
+   const el = document.elementFromPoint(x, y);
+   const day = el && el.closest && el.closest(".cal-day[data-day]");
+   return day && !day.closest(".cal-ghost") ? day : null;
+  }
+  function clearPegDrop() { $$(".cal-day.peg-drop").forEach(n => n.classList.remove("peg-drop")); }
+  function rerenderPeg(snap) {
+   pegSnapAnim = !!snap;
+   calZoomAnim = "";
+   calSlideDir = 0;
+   renderChart();
+   pegSnapAnim = false;
+  }
+  document.addEventListener("pointerdown", e => {
+   pegSuppressClick = false;
+   if (e.button && e.button !== 0) return;
+   const peg = e.target.closest && e.target.closest(".today-peg:not(.mini):not(.dragging)");
+   if (!peg || peg.closest(".cal-ghost") || calRange === "12mo") return;
+   pegDrag = { peg, x0: e.clientX, y0: e.clientY, pid: e.pointerId, active: false, clone: null };
+   try { peg.setPointerCapture(e.pointerId); } catch (err) {}
+   e.preventDefault();
+  });
+  document.addEventListener("pointermove", e => {
+   const d = pegDrag;
+   if (!d || e.pointerId !== d.pid) return;
+   if (!d.active) {
+    if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 4) return;
+    d.active = true;
+    pegSuppressClick = true;
+    const r = d.peg.getBoundingClientRect();
+    d.dx = d.x0 - r.left; d.dy = d.y0 - r.top;
+    d.clone = d.peg.cloneNode(true);
+    d.clone.classList.add("dragging");
+    d.clone.removeAttribute("tabindex");
+    d.clone.style.width = r.width + "px";
+    d.clone.style.height = r.height + "px";
+    document.body.appendChild(d.clone);
+    d.peg.classList.add("peg-lifted");
+    hideChartTip();
+   }
+   d.clone.style.left = (e.clientX - d.dx) + "px";
+   d.clone.style.top = (e.clientY - d.dy) + "px";
+   clearPegDrop();
+   const day = pegCellAt(e.clientX, e.clientY);
+   if (day) day.classList.add("peg-drop");
+   e.preventDefault();
+  });
+  function endPegDrag(e, cancel) {
+   const d = pegDrag;
+   if (!d || (e && e.pointerId !== undefined && e.pointerId !== d.pid)) return;
+   pegDrag = null;
+   clearPegDrop();
+   if (d.clone && d.clone.parentNode) d.clone.remove();
+   d.peg.classList.remove("peg-lifted");
+   if (!d.active) return;
+   setTimeout(() => { pegSuppressClick = false; }, 0);
+   if (cancel || !e) return;
+   const day = pegCellAt(e.clientX, e.clientY);
+   if (day && day.dataset.day && day.dataset.day !== pegKey()) { todayPegKey = day.dataset.day; rerenderPeg(false); }
+  }
+  document.addEventListener("pointerup", e => endPegDrag(e, false));
+  document.addEventListener("pointercancel", e => endPegDrag(e, true));
+  document.addEventListener("click", e => {
+   if (pegSuppressClick && e.target.closest && e.target.closest(".today-peg, .cal-day")) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  document.addEventListener("dblclick", e => {
+   const peg = e.target.closest && e.target.closest(".today-peg");
+   if (!peg) return;
+   e.preventDefault();
+   if (!pegMoved()) return;
+   todayPegKey = null;
+   rerenderPeg(true);
+  });
   function renderChart() {
    const wrap = $("#chart-wrap");
    if (!wrap) return;
@@ -1580,7 +1737,7 @@ script
     const label = (d.getTime() === gridStart.getTime() || d.getDate() === 1) ? MONTHS[d.getMonth()] + " " + d.getDate() : String(d.getDate());
     const marker = '<svg class="marker" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="' + MARKERS[dayIdx++ % MARKERS.length] + '"/></svg>';
     const papers = renderPaperButtons(list);
-    cells.push('<div class="cal-day' + (isAdj ? " adj" : "") + (d.getTime() === today.getTime() ? " today" : "") + (list.length ? " has" : "") + '">' + marker + '<span class="cal-num">' + esc(label) + "</span>" + (papers ? '<div class="cal-stack">' + papers + "</div>" : "") + "</div>");
+    cells.push('<div class="cal-day' + (isAdj ? " adj" : "") + (d.getTime() === today.getTime() ? " today" : "") + (list.length ? " has" : "") + pegCellClass(k) + '" data-day="' + k + '">' + marker + '<span class="cal-num">' + esc(label) + "</span>" + (papers ? '<div class="cal-stack">' + papers + "</div>" : "") + pegHtml(k, false) + "</div>");
    }
    updateCalBar(wrap, inTotal, outTotal, count);
    mountCalScene(scene, '<div class="cal-scene' + (calZoomAnim ? " " + calZoomAnim : "") + '" data-range="1mo" data-month="' + esc(monthTitle) + '"><div class="cal-board"><div class="cal-board-title">' + esc(monthTitle) + '</div><div class="cal-grid' + (rows >= 6 ? " rows-6" : "") + '">' + cells.join("") + "</div></div></div>");
@@ -1603,7 +1760,7 @@ script
     for (let dd = 1; dd <= days; dd++) {
      const d = new Date(yr, mo, dd), list = byDay[dayKey(d.getTime())] || [];
      const papers = renderPaperButtons(list);
-     cells.push('<div class="cal-day' + (d.getTime() === today.getTime() ? " today" : "") + (list.length ? " has" : "") + '" title="' + name + " " + dd + '"><span class="cal-num">' + dd + "</span>" + (papers ? '<div class="cal-stack">' + papers + "</div>" : "") + "</div>");
+     cells.push('<div class="cal-day' + (d.getTime() === today.getTime() ? " today" : "") + (list.length ? " has" : "") + pegCellClass(dayKey(d.getTime())) + '" data-day="' + dayKey(d.getTime()) + '" title="' + name + " " + dd + '"><span class="cal-num">' + dd + "</span>" + (papers ? '<div class="cal-stack">' + papers + "</div>" : "") + pegHtml(dayKey(d.getTime()), false) + "</div>");
     }
     return '<div class="cal-month" data-month="' + name + '"><div class="cal-month-name">' + name + "</div>" + dowRow + '<div class="cal-month-grid">' + cells.join("") + "</div></div>";
    });
@@ -1625,7 +1782,7 @@ script
     for (let dd = 1; dd <= days; dd++) {
      const d = new Date(year, mo, dd), list = byDay[dayKey(d.getTime())] || [];
      const papers = renderPaperButtons(list);
-     cells.push('<div class="cal-day' + (d.getTime() === today.getTime() ? " today" : "") + (list.length ? " has" : "") + '" title="' + name + " " + dd + '"><span class="cal-num">' + dd + "</span>" + (papers ? '<div class="cal-stack">' + papers + "</div>" : "") + "</div>");
+     cells.push('<div class="cal-day' + (d.getTime() === today.getTime() ? " today" : "") + (list.length ? " has" : "") + pegCellClass(dayKey(d.getTime())) + '" data-day="' + dayKey(d.getTime()) + '" title="' + name + " " + dd + '"><span class="cal-num">' + dd + "</span>" + (papers ? '<div class="cal-stack">' + papers + "</div>" : "") + pegHtml(dayKey(d.getTime()), true) + "</div>");
     }
     return '<div class="cal-month" data-month="' + name + '"><div class="cal-month-name">' + name + '</div><div class="cal-month-grid">' + cells.join("") + "</div></div>";
    });
@@ -1663,19 +1820,33 @@ script
    const idx = parseInt(arg, 10), t = state.slips[idx];
    if (!t) return closeModals();
    const m = txMeta(t), cur = txCurrency(t), amt = Math.abs(Number(t.amount) || 0);
-   const shade = txShade(m.sign, amt), sign = m.sign > 0 ? "+" : m.sign < 0 ? "−" : "";
+   const sign = m.sign > 0 ? "+" : m.sign < 0 ? "−" : "";
    const expected = t.kind === "bill" || t.kind === "income";
-   const kindLabel = { deposit: "Deposit", transfer: "Transfer", send: "Send", request: "Request", bill: "Bill due", income: "Expected income" }[t.kind] || t.kind;
+   const stockCls = m.sign > 0 ? "hw-in" : m.sign < 0 ? "hw-out" : "hw-neu";
+   const formName = { deposit: "DEPOSIT SLIP", transfer: "TRANSFER SLIP", send: "PAYMENT SLIP", request: "REQUEST SLIP", bill: "BILL DUE SLIP", income: "EXPECTED INCOME SLIP" }[t.kind] || "BANK SLIP";
+   const holderRaw = (state.holder || "").trim();
+   const bankName = !holderRaw ? "BANK OF BRECK" : (/^bank of\s+/i.test(holderRaw) ? holderRaw : "BANK OF " + holderRaw).toUpperCase();
+   const slipNo = String(t.id || "").replace(/^t/, "").padStart(4, "0");
    const src = fullLog()[Number(String(t.id || "").slice(1)) - 1];
    const raw = src ? serializeTx(src) : "";
-   const kv = (k, v) => v ? '<span class="k">' + k + '</span><span class="v">' + esc(v) + "</span>" : "";
-   $("#detail-title").textContent = kindLabel;
-   $("#detail-body").innerHTML = '<div class="tx-detail" style="display:grid;gap:12px">' +
-    '<div class="tx-detail-hero"><span class="tx-paper-badge' + (m.sign === 0 ? " neutral" : "") + (expected ? " expected" : "") + '"' + (shade ? ' style="background:' + shade + '"' : "") + '></span><div><div class="tx-detail-amt' + (m.sign > 0 ? " pos" : m.sign < 0 ? " neg" : "") + '">' + (amt ? sign + esc(formatMoney(amt, cur)) : "—") + '</div><div>' + esc(m.desc) + "</div></div></div>" +
-    '<div class="tx-kv">' + kv(t.kind === "bill" ? "Due" : t.kind === "income" ? "Expected" : "When", new Date(t.ts).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })) + kv("From", t.from) + kv(t.kind === "bill" ? "Pay to" : "To", t.to) + kv("Account", t.account) + (expected ? kv("Status", "Expected · not settled yet") : "") + "</div>" +
-    (raw ? '<pre class="tx-raw">' + esc(raw) + "</pre>" : "") +
-     '<div class="detail-actions">' + (expected ? '<button type="button" class="btn primary small" data-action="settle-slip" data-slip="' + idx + '">' + (t.kind === "bill" ? "Mark paid" : "Mark received") + "</button>" : "") + '<a class="btn small" href="#slips">All slips</a></div></div>';
+   const scrollRows = raw ? raw.split("\n").filter(Boolean).map(line => {
+    const sp = line.indexOf(" ");
+    const k = sp > 0 ? line.slice(0, sp) : line;
+    const v = sp > 0 ? line.slice(sp + 1) : "";
+    return '<div class="hw-row"><span class="hw-k">' + esc(k) + '</span><span class="hw-v">' + esc(v) + "</span></div>";
+   }).join("") : "";
+   const stampHtml = t.kind === "bill" ? '<div class="hw-stamp due">DUE</div>' : t.kind === "income" ? '<div class="hw-stamp exp">EXPECTED</div>' : "";
+   const underlineSvg = '<svg viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5.5 C 34 2.5, 82 3, 118 4.8"/></svg>';
+   $("#detail-title").textContent = formName;
+   $("#detail-body").innerHTML = '<div class="hw-slip ' + stockCls + (expected ? " hw-exp" : "") + '">' +
+    '<div class="hw-head"><span class="hw-bank">' + esc(bankName) + " · " + esc(formName) + (slipNo ? " · #" + esc(slipNo) : "") + '</span><button type="button" class="hw-close" data-action="close" aria-label="Close">×</button></div>' +
+    stampHtml +
+    '<div class="hw-amt-row"><span class="hw-amt-lbl">Amount</span><span class="hw-amt-val">' + (amt ? sign + esc(formatMoney(amt, cur)) : "—") + underlineSvg + "</span></div>" +
+    '<div class="hw-scroll-lines">' + scrollRows + "</div>" +
+    '<div class="hw-foot"><div class="hw-nav"><button type="button" class="hw-nav-btn" data-action="slip-prev" title="Previous slip (←)" aria-label="Previous slip">←</button><button type="button" class="hw-nav-btn" data-action="slip-next" title="Next slip (→)" aria-label="Next slip">→</button></div>' +
+    '<div class="hw-foot-actions">' + (expected ? '<button type="button" class="btn primary small" data-action="settle-slip" data-slip="' + idx + '">' + (t.kind === "bill" ? "Mark paid" : "Mark received") + "</button>" : "") + '<a class="btn small" href="#slips">All slips</a></div></div></div>';
    openModal("detail", null, { path: "slip", arg: String(idx), key: "slip" });
+   $("#modal-detail").classList.add("slip-mode");
   }
   // Settle an expected slip: turn its billDue into a sendMoney (or incomeExpected into a depositMoney) dated now.
   function settleSlip(idx) {
@@ -1768,7 +1939,7 @@ script
    }
   }
   // ===== Modals =====
-  function closeModals() { iconPickFor = ""; view = null; $$(".modal.open").forEach(m => m.classList.remove("open")); }
+  function closeModals() { iconPickFor = ""; view = null; $$(".modal.open").forEach(m => m.classList.remove("open", "slip-mode")); }
   function clearHash() { if (location.hash) history.replaceState(null, "", location.pathname + location.search); }
   function closeAndClear() { if (rawCapture) return; closeModals(); clearHash(); }
   // ===== URL state: every form field in an open view is mirrored into the hash =====
@@ -1809,7 +1980,7 @@ script
   }
   function openModal(name, opts, v) {
    closeModals();
-   $("#modal-detail").classList.remove("wide");
+   $("#modal-detail").classList.remove("wide", "slip-mode");
    const el = document.getElementById("modal-" + name);
    if (!el) return;
    v = v || { path: name, arg: "", key: name };
@@ -2642,6 +2813,8 @@ script
     if (action === "close-account") { e.preventDefault(); el.style.display = "none"; const sl = $("#slide-close"); if (sl) sl.hidden = false; return; }
     if (action === "edit-name") { e.preventDefault(); return history.pushState(null, "", location.pathname + location.search + "#name"), route(); }
     if (action === "settle-slip") { e.preventDefault(); return settleSlip(parseInt(el.getAttribute("data-slip"), 10)); }
+    if (action === "slip-prev") { e.preventDefault(); return stepSlip(-1); }
+    if (action === "slip-next") { e.preventDefault(); return stepSlip(1); }
     if (action === "cal-range") { e.preventDefault(); return setCalRange(el.getAttribute("data-range")); }
     if (action === "cal-filter") { e.preventDefault(); return toggleCalFilter(el.getAttribute("data-filter")); }
     if (action === "cal-search-clear") { e.preventDefault(); const si = $("#cal-search"); if (si) { si.value = ""; si.focus(); } setCalQuery(""); return; }

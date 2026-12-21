@@ -2,11 +2,11 @@ import slips.parsers
 permalink index.html
 buildHtml
 title Bank of Breck — your friendly virtual bank
-description Bank of Breck is a front-end-only bank. Open unlimited accounts in any currency and location, link accounts across networks, transfer and send money in multi-hop routes, track assets, earn interest, apply for and pay off loans, approve money requests, and spin up unlimited virtual cards. Everything is stored in the URL.
+description Bank of Breck is a front-end-only bank. Open unlimited accounts in any currency and location, link accounts across networks, transfer and send money in multi-hop routes, track assets, and approve money requests. Everything is stored in the URL.
 canonicalUrl https://bank.breck.lol/
 openGraphImage https://bank.breck.lol/og.png
 favicon favicon.svg
-keywords bank, virtual bank, accounts, currencies, loans, virtual cards, ScrollSet, front-end
+keywords bank, virtual bank, accounts, currencies, ScrollSet, front-end
 metaTags
 
 // ===== Demo slips file =====
@@ -49,8 +49,6 @@ css
  .holder-btn{font-weight:600;font-size:14px;color:var(--ink);padding:4px 8px;border-radius:8px}
  .holder-btn:hover{background:rgba(19,34,28,.05)}
  .top-total{font-family:var(--mono);font-weight:700;font-size:15px;letter-spacing:-.02em;margin-left:4px}
- .interest-chip{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--accent-dark);background:var(--accent-soft);padding:3px 8px;border-radius:999px;display:none}
- .interest-chip.show{display:inline-flex;align-items:center;gap:4px}
  .top-actions{margin-left:auto;display:flex;align-items:center;gap:6px}
  .ico-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--icon);display:grid;place-items:center;transition:border-color .12s,color .12s,background .12s}
  .ico-btn:hover{border-color:var(--line-2);color:var(--ink);background:var(--surface-2)}
@@ -176,7 +174,7 @@ css
  .picto-mini .mini-badge{font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--muted);margin-left:1px}
  .picto-mini .mini-badge.alert{color:var(--danger)}
  @media(max-width:1100px){.sec-strip .mini-lbl{display:none}.picto-mini{padding:0 7px;gap:3px}.topbar-inner{gap:8px}}
- @media(max-width:480px){.topbar .interest-chip{display:none}.topbar .holder-btn{display:none}.top-actions{gap:3px}.picto-mini{position:relative;padding:0 4px;gap:0}.sec-strip{gap:2px}.topbar .wrap{width:calc(100% - 12px)}.picto-mini .mini-badge{position:absolute;top:-4px;right:-3px;margin:0;font-size:9px;line-height:1;padding:1px 3px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}.rank-btn{width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:0}.rank-btn .rank-lbl{display:none}.rank-btn::before{content:'';width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M8%204h8v5a4%204%200%200%201-8%200V4z%27/%3E%3Cpath%20d%3D%27M8%206H5.5a2.5%202.5%200%200%200%202.5%204M16%206h2.5a2.5%202.5%200%200%201-2.5%204M12%2013v4M9%2020h6%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M8%204h8v5a4%204%200%200%201-8%200V4z%27/%3E%3Cpath%20d%3D%27M8%206H5.5a2.5%202.5%200%200%200%202.5%204M16%206h2.5a2.5%202.5%200%200%201-2.5%204M12%2013v4M9%2020h6%27/%3E%3C/svg%3E") center/contain no-repeat}}
+ @media(max-width:480px){.topbar .holder-btn{display:none}.top-actions{gap:3px}.picto-mini{position:relative;padding:0 4px;gap:0}.sec-strip{gap:2px}.topbar .wrap{width:calc(100% - 12px)}.picto-mini .mini-badge{position:absolute;top:-4px;right:-3px;margin:0;font-size:9px;line-height:1;padding:1px 3px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}.rank-btn{width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:0}.rank-btn .rank-lbl{display:none}.rank-btn::before{content:'';width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M8%204h8v5a4%204%200%200%201-8%200V4z%27/%3E%3Cpath%20d%3D%27M8%206H5.5a2.5%202.5%200%200%200%202.5%204M16%206h2.5a2.5%202.5%200%200%201-2.5%204M12%2013v4M9%2020h6%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M8%204h8v5a4%204%200%200%201-8%200V4z%27/%3E%3Cpath%20d%3D%27M8%206H5.5a2.5%202.5%200%200%200%202.5%204M16%206h2.5a2.5%202.5%200%200%201-2.5%204M12%2013v4M9%2020h6%27/%3E%3C/svg%3E") center/contain no-repeat}}
  /* ===== modal & detail ===== */
  .modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(19,34,28,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
  .modal.open{display:flex;animation:fade .15s ease}
@@ -281,11 +279,6 @@ css
  /* ===== detail views inside modal ===== */
  .detail-hero .detail-big{font-family:var(--serif);font-size:36px;line-height:1;letter-spacing:-.03em;margin:6px 0}
  .detail-actions{display:flex;gap:8px;flex-wrap:wrap}
- .bigcard{border-radius:14px;color:#fff;padding:16px;box-shadow:var(--shadow);text-shadow:0 1px 2px rgba(0,0,0,.18)}
- .bigcard .vc-num{font-family:var(--mono);font-size:16px;margin:18px 0}
- .paid-note{background:var(--accent-soft);color:var(--accent-dark);border-radius:10px;padding:10px 12px;font-weight:600;font-size:13px}
- .preview{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
- .preview strong{color:var(--ink);font-family:var(--mono)}
  .pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-dark)}
  .list-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
  .list-item-main{min-width:0;flex:1}
@@ -309,7 +302,6 @@ css
   .wrap{width:calc(100% - 20px)}
   .topbar-inner{gap:8px}
   .holder-btn{white-space:nowrap}
-  .interest-chip.show{display:none}
   .top-total{white-space:nowrap}
   .accounts-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
   .chart-head{flex-wrap:wrap;gap:6px}
@@ -348,11 +340,6 @@ header
   span $0.00
    addClass top-total
    id total-balance
-  button
-   addClass interest-chip
-   id interest-chip
-   data-action interest
-   title Collect interest (i)
   div
    addClass top-actions
    div
@@ -583,137 +570,6 @@ div
 
 div
  addClass modal
- id modal-apply-loan
- data-modal apply-loan
- div
-  addClass modal-card
-  div
-   addClass modal-head
-   h3 Apply for a loan
-   button ×
-    addClass icon-btn
-    data-action close
-    aria-label Close
-  form
-   data-form apply-loan
-   div
-    addClass modal-body
-    div
-     addClass field
-     label Amount
-      for loan-amount
-     input
-      id loan-amount
-      type number
-      min 100
-      step 50
-      placeholder 5000
-    div
-     addClass field
-     label Term
-      for loan-term
-     select
-      id loan-term
-      option 24 months
-       value 24
-      option 12 months
-       value 12
-      option 36 months
-       value 36
-      option 48 months
-       value 48
-      option 60 months
-       value 60
-    div
-     addClass field
-     label Purpose
-      for loan-purpose
-     input
-      id loan-purpose
-      type text
-      placeholder New laptop
-    div
-     addClass preview
-     id loan-preview
-     Enter an amount to see your rate.
-   div
-    addClass modal-actions
-    button Cancel
-     class btn ghost
-     type button
-     data-action close
-    button Apply
-     class btn primary
-     type submit
-
-div
- addClass modal
- id modal-new-card
- data-modal new-card
- div
-  addClass modal-card
-  div
-   addClass modal-head
-   h3 New virtual card
-   button ×
-    addClass icon-btn
-    data-action close
-    aria-label Close
-  form
-   data-form new-card
-   div
-    addClass modal-body
-    div
-     addClass field
-     label ID
-      for card-id
-     input
-      id card-id
-      data-id-pattern alnum
-      type text
-      placeholder onlineShopping
-    div
-     addClass field
-     label Monthly limit
-      for card-limit
-     input
-      id card-limit
-      type number
-      min 1
-      step 1
-      value 500
-    div
-     addClass field
-     label Color
-      for card-color
-     select
-      id card-color
-      option Emerald
-       value 0
-      option Midnight
-       value 1
-      option Sunset
-       value 2
-      option Violet
-       value 3
-      option Ocean
-       value 4
-      option Ruby
-       value 5
-      option Lagoon
-       value 6
-   div
-    addClass modal-actions
-    button Cancel
-     class btn ghost
-     type button
-     data-action close
-    button Create card
-     class btn primary
-     type submit
-
-div
- addClass modal
  id modal-new-request
  data-modal new-request
  div
@@ -849,7 +705,6 @@ script
    if (isFiat(c)) return (n < 0 ? "-" : "") + "$" + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
    return trimNum(n, c === "USDC" ? 6 : 8) + " " + c;
   }
-  const maskCard = num => "•••• •••• •••• " + String(num).slice(-4);
   // ===== Muted monochrome SVG pictograph library (24 locations + boy/girl + UI) =====
   const ALL_LOCATIONS = ["X Money","Square","Stripe","Bank of America","Bank of Hawaii","Central Pacific Bank","PayPal","Venmo","Coinbase","near.com","pump.fun","bags.fm","Cash App","First Hawaiian Bank","Cash","Coins","Fun Factory","Dave & Buster's","Target","Walmart","Starbucks","Navy Federal","USAA","Chase","Bank of Breck"];
   const ICONS = {
@@ -886,8 +741,6 @@ script
    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
    file: '<path d="M6 3h8l4 4v14H6V3z"/><path d="M14 3v4h4M9 12h6M9 16h4"/>',
    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.8.8c0 1.5-2.3 2-2.3 3.2"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/>',
-   card: '<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18M7 14h4"/>',
-   loan: '<path d="M12 3v18M16 7.5c0-1.6-1.8-2.5-4-2.5s-4 1-4 2.7c0 3.2 8 2.2 8 5.8 0 1.8-1.8 3-4 3s-4-1-4-2.7"/>',
    request: '<path d="M18 10a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6z"/><path d="M10 19a2 2 0 0 0 4 0"/>',
    activity: '<path d="M4 12h3l2.5-5 4 10 2.5-5H20"/>',
    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'
@@ -907,7 +760,6 @@ script
   // ===== The history file: a ScrollSet of slips =====
   // One concept per slip, concepts separated by blank lines,
   // each line is "key value". All app state is derived by replaying it.
-  const GRADIENTS = ["linear-gradient(135deg,#0f766e,#0d9f6e)", "linear-gradient(135deg,#1e293b,#0f172a)", "linear-gradient(135deg,#b45309,#f59e0b)", "linear-gradient(135deg,#6d28d9,#8b5cf6)", "linear-gradient(135deg,#1d4ed8,#3b82f6)", "linear-gradient(135deg,#9f1239,#ef4444)", "linear-gradient(135deg,#0e7490,#06b6d4)"];
   function parseBlock(block) {
    const o = {};
    String(block).split("\n").forEach(line => {
@@ -986,21 +838,6 @@ script
   const logToText = txs => txs.map(serializeTx).join("\n\n") + "\n";
   function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-  const MAX_LOAN = 50000; // applications above this are rejected
-  function loanApr(amount, term) {
-   const base = 0.059;
-   const size = Math.min(0.06, (Number(amount) || 0) / 50000 * 0.02);
-   const termAdj = term >= 48 ? 0.012 : term <= 12 ? -0.004 : 0;
-   return Math.max(0.039, base + size + termAdj);
-  }
-  function accruedInterest(a, now) {
-   if (!isFiat(a.currency)) return 0;
-   const since = a.lastAccrued || a.createdAt || now;
-   const days = Math.max(0, (now - since) / DAY);
-   return round2(a.balance * (a.rate || 0) * days / 365);
-  }
-  function expiryFrom(ts) { const d = new Date(ts); d.setFullYear(d.getFullYear() + 3); return String(d.getMonth() + 1).padStart(2, "0") + "/" + String(d.getFullYear()).slice(-2); }
-  // Account addresses: "@" + owner + "/" + id, e.g. @breckyunits/navyfed or @steph/navyfed.
   const HANDLE_RE = /^@[A-Za-z0-9_]+$/, OWNER_RE = /^[A-Za-z0-9_]+$/, ID_RE = /^[A-Za-z0-9]+$/, ADDR_RE = /^@[A-Za-z0-9_]+\/[A-Za-z0-9]+$/;
   const normHandle = h => { h = String(h || "").replace(/\s+/g, "").replace(/^@*/, ""); return h ? "@" + h : ""; };
   const cleanOwner = v => String(v || "").replace(/[^A-Za-z0-9_]/g, "");
@@ -1053,16 +890,15 @@ script
    }
    return null;
   }
-  // Pure reducer: log in, state out. Account ids are user-chosen; other IDs are sequential (c1, l1, r1),
+  // Pure reducer: log in, state out. Account ids are user-chosen; request IDs are sequential (r1, r2, ...),
   // randomness is seeded from each slip, so replay is identical everywhere.
   // Invalid slips (e.g. overdrafts) are skipped.
   function replay(txs) {
-   const s = { version: 2, handle: "@breckyunits", file: { publicKey: "", privateKeyPhrase: "" }, holder: "", accounts: [], links: [], loans: [], cards: [], requests: [], slips: [], settings: {} };
-   const n = { a: 0, c: 0, l: 0, r: 0 };
+   const s = { version: 2, handle: "@breckyunits", file: { publicKey: "", privateKeyPhrase: "" }, holder: "", accounts: [], links: [], requests: [], slips: [], settings: {} };
+   const n = { r: 0 };
    const find = (list, id) => list.find(x => x.id === id);
-   const own = () => s.accounts.filter(x => isOwnAccount(x, s.handle));
    txs.forEach((t, i) => {
-    const r = rng(hashStr(i + "|" + t.action + "|" + (t.name || t.nickname || t.id || "")));
+    const r = rng(hashStr(i + "|" + t.action + "|" + (t.name || t.id || "")));
     const dg = k => Array.from({ length: k }, () => Math.floor(r() * 10)).join("");
     const ts = parseTime(t.time, 0), amt = round2(t.amount);
     const log = o => s.slips.unshift(Object.assign({ id: "t" + (i + 1), ts }, o));
@@ -1074,11 +910,11 @@ script
      const effOwner = owner && owner.toLowerCase() !== cleanOwner(s.handle).toLowerCase() ? owner : "";
      const cand = { id, owner: effOwner };
      const addr = accountAddr(cand, s.handle).toLowerCase();
-     if (ID_RE.test(id) && !s.accounts.some(x => accountAddr(x, s.handle).toLowerCase() === addr)) s.accounts.push({ id, owner: effOwner, currency, location: t.location || "", number: t.number || dg(4), balance: 0, assets: [], tags: [], rate: isFiat(currency) ? 0.0425 : 0, createdAt: ts, lastAccrued: t.accruedFrom ? parseTime(t.accruedFrom, ts) : ts });
+     if (ID_RE.test(id) && !s.accounts.some(x => accountAddr(x, s.handle).toLowerCase() === addr)) s.accounts.push({ id, owner: effOwner, currency, location: t.location || "", number: t.number || dg(4), balance: 0, assets: [], tags: [], createdAt: ts });
     }
     else if (t.action === "editAccount") { if (a) {
      if (t.location != null) a.location = t.location === "none" ? "" : t.location;
-     if (t.currency) { a.currency = t.currency; a.rate = isFiat(a.currency) ? 0.0425 : 0; }
+     if (t.currency) a.currency = t.currency;
      const oldAddr = accountAddr(a, s.handle);
      const nid = t.id != null ? String(t.id).trim() : a.id;
      const rawOwner = t.owner != null ? cleanOwner(t.owner) : a.owner;
@@ -1102,13 +938,6 @@ script
     else if (t.action === "depositMoney") { if (a && amt > 0) { a.balance = round2(a.balance + amt); log({ kind: "deposit", amount: amt, to: accountAddr(a, s.handle), note: t.note || ("Deposit · " + accountAddr(a, s.handle)) }); } }
     else if (t.action === "transferMoney") { const to = findAccountIn(s.accounts, t.to, s.handle); if (from && to && from !== to && from.currency === to.currency && amt > 0 && from.balance >= amt) { from.balance = round2(from.balance - amt); if (isOwnAccount(to, s.handle)) to.balance = round2(to.balance + amt); log({ kind: "transfer", amount: amt, from: accountAddr(from, s.handle), to: accountAddr(to, s.handle), note: t.note || accountAddr(to, s.handle) }); } }
     else if (t.action === "sendMoney") { const to = String(t.to || ""), dest = findAccountIn(s.accounts, to, s.handle); if (from && ADDR_RE.test(to) && amt > 0 && from.balance >= amt && (!dest || (dest !== from && dest.currency === from.currency))) { from.balance = round2(from.balance - amt); if (dest && isOwnAccount(dest, s.handle)) dest.balance = round2(dest.balance + amt); log({ kind: "send", amount: amt, from: accountAddr(from, s.handle), to, note: t.note || "" }); } }
-    else if (t.action === "collectInterest") { let total = 0; own().forEach(x => { if (!isFiat(x.currency)) return; const g = accruedInterest(x, ts); if (g > 0) { x.balance = round2(x.balance + g); total += g; log({ kind: "interest", amount: g, to: accountAddr(x, s.handle), note: "Interest · " + accountAddr(x, s.handle) }); } x.lastAccrued = ts; }); }
-    else if (t.action === "createCard") { const id = nextCardId(s.cards, t.id); const c = { id, number: t.number || dg(16), expiry: expiryFrom(ts), cvv: dg(3), limit: round2(t.limit) || 500, status: "active", createdAt: ts, gradient: GRADIENTS[(parseInt(t.color) || 0) % GRADIENTS.length], spent: 0 }; s.cards.push(c); if (!t.quiet) log({ kind: "card", amount: 0, to: c.id, note: "Created card " + id }); }
-    else if (t.action === "cancelCard") { const c = find(s.cards, t.card); if (c && c.status === "active") { c.status = "canceled"; log({ kind: "card", amount: 0, to: c.id, note: "Canceled card " + c.id }); } }
-    else if (t.action === "applyLoan") { if (amt > 0) log({ kind: "loan-apply", amount: amt, note: t.purpose || "Personal loan" }); }
-    else if (t.action === "loanReceived") { if (amt > 0) { const term = parseInt(t.term) || 24, apr = loanApr(amt, term), purpose = t.purpose || "Personal loan"; const my = own(), usd = my.filter(x => x.currency === "USD"); const dest = findAccountIn(my, t.to, s.handle) || usd[usd.length - 1] || my[my.length - 1]; const l = { id: "l" + (++n.l), name: purpose, principal: amt, apr, termMonths: term, balance: amt, status: "active", createdAt: ts, payments: [] }; s.loans.push(l); if (dest) dest.balance = round2(dest.balance + amt); log({ kind: "loan", amount: amt, to: dest ? accountAddr(dest, s.handle) : null, note: purpose + " · " + (apr * 100).toFixed(1) + "% APR" }); } }
-    else if (t.action === "loanRejected") log({ kind: "loan-rejected", amount: amt > 0 ? amt : 0, note: (t.purpose || "Personal loan") + (t.note ? " · " + t.note : "") });
-    else if (t.action === "payLoan") { const l = find(s.loans, t.loan); if (l && l.status !== "paid" && from && amt > 0) { const pay = Math.min(amt, l.balance); if (from.balance >= pay) { from.balance = round2(from.balance - pay); l.balance = round2(l.balance - pay); l.payments.push({ ts, amount: pay }); if (l.balance <= 0.005) { l.balance = 0; l.status = "paid"; } log({ kind: "payment", amount: pay, from: accountAddr(from, s.handle), to: l.id, note: "Payment · " + l.name }); } } }
     else if (t.action === "requestMoney") { if (amt > 0) s.requests.push({ id: "r" + (++n.r), name: t.name || "Requester", amount: amt, note: t.note || "", status: "pending", createdAt: ts }); }
     else if (t.action === "approveRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending" && from && from.balance >= rq.amount) { from.balance = round2(from.balance - rq.amount); rq.status = "paid"; log({ kind: "request", amount: rq.amount, from: accountAddr(from, s.handle), note: "Paid " + rq.name + (rq.note ? " · " + rq.note : "") }); } }
     else if (t.action === "declineRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending") { rq.status = "declined"; log({ kind: "request", amount: 0, note: "Declined " + rq.name }); } }
@@ -1125,7 +954,6 @@ script
    return parseLog(demo ? demo.textContent : "").map(t => {
     const o = Object.assign({}, t);
     o.time = formatHumanTime(seedTime(t.time, now));
-    if (t.accruedFrom) o.accruedFrom = formatHumanTime(seedTime(t.accruedFrom, now));
     return o;
    });
   }
@@ -1264,23 +1092,8 @@ script
   const getAccount = ref => findAccountIn(state.accounts, ref);
   const ownAccounts = () => state.accounts.filter(a => isOwnAccount(a));
   const externalAccounts = () => state.accounts.filter(a => !isOwnAccount(a));
-  const getLoan = id => state.loans.find(l => l.id === id);
-  const getCard = id => state.cards.find(c => c.id === id);
-  const CARD_ID_RE = /^[a-z][a-zA-Z0-9]*$/;
-  function nextCardId(cards, want) {
-   want = String(want || "").trim();
-   if (CARD_ID_RE.test(want) && !cards.some(c => c.id === want)) return want;
-   let i = 1; while (cards.some(c => c.id === "card" + i)) i++;
-   return "card" + i;
-  }
   const getRequest = id => state.requests.find(r => r.id === id);
   const accountName = id => { const a = getAccount(id); return a ? accountAddr(a) : "External"; };
-  function totalAccrued() { const now = Date.now(); return round2(ownAccounts().reduce((s, a) => s + accruedInterest(a, now), 0)); }
-  function monthlyPayment(l) {
-   const r = (l.apr || 0) / 12, n = l.termMonths || 12;
-   if (!r) return l.principal / n;
-   return l.principal * r / (1 - Math.pow(1 + r, -n));
-  }
   // ===== Toast + commit =====
   let toastTimer = null, pendingUndo = null;
   function toast(message, undo) {
@@ -1292,7 +1105,7 @@ script
    toastTimer = setTimeout(() => { t.classList.remove("show"); pendingUndo = null; }, undo ? 6000 : 2600);
   }
   const fail = message => { if (!rawCapture) toast(message); };
-  function refresh() { state = replay(fullLog()); render(); renderInterest(); persist(); }
+  function refresh() { state = replay(fullLog()); render(); persist(); }
   // Append slips to the slips file, then rebuild state from it.
   let rawCapture = null;
   function append() { if (rawCapture) { Array.from(arguments).forEach(t => rawCapture.push(Object.assign({}, t))); return 0; } const now = formatHumanTime(nowSec()); Array.from(arguments).forEach(t => txLog.push(Object.assign({ time: now }, t))); refresh(); return txLog.length; }
@@ -1307,13 +1120,6 @@ script
    const cash = round2(ownAccounts().reduce((s, a) => s + (isFiat(a.currency) ? accountTotal(a) : 0), 0));
    const el = $("#total-balance");
    if (el) el.textContent = money(cash);
-  }
-  function renderInterest() {
-   const el = $("#interest-chip");
-   if (!el) return;
-   const g = totalAccrued();
-   el.textContent = "+" + money(g);
-   el.classList.toggle("show", g >= 0.01);
   }
   // ===== Account order + sort mode: custom grid order lives in localStorage, not in the slips file =====
   const ORDER_KEY = "bankOfBreck.accountOrder";
@@ -1383,13 +1189,9 @@ script
   function renderSecondary() {
    const el = $("#sec-strip");
    if (!el) return;
-   const activeCards = state.cards.filter(c => c.status === "active").length;
-   const activeLoans = state.loans.filter(l => l.status !== "paid").length;
    const pendingReq = state.requests.filter(r => r.status === "pending").length;
    const txCount = state.slips.length;
    const items = [
-    { href: "#cards", icon: "card", label: "Cards", badge: activeCards || "", alert: false },
-    { href: "#loans", icon: "loan", label: "Loans", badge: activeLoans || "", alert: false },
     { href: "#requests", icon: "request", label: "Requests", badge: pendingReq || "", alert: pendingReq > 0 },
     { href: "#slips", icon: "activity", label: "Slips", badge: txCount || "", alert: false },
     { href: "#links", icon: "link", label: "Links", badge: state.links.length || "", alert: false }
@@ -1405,12 +1207,6 @@ script
   function txMeta(t) {
    if (t.kind === "send") return { icon: "↗", desc: "Sent to " + t.to + (t.note ? " · " + t.note : ""), sign: -1 };
    if (t.kind === "transfer") return { icon: "⇄", desc: "Transfer" + (t.note ? " · " + t.note : ""), sign: 0 };
-   if (t.kind === "interest") return { icon: "%", desc: "Interest · " + accountName(t.to), sign: 1 };
-   if (t.kind === "loan") return { icon: "+", desc: "Loan received · " + (t.note || "Loan"), sign: 1 };
-   if (t.kind === "loan-apply") return { icon: "…", desc: "Applied for loan · " + (t.note || "Personal loan"), sign: 0 };
-   if (t.kind === "loan-rejected") return { icon: "×", desc: "Loan rejected · " + (t.note || "Personal loan"), sign: 0 };
-   if (t.kind === "payment") return { icon: "✓", desc: t.note || "Loan payment", sign: -1 };
-   if (t.kind === "card") return { icon: "▭", desc: t.note || "Virtual card", sign: 0 };
    if (t.kind === "deposit") return { icon: "↓", desc: t.note || ("Deposit · " + accountName(t.to)), sign: 1 };
    if (t.kind === "request") return { icon: "!", desc: t.note || "Money request", sign: t.amount ? -1 : 0 };
    return { icon: "•", desc: t.note || t.kind, sign: 1 };
@@ -1525,7 +1321,7 @@ script
    if (!t) return closeModals();
    const m = txMeta(t), cur = txCurrency(t), amt = Math.abs(Number(t.amount) || 0);
    const shade = txShade(m.sign, amt), sign = m.sign > 0 ? "+" : m.sign < 0 ? "−" : "";
-   const kindLabel = { deposit: "Deposit", transfer: "Transfer", send: "Send", interest: "Interest", loan: "Loan", "loan-apply": "Loan application", "loan-rejected": "Loan rejected", payment: "Loan payment", card: "Card", request: "Request" }[t.kind] || t.kind;
+   const kindLabel = { deposit: "Deposit", transfer: "Transfer", send: "Send", request: "Request" }[t.kind] || t.kind;
    const src = fullLog()[Number(String(t.id || "").slice(1)) - 1];
    const raw = src ? serializeTx(src) : "";
    const kv = (k, v) => v ? '<span class="k">' + k + '</span><span class="v">' + esc(v) + "</span>" : "";
@@ -1620,10 +1416,7 @@ script
    "transfer": { from: "transfer-from", to: "transfer-to", amount: "transfer-amount", note: "transfer-note" },
    "send": { to: "send-to", from: "send-from", amount: "send-amount", note: "send-note" },
    "deposit": { account: "deposit-account", amount: "deposit-amount" },
-   "apply-loan": { amount: "loan-amount", term: "loan-term", purpose: "loan-purpose" },
-   "new-card": { id: "card-id", limit: "card-limit", color: "card-color" },
    "new-request": { name: "request-name", amount: "request-amount", note: "request-note" },
-   "loan": { from: "pay-account", amount: "pay-amount" },
    "slips": { q: "tx-search" }
   };
   let view = null, viewDefaults = {};
@@ -1665,7 +1458,6 @@ script
    if (opts && Object.keys(opts).length) { populate(name, opts); applyFieldParams(v.key, opts); }
    view = v;
    syncUrl();
-   if (name === "apply-loan") updateLoanPreview();
    if (name === "transfer" || name === "send") updateRoutePreview(name);
    initRawForm(form);
    el.classList.add("open");
@@ -1746,7 +1538,7 @@ script
     '<button type="button" class="acct-ico-btn' + (iconPickFor === addr ? " on" : "") + '" data-action="acct-icon" data-account="' + esc(addr) + '" title="' + esc(a.location || "Change icon") + '" aria-label="Change icon">' + svgIcon(ico) + '</button>' +
     '<span class="acct-addr"><button type="button" class="acct-owner-btn" data-action="acct-owner" data-account="' + esc(addr) + '" title="Change owner">@' + esc(accountOwner(a)) + '</button><span class="acct-slash">/</span><button type="button" class="acct-name-btn" data-action="acct-rename" data-account="' + esc(addr) + '" title="Rename">' + esc(a.id) + '</button></span>';
    const heroHtml = own
-    ? '<div class="detail-hero"><span class="k">Balance</span><div class="detail-big">' + formatMoney(tot, a.currency) + '</div><div class="muted">' + (aTot > 0 ? "Cash " + formatMoney(a.balance, a.currency) + " · Assets " + formatMoney(aTot, a.currency) + " · " : "") + esc(a.currency) + (a.location ? " · " + esc(a.location) : "") + " · •• " + a.number + (a.rate ? " · " + (a.rate * 100).toFixed(2) + "% APY" : "") + "</div></div>"
+    ? '<div class="detail-hero"><span class="k">Balance</span><div class="detail-big">' + formatMoney(tot, a.currency) + '</div><div class="muted">' + (aTot > 0 ? "Cash " + formatMoney(a.balance, a.currency) + " · Assets " + formatMoney(aTot, a.currency) + " · " : "") + esc(a.currency) + (a.location ? " · " + esc(a.location) : "") + " · •• " + a.number + "</div></div>"
     : '<div class="detail-hero"><span class="k">External account</span><div class="muted">' + esc(a.currency) + (a.location ? " · " + esc(a.location) : "") + "</div></div>";
    const hasAssetTag = (a.tags || []).includes("asset");
    const tags = a.tags || [];
@@ -1792,34 +1584,9 @@ script
    openAccountDetail(accountAddr(a));
    toast("Tagged " + tag, { label: "Undo", fn: undoLast(len) });
   }
-  function openCardDetail(id) {
-   const c = getCard(id);
-   if (!c) return;
-   $("#detail-title").textContent = c.id;
-   $("#detail-body").innerHTML =
-    '<div class="bigcard" style="background:' + c.gradient + '"><div class="vc-top"><div><div class="vc-nick">' + esc(c.id) + '</div><div class="vc-kind">Virtual card</div></div><span class="vc-chip"></span></div><div class="vc-num">' + maskCard(c.number) + '</div><div class="vc-bottom"><span>EXP ' + c.expiry + '</span><span>CVV ' + c.cvv + '</span><span>Limit ' + money(c.limit) + "/mo</span></div></div>" +
-    '<div class="detail-actions">' + (c.status === "active" ? '<button class="btn danger" data-action="cancel-card" data-card="' + c.id + '">Cancel card</button>' : '<span class="pill">Canceled</span>') + '<button class="btn ghost" data-action="close">Close</button></div>';
-   openModal("detail", null, { path: "card", arg: c.id, key: "card" });
-  }
-  function openLoanDetail(id, params) {
-   const l = getLoan(id);
-   if (!l) return;
-   const paid = round2(l.principal - l.balance);
-   const pct = Math.min(100, (paid / l.principal) * 100);
-   const monthly = monthlyPayment(l);
-   $("#detail-title").textContent = l.name;
-   $("#detail-body").innerHTML =
-    '<div class="detail-hero"><span class="k">Remaining balance</span><div class="detail-big">' + money(l.balance) + '</div><div class="muted">' + (l.apr * 100).toFixed(1) + "% APR · " + l.termMonths + " months · " + money(monthly) + "/mo</div></div>" +
-    '<div class="progress"><span style="width:' + pct + '%"></span></div>' +
-    (l.status === "paid"
-     ? '<div class="paid-note">This loan is paid off. Nice work.</div><div class="modal-actions inline"><button class="btn ghost" data-action="close">Close</button></div>'
-     : '<form data-form="pay-loan"><input type="hidden" id="pay-loan-id" value="' + l.id + '"><div class="field"><label for="pay-account">Pay from</label><select id="pay-account">' + accountOptions() + '</select></div><div class="field"><div class="amount-label"><label for="pay-amount">Payment amount</label><button class="amount-max" type="button" data-action="amount-max" data-amount="pay-amount" aria-label="Fill maximum amount">Max</button></div><input id="pay-amount" type="number" min="0.01" step="0.01" value="' + monthly.toFixed(2) + '"></div><div class="modal-actions inline"><button class="btn ghost" type="button" data-action="close">Close</button><button class="btn primary" type="submit">Make payment</button></div></form>');
-   openModal("detail", params, { path: "loan", arg: l.id, key: "loan" });
-  }
   // ===== Max amount buttons =====
   function maxAmountFor(id) {
    if (id === "transfer-amount" || id === "send-amount") { const a = getAccount(val(id === "transfer-amount" ? "transfer-from" : "send-from")); return a ? a.balance : 0; }
-   if (id === "pay-amount") { const a = getAccount(val("pay-account")), l = getLoan(val("pay-loan-id")); if (!a || !l) return 0; return Math.min(a.balance, l.balance); }
    return 0;
   }
   function amountInputString(n) {
@@ -1839,17 +1606,6 @@ script
   }
   // ===== Forms =====
   const val = id => { const el = document.getElementById(id); return el ? el.value : ""; };
-  function updateLoanPreview() {
-   const el = $("#loan-preview");
-   if (!el) return;
-   const amount = round2(parseFloat(val("loan-amount")) || 0);
-   const term = parseInt(val("loan-term")) || 24;
-   if (!(amount > 0)) { el.innerHTML = "Enter an amount to see your rate."; return; }
-   const apr = loanApr(amount, term);
-   const r = apr / 12;
-   const monthly = amount * r / (1 - Math.pow(1 + r, -term));
-   el.innerHTML = "Estimated <strong>" + (apr * 100).toFixed(1) + "% APR</strong> · <strong>" + money(monthly) + "/mo</strong> for " + term + " months";
-  }
   function handleForm(name, form, dry) {
    if (dry) rawCapture = [];
    if (name === "add-asset") {
@@ -1916,34 +1672,6 @@ script
     commit("Added " + formatMoney(amount, acc.currency) + " to " + accountAddr(acc));
     return closeAndClear();
    }
-   if (name === "apply-loan") {
-    const amount = round2(parseFloat(val("loan-amount")));
-    const term = parseInt(val("loan-term")) || 24;
-    const purpose = val("loan-purpose").trim() || "Personal loan";
-    if (!(amount > 0)) return fail("Enter a loan amount");
-    const apr = loanApr(amount, term);
-    const apply = { action: "applyLoan", amount, term, purpose };
-    if (amount > MAX_LOAN) { append(apply, { action: "loanRejected", amount, term, purpose, note: "Over " + money(MAX_LOAN) }); commit("Loan rejected · over " + money(MAX_LOAN)); }
-    else {
-     const words = purpose.split(/[^A-Za-z0-9]+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1));
-     const base = (words.join("") || "Personal") + (/loan$/i.test(words.join("")) ? "" : "Loan");
-     let id = base, k = 2;
-     while (state.accounts.some(a => a.id === id)) id = base + k++;
-     append(apply, { action: "createAccount", id, currency: "USD", location: "Bank of Breck" }, { action: "loanReceived", amount, term, purpose, to: accountAddr({ id }) });
-     commit("Approved " + money(amount) + " at " + (apr * 100).toFixed(1) + "% APR · added to new account");
-    }
-    return closeAndClear();
-   }
-   if (name === "new-card") {
-    const id = val("card-id").trim();
-    if (id && !CARD_ID_RE.test(id)) return fail("ID must be camelCase letters and numbers, like onlineShopping");
-    if (id && getCard(id)) return fail("Card " + id + " already exists");
-    const limit = round2(parseFloat(val("card-limit")) || 500);
-    const cid = nextCardId(state.cards, id);
-    append({ action: "createCard", id: cid, limit, color: parseInt(val("card-color")) || 0 });
-    commit("Card " + cid + " is ready to use");
-    return closeAndClear();
-   }
    if (name === "new-request") {
     const nm = val("request-name").trim() || "Requester";
     const amount = round2(parseFloat(val("request-amount")));
@@ -1952,34 +1680,8 @@ script
     commit(nm + " requested " + money(amount));
     return closeAndClear();
    }
-   if (name === "pay-loan") {
-    const loanId = val("pay-loan-id"), loan = getLoan(loanId), acc = getAccount(val("pay-account")), amount = round2(parseFloat(val("pay-amount")));
-    if (!loan) return fail("Loan not found");
-    if (loan.status === "paid") return fail("This loan is already paid off");
-    if (!acc) return fail("Choose an account");
-    if (!(amount > 0)) return fail("Enter a payment amount");
-    if (acc.balance < Math.min(amount, loan.balance)) return fail("Not enough money in " + accountAddr(acc));
-    append({ action: "payLoan", loan: loanId, from: accountAddr(acc), amount });
-    commit("Payment made");
-    if (rawCapture) return;
-    return openLoanDetail(loanId);
-   }
   }
   // ===== Actions =====
-  function collectInterest() {
-   const total = totalAccrued();
-   if (!total) return fail("No interest to collect yet");
-   append({ action: "collectInterest" });
-   commit("Collected " + money(total) + " in interest");
-  }
-  function cancelCard(id) {
-   const c = getCard(id);
-   if (!c || c.status !== "active") return;
-   const len = append({ action: "cancelCard", card: id });
-   if ($("#modal-detail").classList.contains("open")) openCardDetail(id);
-   const undo = undoLast(len);
-   toast("Canceled " + c.id, { label: "Undo", fn: () => { if (undo()) toast("Restored " + c.id); } });
-  }
   function closeAccount(id) {
    const a = getAccount(id);
    if (!a) return;
@@ -2070,8 +1772,8 @@ script
     return msg;
    }
   }
-  const VALID_ACTIONS = new Set(["createFile", "setName", "createAccount", "editAccount", "closeAccount", "addLink", "removeLink", "addAsset", "removeAsset", "addTag", "removeTag", "depositMoney", "transferMoney", "sendMoney", "collectInterest", "createCard", "cancelCard", "applyLoan", "loanReceived", "loanRejected", "payLoan", "requestMoney", "approveRequest", "declineRequest"]);
-  const AMOUNT_ACTIONS = new Set(["depositMoney", "transferMoney", "sendMoney", "applyLoan", "loanReceived", "loanRejected", "payLoan", "requestMoney"]);
+  const VALID_ACTIONS = new Set(["createFile", "setName", "createAccount", "editAccount", "closeAccount", "addLink", "removeLink", "addAsset", "removeAsset", "addTag", "removeTag", "depositMoney", "transferMoney", "sendMoney", "requestMoney", "approveRequest", "declineRequest"]);
+  const AMOUNT_ACTIONS = new Set(["depositMoney", "transferMoney", "sendMoney", "requestMoney"]);
   const BINARY_EXT_RE = /\.(mp4|mov|m4v|mkv|avi|webm|wmv|flv|mp3|wav|m4a|flac|ogg|png|jpe?g|gif|webp|heic|svg|bmp|ico|pdf|zip|gz|tar|dmg|pkg|exe|app|docx?|xlsx?|pptx?)$/i;
   const MAX_TX_FILE_BYTES = 5 * 1024 * 1024;
   function showImportErrorModal(message, detail, showExample) {
@@ -2196,10 +1898,7 @@ script
    { key: "s", label: "Send money", hash: "#send" },
    { key: "t", label: "Transfer", hash: "#transfer" },
    { key: "d", label: "Deposit", hash: "#deposit" },
-   { key: "l", label: "Apply for loan", hash: "#apply-loan" },
-   { key: "c", label: "Create card", hash: "#new-card" },
    { key: "r", label: "Request money", hash: "#new-request" },
-   { key: "i", label: "Collect interest", fn: () => collectInterest() },
    { key: "n", label: "Edit name", hash: "#name" },
    { key: "f", label: "Slips file", hash: "#history" },
    { key: "k", label: "Rank", hash: "#rank" },
@@ -2265,7 +1964,7 @@ script
    rows.forEach(r => r.capitalShare = total > 0 ? r.capitalTotal / total * 100 : 0);
    return rows;
   }
-  const netWorth = () => round2(ownAccounts().reduce((s, a) => s + (isFiat(a.currency) ? accountTotal(a) : 0), 0) - state.loans.reduce((s, l) => s + (l.status !== "paid" ? l.balance : 0), 0));
+  const netWorth = () => round2(ownAccounts().reduce((s, a) => s + (isFiat(a.currency) ? accountTotal(a) : 0), 0));
   function openRank() {
    const nw = netWorth();
    const cur = nw < 0 ? WEALTH_LEVELS[0] : WEALTH_LEVELS.filter(l => l.threshold >= 0 && nw >= l.threshold).pop();
@@ -2294,22 +1993,6 @@ script
     '<button type="button" class="help-row" data-action="run-cmd" data-cmd="' + idx + '"><span>' + esc(s.label) + "</span><kbd>" + esc(s.key) + "</kbd></button>"
    ).join("") + "</div>";
    openModal("detail", null, { path: "shortcuts", arg: "", key: "shortcuts" });
-  }
-  function openCardsModal() {
-   $("#detail-title").textContent = "Virtual cards";
-   const body = state.cards.length ? state.cards.map(c =>
-    '<a class="list-item" href="#card/' + c.id + '"><div class="list-item-main"><div class="list-item-title">' + esc(c.id) + '</div><div class="list-item-sub">' + maskCard(c.number) + " · " + (c.status === "canceled" ? "Canceled" : "Active") + '</div></div><div class="list-item-amt">' + money(c.limit) + "/mo</div></a>"
-   ).join("") : empty("No cards yet.");
-   $("#detail-body").innerHTML = body + '<div class="detail-actions"><a class="btn primary small" href="#new-card">Create card</a></div>';
-   openModal("detail", null, { path: "cards", arg: "", key: "cards" });
-  }
-  function openLoansModal() {
-   $("#detail-title").textContent = "Loans";
-   const body = state.loans.length ? state.loans.map(l =>
-    '<a class="list-item" href="#loan/' + l.id + '"><div class="list-item-main"><div class="list-item-title">' + esc(l.name) + '</div><div class="list-item-sub">' + (l.apr * 100).toFixed(1) + "% APR · " + l.termMonths + " mo" + (l.status === "paid" ? " · Paid" : "") + '</div></div><div class="list-item-amt">' + money(l.balance) + "</div></a>"
-   ).join("") : empty("No loans yet.");
-   $("#detail-body").innerHTML = body + '<div class="detail-actions"><a class="btn primary small" href="#apply-loan">Apply for loan</a></div>';
-   openModal("detail", null, { path: "loans", arg: "", key: "loans" });
   }
   function openRequestsModal() {
    $("#detail-title").textContent = "Requests";
@@ -2428,23 +2111,17 @@ script
    const r = parseHash();
    const p = r.path === "" ? "dashboard" : r.path;
    if (p === "dashboard" || p === "accounts") { closeModals(); return; }
-   if (p === "cards") return openCardsModal();
-   if (p === "loans") return openLoansModal();
    if (p === "requests") return openRequestsModal();
    if (p === "slips") return openSlipsModal(r.params.q);
    if (p === "slip") return openSlipDetail(r.arg);
    if (p === "links") return openLinksModal();
    if (p === "new-account") return createAccountNow();
-   if (p === "apply-loan") return openModal("apply-loan");
-   if (p === "new-card") return openModal("new-card");
    if (p === "new-request") return openModal("new-request", r.params);
    if (p === "name") return openModal("name");
    if (p === "transfer") return openModal("transfer", r.params);
    if (p === "send") return openModal("send", r.params);
    if (p === "deposit") return openModal("deposit", r.params);
    if (p === "account" && r.arg) return openAccountDetail(r.arg);
-   if (p === "card" && r.arg) return openCardDetail(r.arg);
-   if (p === "loan" && r.arg) return openLoanDetail(r.arg, r.params);
    if (p === "history") return openHistory();
    if (p === "shortcuts") return openShortcuts();
    if (p === "rank") return openRank();
@@ -2456,10 +2133,7 @@ script
    "transfer": { transferMoney: { from: "transfer-from", to: "transfer-to", amount: "transfer-amount", note: "transfer-note" }, sendMoney: { from: "transfer-from", to: "transfer-to", amount: "transfer-amount", note: "transfer-note" } },
    "send": { sendMoney: { to: "send-to", from: "send-from", amount: "send-amount", note: "send-note" }, transferMoney: { to: "send-to", from: "send-from", amount: "send-amount", note: "send-note" } },
    "deposit": { depositMoney: { account: "deposit-account", amount: "deposit-amount" } },
-   "apply-loan": { applyLoan: { amount: "loan-amount", term: "loan-term", purpose: "loan-purpose" }, loanReceived: { amount: "loan-amount", term: "loan-term", purpose: "loan-purpose" }, loanRejected: { amount: "loan-amount", term: "loan-term", purpose: "loan-purpose" } },
-   "new-card": { createCard: { id: "card-id", limit: "card-limit", color: "card-color" } },
-   "new-request": { requestMoney: { name: "request-name", amount: "request-amount", note: "request-note" } },
-   "pay-loan": { payLoan: { loan: "pay-loan-id", from: "pay-account", amount: "pay-amount" } }
+   "new-request": { requestMoney: { name: "request-name", amount: "request-amount", note: "request-note" } }
   };
   function rawTxsFromForm(form) {
    const name = form.getAttribute("data-form");
@@ -2484,7 +2158,6 @@ script
     return;
    }
    txs.forEach(t => { const m = spec[t.action]; if (m) Object.keys(m).forEach(k => { const el = document.getElementById(m[k]); if (el && t[k] != null) el.value = t[k]; }); });
-   if (fname === "apply-loan") updateLoanPreview();
    if (fname === "transfer" || fname === "send") updateRoutePreview(fname);
   }
   function setRawMode(form, raw) {
@@ -2527,7 +2200,7 @@ script
    const amt = round2(t.amount);
    switch (t.action) {
     case "setName": return after.holder === (t.name || "");
-    case "createAccount": case "createCard": return grew({ createAccount: "accounts", createCard: "cards" }[t.action]);
+    case "createAccount": return grew("accounts");
     case "closeAccount": { const a = acc(before, t.account); return !!a && !acc(after, accountAddr(a, after.handle)); }
     case "addLink": return after.links.length === before.links.length + 1;
     case "removeLink": return after.links.length === before.links.length - 1;
@@ -2536,11 +2209,7 @@ script
     case "removeTag": { const a = acc(before, t.account), b = acc(after, t.account); return !!a && !!b && b.tags.length === a.tags.length - 1; }
     case "depositMoney": { const a = acc(before, t.account); return !!a && amt > 0 && Math.abs(acc(after, t.account).balance - a.balance - amt) < 0.005; }
     case "transferMoney": case "sendMoney": { const f = acc(before, t.from); let to; if (t.action === "sendMoney") { const d = acc(before, t.to); to = ADDR_RE.test(t.to || "") && (!d || (d !== f && d.currency === (f && f.currency))); } else { const d = acc(before, t.to); to = d && d !== f && d.currency === (f && f.currency); } return !!f && !!to && amt > 0 && f.balance >= amt; }
-    case "cancelCard": return before.cards.some(c => c.id === t.card && c.status === "active");
-    case "loanReceived": case "requestMoney": return amt > 0 && grew(t.action === "loanReceived" ? "loans" : "requests");
-    case "applyLoan": return amt > 0;
-    case "loanRejected": return true;
-    case "payLoan": { const l = before.loans.find(x => x.id === t.loan), a = after.loans.find(x => x.id === t.loan); return !!l && !!a && a.payments.length === l.payments.length + 1; }
+    case "requestMoney": return amt > 0 && grew("requests");
     case "approveRequest": case "declineRequest": return before.requests.some(r => r.id === t.request && r.status === "pending") && after.requests.some(r => r.id === t.request && r.status === (t.action === "approveRequest" ? "paid" : "declined"));
    }
    return true;
@@ -2579,12 +2248,10 @@ script
    const el = e.target.closest("[data-action]");
    if (el) {
     const action = el.getAttribute("data-action");
-    if (action === "cancel-card") { e.preventDefault(); e.stopPropagation(); return cancelCard(el.getAttribute("data-card")); }
     if (action === "approve-request") { e.preventDefault(); return approveRequest(el.getAttribute("data-request")); }
     if (action === "decline-request") { e.preventDefault(); return declineRequest(el.getAttribute("data-request")); }
     if (action === "close-account") { e.preventDefault(); el.style.display = "none"; const sl = $("#slide-close"); if (sl) sl.hidden = false; return; }
     if (action === "edit-name") { e.preventDefault(); return history.pushState(null, "", location.pathname + location.search + "#name"), route(); }
-    if (action === "interest") { e.preventDefault(); return collectInterest(); }
     if (action === "sort-done") { e.preventDefault(); return setSortMode(false); }
     if (action === "toast-undo") { e.preventDefault(); return runUndo(); }
     if (action === "create-file") { e.preventDefault(); return createNewFile(); }
@@ -2768,7 +2435,6 @@ script
   { const dl = document.createElement("datalist"); dl.id = "send-to-list"; document.body.appendChild(dl); }
   ["transfer-from", "transfer-to"].forEach(id => { const el = document.getElementById(id); if (el) { el.addEventListener("input", () => updateRoutePreview("transfer")); el.addEventListener("change", () => updateRoutePreview("transfer")); } });
   ["send-from", "send-to"].forEach(id => { const el = document.getElementById(id); if (el) { el.addEventListener("input", () => updateRoutePreview("send")); el.addEventListener("change", () => updateRoutePreview("send")); } });
-  ["loan-amount", "loan-term"].forEach(id => { const el = document.getElementById(id); if (el) { el.addEventListener("input", updateLoanPreview); el.addEventListener("change", updateLoanPreview); } });
   // ===== Boot: read the history file from the URL and replay it =====
   // ===== Live ID filtering: every id input declares data-id-pattern; bad characters are stripped as you type or paste =====
   const ID_BAD = { alnum: /[^A-Za-z0-9]/g, owner: /[^A-Za-z0-9_]/g, addr: /[^A-Za-z0-9_@\/]/g, nospace: /\s/g };
@@ -2800,10 +2466,8 @@ script
    }
    state = replay(fullLog());
    render();
-   renderInterest();
    persist();
    route();
-   setInterval(renderInterest, 1000);
   }
   boot();
   // Expose a tiny API so a backend can be added later without touching the UI.

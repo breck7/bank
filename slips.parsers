@@ -8,7 +8,7 @@ abstractTxMeasureParser
 txActionParser
  cue action
  extends abstractTxMeasureParser
- description Slip action: createFile, createAccount, editAccount, closeAccount, addLink, removeLink, addAsset, removeAsset, addTag, removeTag, setName, depositMoney, transferMoney, sendMoney, collectInterest, createCard, cancelCard, applyLoan, loanReceived, loanRejected, payLoan, requestMoney, approveRequest, declineRequest
+ description Slip action: createFile, createAccount, editAccount, closeAccount, addLink, removeLink, addAsset, removeAsset, addTag, removeTag, setName, depositMoney, transferMoney, sendMoney, requestMoney, approveRequest, declineRequest
  float sortIndex 1
  boolean isMeasureRequired true
  boolean isConceptDelimiter true
@@ -32,10 +32,6 @@ txLocationParser
  cue location
  extends abstractTxMeasureParser
  float sortIndex 2
-txAccruedFromParser
- cue accruedFrom
- extends abstractTxMeasureParser
- float sortIndex 2
 txHandleParser
  cue handle
  extends abstractTxMeasureParser
@@ -48,24 +44,8 @@ txValueParser
  cue value
  extends abstractTxMeasureParser
  float sortIndex 2
-txColorParser
- cue color
- extends abstractTxMeasureParser
- float sortIndex 2
-txNicknameParser
- cue nickname
- extends abstractTxMeasureParser
- float sortIndex 2
 txNumberParser
  cue number
- extends abstractTxMeasureParser
- float sortIndex 2
-txLimitParser
- cue limit
- extends abstractTxMeasureParser
- float sortIndex 2
-txQuietParser
- cue quiet
  extends abstractTxMeasureParser
  float sortIndex 2
 txAccountParser
@@ -86,22 +66,6 @@ txFromParser
  float sortIndex 2
 txToParser
  cue to
- extends abstractTxMeasureParser
- float sortIndex 2
-txLoanParser
- cue loan
- extends abstractTxMeasureParser
- float sortIndex 2
-txCardParser
- cue card
- extends abstractTxMeasureParser
- float sortIndex 2
-txTermParser
- cue term
- extends abstractTxMeasureParser
- float sortIndex 2
-txPurposeParser
- cue purpose
  extends abstractTxMeasureParser
  float sortIndex 2
 txPublicKeyParser

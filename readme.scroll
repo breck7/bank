@@ -225,7 +225,7 @@ css
  .cal-year .today-peg::after{width:11px;height:3px;margin-left:-4px}
  .cal-year .today-peg:hover .peg-body{transform:translateZ(6px) rotate(-6deg) scale(1.1)}
  @media(max-width:640px){.cal-grid .today-peg{top:-5px;right:0;width:25px;height:24px}.cal-grid .peg-body{width:21px;height:20px}.cal-grid .today-socket{top:13px;right:8px;width:9px;height:4.5px}.cal-quarter .today-peg{top:-4px;width:23px}.cal-quarter .peg-body{width:20px;height:19px}.cal-year .today-peg{top:-2px;width:12px;height:13px}.cal-year .peg-body{width:11px;height:10.5px}.cal-year .peg-pin{height:2px;width:1.5px}.cal-year .today-socket{top:6px;right:2px;width:4px;height:2px}}
- /* ===== themes: glass (default) & wood (keyboard shortcut m, no UI) ===== */
+ /* ===== themes: wood (default) & glass (keyboard shortcut m, no UI) ===== */
  html[data-theme="glass"] body,body{background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.78),rgba(226,238,236,.36) 56%,rgba(232,237,235,.92)),#eef2f0}
  .topbar{border-bottom:1.5px solid rgba(134,178,170,.42);background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(232,243,241,.68));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(132,168,164,.18),0 8px 20px -16px rgba(19,50,44,.28)}
  .topbar .ico-btn,.topbar .rank-btn,.topbar .sec-pill,.topbar .picto-mini{background:linear-gradient(160deg,rgba(255,255,255,.84),rgba(226,240,238,.52));border-color:rgba(154,186,182,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
@@ -268,34 +268,6 @@ css
  html[data-theme="wood"] .range-pills button:hover{color:#3a2412}
  html[data-theme="wood"] .range-pills button.on{background:linear-gradient(180deg,#5c3a1d,#3a220f);color:#fbeed2;text-shadow:0 1px 0 rgba(0,0,0,.40);box-shadow:inset 0 1px 0 rgba(255,220,170,.30),0 1px 2px rgba(40,22,8,.40)}
  html[data-theme="wood"] .cal-search-wrap,html[data-theme="wood"] .cal-flt,html[data-theme="wood"] .cal-flt.off{background:transparent;border:none;box-shadow:none}
- /* ===== paper theme (rough handmade rag paper) ===== */
- html[data-theme="paper"]{--bg:#efe9dc;--surface:#f8f4ea;--surface-2:#ece5d5;--ink:#1f1d1a;--muted:#686258;--icon:#4f4a42;--line:#cdc5b4;--line-2:#b5ab98;--accent:#15803d;--accent-dark:#14532d;--danger:#c22525}
- html[data-theme="paper"] body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 0%,#f5f0e5 0%,#efe9dc 60%,#e6dece 100%)}
- html[data-theme="paper"] .topbar{border-bottom:1.5px solid #bcb3a0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E"),linear-gradient(180deg,#f7f3e8 0%,#efe9db 100%);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:inset 0 1px 0 rgba(255,253,248,.85),0 2px 0 rgba(168,158,138,.28),0 6px 14px -10px rgba(42,36,28,.22)}
- html[data-theme="paper"] .topbar .ico-btn,html[data-theme="paper"] .topbar .rank-btn,html[data-theme="paper"] .topbar .sec-pill,html[data-theme="paper"] .topbar .picto-mini{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E"),#f9f6ee;border-color:#bdb4a2;box-shadow:0 1px 0 rgba(130,120,104,.22)}
- html[data-theme="paper"] .topbar .ico-btn:hover,html[data-theme="paper"] .topbar .rank-btn:hover,html[data-theme="paper"] .topbar .sec-pill:hover,html[data-theme="paper"] .topbar .picto-mini:hover{border-color:#8d8372;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E"),#fffdf8}
- html[data-theme="paper"] .picto-box{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E"),linear-gradient(160deg,#fbf8f0 0%,#f4efe3 100%);backdrop-filter:none;-webkit-backdrop-filter:none;border:1.3px solid #bdb4a2;border-bottom:2.5px solid #a89f8c;border-radius:10px 12px 11px 10px;box-shadow:inset 0 1px 0 rgba(255,254,250,.85),0 2px 0 rgba(160,150,132,.25),0 8px 16px -12px rgba(36,30,22,.32)}
- html[data-theme="paper"] .picto-box::before{background:none}
- html[data-theme="paper"] .picto-box:hover{border-color:#8b8170}
- html[data-theme="paper"] .picto-ext{border:1.3px dashed #a89f8d;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E"),rgba(248,244,234,.75);box-shadow:none}
- html[data-theme="paper"] .picto-add{border:1.3px dashed #a89f8d;background:transparent;box-shadow:none}
- html[data-theme="paper"] .picto-add:hover{background:rgba(248,244,234,.65);border-color:#7d7464}
- html[data-theme="paper"] .cal-board{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E"),linear-gradient(165deg,#faf6ec 0%,#f3ede0 58%,#ebe3d2 100%);border:1.5px solid #b5ab98;border-bottom:6px solid #cfc6b3;border-radius:10px 12px 11px 10px;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:inset 0 1px 0 rgba(255,254,250,.9),inset 0 -1px 0 rgba(140,130,112,.3),0 2px 0 #e6decb,0 4px 0 #c6bca8,0 6px 0 #e2d9c6,0 8px 0 #b8ae99,0 24px 34px -16px rgba(38,32,24,.38)}
- html[data-theme="paper"] .cal-board::before{background:none}
- html[data-theme="paper"] .cal-board-title,html[data-theme="paper"] .cal-month-name{color:rgba(31,29,26,.72)}
- html[data-theme="paper"] .cal-dow path,html[data-theme="paper"] .marker path{stroke:rgba(31,29,26,.6)}
- html[data-theme="paper"] .cal-day.today .marker path{stroke:rgba(16,134,76,.95)}
- html[data-theme="paper"] .cal-day.today{border-color:rgba(16,134,76,.95)}
- html[data-theme="paper"] .cal-num,html[data-theme="paper"] .cal-quarter .cal-dow-mini span{color:rgba(31,29,26,.66)}
- html[data-theme="paper"] .cal-day.adj .marker path{stroke:rgba(31,29,26,.25)}
- html[data-theme="paper"] .cal-day.adj .cal-num{color:rgba(31,29,26,.34)}
- html[data-theme="paper"] .cal-year .cal-day,html[data-theme="paper"] .cal-quarter .cal-day{border-color:rgba(31,29,26,.38)}
- html[data-theme="paper"] .cal-year .cal-day.blank,html[data-theme="paper"] .cal-quarter .cal-day.blank{border-color:transparent}
- html[data-theme="paper"] .range-pills{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E"),#f4efe3;border:1.3px solid #a89f8c;box-shadow:inset 0 1px 2px rgba(90,80,64,.14),0 1px 0 rgba(255,254,250,.8);backdrop-filter:none;-webkit-backdrop-filter:none}
- html[data-theme="paper"] .range-pills button{color:#686258}
- html[data-theme="paper"] .range-pills button:hover{color:#1f1d1a}
- html[data-theme="paper"] .range-pills button.on{background:#2b2823;color:#fbf8f0;box-shadow:0 1px 0 rgba(60,52,40,.45)}
- html[data-theme="paper"] .cal-search-wrap,html[data-theme="paper"] .cal-flt,html[data-theme="paper"] .cal-flt.off{background:transparent;border:none;box-shadow:none}
  /* ===== expected slips: billDue / incomeExpected (unsettled) ===== */
  .paper.expected{border:1.5px dashed rgba(19,34,28,.6);opacity:.78;box-shadow:none;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 2px,rgba(255,255,255,0) 2px 5px)}
  .paper.expected.neutral{border-style:dashed}
@@ -309,6 +281,115 @@ css
  .paper.dark-paper::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cpath d='M3 5.5c2.2-1 4.4.8 6.8-.2 2.4-.9 4.5.9 7.2-.1 2.2-.8 4.4.6 6.8-.2M3.5 10c2.6.8 5-.9 7.8.1 2.5.9 5-.8 7.6.1M14 14.8c2.4-.7 4.8.7 7.4-.2 1.8-.6 3.2.4 4.8-.1' fill='none' stroke='%23fffcf4' stroke-width='1.2' stroke-linecap='round' opacity='.58'/%3E%3C/svg%3E")}
  .paper.dark-paper:nth-child(3n+2)::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cpath d='M3.2 5.2c2.8.9 5.2-.9 8 .1 2.6.8 5.2-.8 8.2.1 2 .6 3.8-.5 5.6.1M3.8 9.8c2.2-.8 4.8.8 7.4-.2 2.4-.7 4.6.8 7-.1M12.5 14.6c2.6.7 5-.7 7.8.1 2.2.6 4.2-.6 6 .1' fill='none' stroke='%23fffcf4' stroke-width='1.2' stroke-linecap='round' opacity='.58'/%3E%3C/svg%3E")}
  .paper.dark-paper:nth-child(3n)::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cpath d='M3.6 5.6c2.4-.8 4.6.7 7.2-.1 2.8-.9 5.4.8 8.4-.1 1.8-.5 3.6.5 5.4-.1M3.2 10.2c2.8.7 5.6-.8 8.4.1 2.2.6 4.2-.6 6.2.1M15 14.7c2.2-.6 4.6.6 6.8-.2 1.8-.5 3.2.4 4.6-.1' fill='none' stroke='%23fffcf4' stroke-width='1.2' stroke-linecap='round' opacity='.58'/%3E%3C/svg%3E")}
+ /* ===== bigger calendar slips with the slip's real handwritten info printed on the top slip ===== */
+ .paper-ink{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:1px 5px 0;overflow:hidden;pointer-events:none;font-family:"Caveat","Bradley Hand","Segoe Print",cursive;color:#192b4d;text-align:center;line-height:1}
+ .paper .paper-ink{display:flex}
+ .paper-amt,.paper-who{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .paper-amt{font-weight:700;letter-spacing:.01em}
+ .paper-who{display:none}
+ .amt-short{display:none}
+ .paper.dark-paper .paper-ink{color:rgba(255,253,248,.95)}
+ .paper.expected .paper-ink{opacity:1}
+ .paper.expected .paper-who{opacity:.95}
+ .cal-grid .cal-day.peg-at .cal-stack{width:64%}
+ .cal-quarter .cal-day.peg-at .cal-stack{width:62%}
+ .cal-grid .cal-stack{left:4%;right:auto;bottom:3px;width:78%;height:34px;margin-left:0}
+ .cal-grid .paper{left:0;width:100%;height:30px;border-radius:3px 4px 3px 3px;transform:translate3d(calc(var(--i) * 2.5px),calc(var(--i) * -3px),calc(var(--i) * 3px)) rotate(var(--r))}
+ .cal-grid .paper-ink{padding:1px 6px 0}
+ .cal-grid .paper-amt{font-size:17px}
+ .cal-grid .paper-who{font-size:13.5px;margin-top:-1px}
+ .cal-grid .paper::after{display:none}
+ .cal-grid .cal-day.has:hover,.cal-grid .cal-day.has:focus-within{z-index:60}
+ .cal-grid .cal-day.has:hover .cal-stack,.cal-grid .cal-day.has:focus-within .cal-stack{transform:translate3d(0,-2px,30px)}
+ .cal-grid .cal-day.has:hover .paper,.cal-grid .cal-day.has:focus-within .paper{transform:translate3d(calc(var(--i) * 9px),calc(var(--i) * -26px - 2px),calc(var(--i) * 4px)) rotate(var(--r));z-index:calc(var(--i) + 1)}
+ .cal-grid .paper{z-index:calc(var(--i) + 1)}
+ .cal-quarter .cal-stack{left:7%;bottom:2px;width:86%;height:25px;margin-left:0}
+ .cal-quarter .paper{left:0;width:100%;height:21px;transform:translate3d(calc(var(--i) * 1.8px),calc(var(--i) * -2px),calc(var(--i) * 2.2px)) rotate(var(--r))}
+ .cal-quarter .paper-ink{padding:0 3px;justify-content:center}
+ .cal-quarter .paper-who{display:none}
+ .cal-quarter .amt-full{display:none}
+ .cal-quarter .amt-short{display:inline}
+ .cal-quarter .paper-amt{font-size:14px}
+ .cal-quarter .paper::after{display:none}
+ .cal-quarter .cal-day.has:hover,.cal-quarter .cal-day.has:focus-within{z-index:60}
+ .cal-quarter .cal-day.has:hover .cal-stack,.cal-quarter .cal-day.has:focus-within .cal-stack{transform:translate3d(0,-1px,30px)}
+ .cal-quarter .cal-day.has:hover .paper,.cal-quarter .cal-day.has:focus-within .paper{transform:translate3d(calc(var(--i) * 5px),calc(var(--i) * -16px - 1px),calc(var(--i) * 3px)) rotate(var(--r));z-index:calc(var(--i) + 1)}
+ .cal-quarter .paper{z-index:calc(var(--i) + 1)}
+ .cal-year .cal-stack{left:8%;bottom:1px;width:84%;height:12px;margin-left:0}
+ .cal-year .paper{left:0;width:100%;height:9px;transform:translate3d(calc(var(--i) * 1px),calc(var(--i) * -1.3px),calc(var(--i) * 1.5px)) rotate(var(--r))}
+ .cal-year .paper-ink{display:none}
+ .cal-year .cal-day.has:hover .cal-stack,.cal-year .cal-day.has:focus-within .cal-stack{transform:translate3d(0,-1px,8px) scale(1.06)}
+ .cal-year .cal-day.has:hover .paper,.cal-year .cal-day.has:focus-within .paper{transform:translate3d(calc(var(--i) * 1px),calc(var(--i) * -1.3px),calc(var(--i) * 1.5px)) rotate(var(--r))}
+ @media(max-width:640px){
+ .cal-grid .cal-stack{left:5%;width:90%;height:24px;bottom:2px}
+ .cal-grid .paper{width:100%;height:21px}
+ .cal-grid .paper-ink{padding:0 2px}
+ .cal-grid .paper-amt{font-size:12px}
+ .cal-grid .paper-who{font-size:9.5px}
+ .cal-grid .amt-full{display:none}
+ .cal-grid .amt-short{display:inline}
+ .cal-quarter .cal-stack{left:6%;width:88%;height:17px;margin-left:0}
+ .cal-quarter .cal-stack,.cal-quarter .paper{width:88%;margin-left:0}
+ .cal-quarter .paper{height:15px}
+ .cal-quarter .paper-amt{font-size:11px}
+ .cal-year .cal-stack,.cal-year .paper{width:84%;margin-left:0}
+ .cal-year .cal-stack{margin-left:0}
+ }
+ /* ===== portrait receipt-shaped calendar slips (taller than wide) ===== */
+ .cal-grid .cal-stack,.cal-grid .cal-day.peg-at .cal-stack{left:50%;right:auto;bottom:2px;width:36px;height:42px;margin-left:-18px}
+ .cal-grid .paper{left:0;width:36px;height:40px;border-radius:2px 2px 3px 3px;transform:translate3d(calc(var(--i) * 1.6px),calc(var(--i) * -1.8px),calc(var(--i) * 3px)) rotate(var(--r))}
+ .cal-grid .paper-ink{padding:2px 2px 0}
+ .cal-grid .paper-amt{font-size:12px;white-space:nowrap;line-height:.95}
+ .cal-grid .amt-full{display:none}
+ .cal-grid .amt-short{display:inline}
+ .cal-grid.rows-6 .cal-stack,.cal-grid.rows-6 .cal-day.peg-at .cal-stack{width:31px;height:34px;margin-left:-15.5px}
+ .cal-grid.rows-6 .paper{width:31px;height:32px}
+ .cal-grid.rows-6 .paper-amt{font-size:10.5px}
+ .cal-grid .cal-day.has:hover .paper,.cal-grid .cal-day.has:focus-within .paper{transform:translate3d(calc((var(--i) - (var(--n, 1) - 1) / 2) * 35px),-4px,calc(var(--i) * 4px)) rotate(var(--r));z-index:calc(var(--i) + 1)}
+ .cal-quarter .cal-stack,.cal-quarter .cal-day.peg-at .cal-stack{left:50%;bottom:2px;width:27px;height:31px;margin-left:-13.5px}
+ .cal-quarter .paper{left:0;width:27px;height:29px;transform:translate3d(calc(var(--i) * 1.2px),calc(var(--i) * -1.4px),calc(var(--i) * 2.2px)) rotate(var(--r))}
+ .cal-quarter .paper-ink{padding:1px 1px 0}
+ .cal-quarter .paper-amt{font-size:11px;white-space:nowrap;line-height:.95}
+ .cal-quarter .cal-day.has:hover .paper,.cal-quarter .cal-day.has:focus-within .paper{transform:translate3d(calc((var(--i) - (var(--n, 1) - 1) / 2) * 27px),-3px,calc(var(--i) * 3px)) rotate(var(--r));z-index:calc(var(--i) + 1)}
+ .cal-year .cal-stack{left:50%;bottom:1px;width:10px;height:14px;margin-left:-5px}
+ .cal-year .paper{left:0;width:10px;height:13px;transform:translate3d(calc(var(--i) * .8px),calc(var(--i) * -.8px),calc(var(--i) * 1.5px)) rotate(var(--r))}
+ @media(max-width:640px){
+ .cal-grid .cal-stack,.cal-grid .paper,.cal-grid .cal-day.peg-at .cal-stack{width:27px;margin-left:0}
+ .cal-grid .cal-stack,.cal-grid .cal-day.peg-at .cal-stack{left:50%;margin-left:-13.5px;height:31px}
+ .cal-grid .paper{height:29px}
+ .cal-grid .paper-amt{font-size:9.5px}
+ .cal-grid .cal-day.has:hover .paper,.cal-grid .cal-day.has:focus-within .paper{transform:translate3d(calc((var(--i) - (var(--n, 1) - 1) / 2) * 26px),-3px,calc(var(--i) * 3px)) rotate(var(--r))}
+ .cal-quarter .cal-stack,.cal-quarter .paper,.cal-quarter .cal-day.peg-at .cal-stack{width:25px;margin-left:0}
+ .cal-quarter .cal-stack{left:50%;margin-left:-12.5px;height:24px}
+ .cal-quarter .paper{height:23px}
+ .cal-quarter .paper-amt{font-size:9px}
+ .cal-year .cal-stack,.cal-year .paper{width:8px;margin-left:0}
+ .cal-year .cal-stack{left:50%;margin-left:-4px;height:10px}
+ .cal-year .paper{height:9px}
+ }
+ /* ===== portrait receipt slip viewer ===== */
+ #modal-detail.slip-mode .modal-card{width:min(470px,100%)}
+ .hw-viewer{justify-content:center}
+ .hw-stack{flex:0 1 340px;width:min(340px,82vw)}
+ .hw-slip,.hw-under{min-height:min(440px,calc(100vh - 70px));padding:26px 24px 22px}
+ @media(max-width:480px){.hw-stack{flex-basis:min(290px,74vw);width:min(290px,74vw)}.hw-slip,.hw-under{min-height:min(420px,calc(100vh - 60px));padding:20px 16px 18px}}
+ /* ===== zoom + 3D flip from the clicked calendar slip / account tile into its detail (back side) ===== */
+ .flip-stage{position:fixed;z-index:400;pointer-events:none;transform-style:preserve-3d}
+ .flip-inner{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform;backface-visibility:visible}
+ .flip-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+ .flip-front{transform:rotateY(0deg)}
+ .flip-back{transform:rotateY(180deg)}
+ .flip-back>.hw-viewer,.flip-back>.modal-card{width:100%!important;height:100%!important;max-height:none!important;margin:0!important;animation:none!important}
+ .flip-front .paper::after{display:none}
+ .flip-front>.paper,.flip-front>.picto-box{position:absolute!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;margin:0!important;transform-origin:0 0!important}
+ .modal.flip-away>.modal-card,.modal.flip-away .hw-viewer{opacity:0!important;animation:none!important}
+ .modal.flip-away{animation:none!important;background-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .modal.flip-blur::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:rgba(19,34,28,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;animation:flip-blur-in 550ms ease-out forwards}
+ @keyframes flip-blur-in{from{opacity:0}to{opacity:1}}
+ .modal.flip-done::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:rgba(19,34,28,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+ .modal.flip-done{background-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .modal.open:not(.flip-away):not(.flip-done) .modal-card{animation:pop-zoom 220ms cubic-bezier(0.22, 1, 0.36, 1)}
+ @keyframes pop-zoom{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
  /* ===== photographed real handwritten slip viewer (#slip/<index>) ===== */
  #modal-detail.slip-mode{overflow:hidden}
  #modal-detail.slip-mode .modal-card{width:min(640px,100%);background:transparent;border:0;box-shadow:none;padding:0;overflow:visible}
@@ -361,12 +442,6 @@ css
  .tx-kv .k{color:var(--muted)}
  .tx-kv .v{font-family:var(--mono);overflow-wrap:anywhere}
  .tx-raw{font-family:var(--mono);font-size:11.5px;line-height:1.45;padding:8px 10px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface-2);white-space:pre-wrap;margin:0}
- .chart-tip{position:fixed;pointer-events:none;z-index:150;display:none;background:var(--ink);color:#fff;border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,.18);max-width:min(340px,calc(100vw - 16px))}
- .chart-tip .tip-head{font-family:var(--mono);font-size:10.5px;opacity:.65;margin-bottom:2px}
- .chart-tip .tip-row{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:2px 4px;border-radius:4px;opacity:.7}
- .chart-tip .tip-row.hot,.chart-tip .tip-row:only-of-type{opacity:1}
- .chart-tip .tip-row.hot{background:rgba(255,255,255,.12)}
- .chart-tip .tip-desc{overflow-wrap:anywhere}
  .slide-close{position:relative;height:40px;margin-top:10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
  .slide-close[hidden]{display:none}
  .slide-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(19,34,28,.06)}
@@ -392,11 +467,6 @@ css
  .drag-wire .wire-pill{display:none}
  .drag-wire.locked .wire-pill,.drag-wire.unlinked .wire-pill{display:block}
  @keyframes wire-flow{to{stroke-dashoffset:-14}}
- .chart-tip .tip-amt{font-family:var(--mono);font-weight:700;text-align:right}
- .chart-tip .tip-amt.pos{color:#4ade80}
- .chart-tip .tip-amt.neg{color:#f87171}
- .chart-tip .tip-amt.neu{color:#cbd5e1}
- .chart-tip .tip-time{grid-column:1 / -1;font-family:var(--mono);font-size:10.5px;opacity:.65}
  /* ===== bottom pictograph strip (external accounts + secondary) ===== */
  .sec-strip{display:flex;align-items:center;gap:4px;min-width:0}
  .picto-mini{position:relative;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 9px;flex:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--ink);transition:border-color .12s,background .12s}
@@ -559,7 +629,7 @@ css
  .rank-table .lvl{width:17px;height:17px;border-radius:5px}
   #modal-detail.wide .modal-body{padding:12px 10px}}
  @media(max-width:360px){.holder-btn{display:none}.topbar-inner{gap:6px}.holder-btn{padding:4px 2px}.accounts-grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}.top-total{font-size:13px}.range-pills button{padding:2px 5px;font-size:11px}}
- /* ===== rank modal styled per theme (wood plaque / frosted sea glass / rag-paper ledger) ===== */
+ /* ===== rank modal styled per theme (wood plaque / frosted sea glass) ===== */
  #modal-detail.rank-mode .modal-card{position:relative;border-radius:18px;overflow:auto;max-height:96vh}
  #modal-detail.rank-mode .modal-head{background:transparent;border-bottom:1px solid transparent;padding:14px 20px 12px}
  #modal-detail.rank-mode .modal-head h3{font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:.02em}
@@ -613,23 +683,6 @@ css
  html[data-theme="glass"] #modal-detail.rank-mode .rank-table tr.me td{background:linear-gradient(90deg,rgba(150,232,214,.62),rgba(196,244,232,.50));box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(64,176,158,.42),0 0 14px rgba(70,200,176,.30)}
  html[data-theme="glass"] #modal-detail.rank-mode .rank-table tr.me td:first-child{box-shadow:inset 3px 0 0 #1f9a8a,inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(64,176,158,.42)}
  html[data-theme="glass"] #modal-detail.rank-mode .rank-you{color:#0f5f56;background:rgba(255,255,255,.78);border:1px solid rgba(31,154,138,.7);box-shadow:0 0 8px rgba(70,200,176,.35)}
- html[data-theme="paper"] #modal-detail.rank-mode .modal-card{color:#1f1d1a;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.11'/%3E%3C/svg%3E"),linear-gradient(165deg,#fcf9f1 0%,#f5f0e4 58%,#ece4d3 100%);border:1.5px solid #b5ab98;border-radius:9px 13px 10px 11px;box-shadow:inset 0 1px 0 rgba(255,254,250,.92),inset 0 -1px 0 rgba(140,130,112,.28),3px 3px 0 #e3dac6,4.5px 4.5px 0 #cfc6b3,0 26px 40px -20px rgba(36,30,22,.45)}
- html[data-theme="paper"] #modal-detail.rank-mode .modal-head{border-bottom:1.5px solid #bdb4a2;box-shadow:0 3px 0 -2px rgba(189,180,162,.55)}
- html[data-theme="paper"] #modal-detail.rank-mode .modal-head h3{color:#1f1d1a;font-style:italic}
- html[data-theme="paper"] #modal-detail.rank-mode .icon-btn{color:#2b2823;border-radius:6px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E"),#f9f6ee;border:1.3px solid #bdb4a2;box-shadow:0 1px 0 rgba(130,120,104,.28)}
- html[data-theme="paper"] #modal-detail.rank-mode .k{color:#6a6358}
- html[data-theme="paper"] #modal-detail.rank-mode .rank-lvl{color:#2b2823}
- html[data-theme="paper"] #modal-detail.rank-mode .rank-prog{background:#ece5d5;border:1.2px solid #b5ab98;box-shadow:inset 0 1px 1px rgba(60,52,40,.10)}
- html[data-theme="paper"] #modal-detail.rank-mode .rank-prog span{background:repeating-linear-gradient(135deg,#2f5d43 0 3px,#3a6e50 3px 5px)}
- html[data-theme="paper"] #modal-detail.rank-mode .rank-next{color:#686258}
- html[data-theme="paper"] #modal-detail.rank-mode .rank-table{color:#23211d}
- html[data-theme="paper"] #modal-detail.rank-mode .rank-table th{color:#5f594e;border-bottom:1.5px solid #9f9582}
- html[data-theme="paper"] #modal-detail.rank-mode .rank-table td{background-color:transparent;background-image:radial-gradient(circle,#a89e8b 0.7px,transparent 0.9px);background-size:5px 2px;background-repeat:repeat-x;background-position:left bottom;border-radius:0}
- html[data-theme="paper"] #modal-detail.rank-mode .rank-table td.tier span{color:#6c655a}
- html[data-theme="paper"] #modal-detail.rank-mode .rank-table .lvl{box-shadow:inset 0 0 0 1.5px rgba(255,252,244,.55),0 1px 0 rgba(60,52,40,.25)}
- html[data-theme="paper"] #modal-detail.rank-mode .rank-table tr.me td{background-color:rgba(236,206,128,.42);background-image:radial-gradient(circle,#a08a55 0.7px,transparent 0.9px);box-shadow:inset 0 1px 0 rgba(255,250,236,.5)}
- html[data-theme="paper"] #modal-detail.rank-mode .rank-table tr.me td:first-child{box-shadow:inset 3px 0 0 #8a6a2a,inset 0 1px 0 rgba(255,250,236,.5)}
- html[data-theme="paper"] #modal-detail.rank-mode .rank-you{color:#5a4416;background:#fbf6e6;border:1.2px solid #8a6a2a;border-radius:4px}
  @media(max-width:640px){#modal-detail.rank-mode .modal-body{padding:12px 12px 14px}#modal-detail.rank-mode .modal-head{padding:13px 14px 11px}#modal-detail.rank-mode .rank-net{font-size:28px}#modal-detail.rank-mode .rank-table td:first-child{padding-left:4px}#modal-detail.rank-mode .rank-table td:last-child{padding-right:4px}html[data-theme="wood"] #modal-detail.rank-mode .modal-card{box-shadow:inset 0 2px 0 rgba(255,244,218,.6),inset 0 0 0 4px rgba(120,76,34,.10),inset 0 0 0 5.5px rgba(92,56,22,.34),inset 0 -3px 0 rgba(78,44,16,.3),0 5px 0 #7a4c23,0 24px 36px -16px rgba(44,22,6,.6)}}
  #modal-detail.rank-mode .modal-card{overflow:hidden}
  #modal-detail.rank-mode .modal-body{display:block;overflow:visible}
@@ -639,7 +692,6 @@ css
  #modal-detail.rank-mode .rank-table{margin-top:-2px}
  html[data-theme="wood"] #modal-detail.rank-mode .rank-head-net{color:#2e1c0e;text-shadow:0 1px 0 rgba(255,244,214,.7),0 -1px 0 rgba(70,40,14,.28)}
  html[data-theme="glass"] #modal-detail.rank-mode .rank-head-net{color:#173b38}
- html[data-theme="paper"] #modal-detail.rank-mode .rank-head-net{color:#1f1d1a;font-style:normal}
  @media(max-width:640px){#modal-detail.rank-mode .modal-body{padding:8px 10px 10px}#modal-detail.rank-mode .modal-head{padding:10px 12px 9px}#modal-detail.rank-mode .modal-head h3{font-size:19px;gap:7px}#modal-detail.rank-mode .rank-head-net{font-size:17px}}
  /* ===== all modals follow the active theme (slip viewer .slip-mode excluded) ===== */
  html[data-theme="wood"] .modal:not(.slip-mode) .modal-card{color:#2b1d12;background:repeating-linear-gradient(1.5deg,rgba(76,40,14,.065) 0 2px,rgba(255,235,200,.05) 2px 6px,rgba(58,30,10,.045) 6px 12px,rgba(255,240,210,.035) 12px 17px),linear-gradient(160deg,#e6c795 0%,#dcba85 48%,#cfa869 100%);border:1.5px solid rgba(108,68,32,.66);box-shadow:inset 0 2px 0 rgba(255,244,218,.6),inset 0 0 0 6px rgba(120,76,34,.10),inset 0 0 0 7.5px rgba(92,56,22,.34),inset 0 -3px 0 rgba(78,44,16,.3),0 7px 0 #7a4c23,0 30px 44px -16px rgba(44,22,6,.6),0 10px 16px -8px rgba(44,22,6,.36)}
@@ -696,30 +748,22 @@ css
  html[data-theme="glass"] .modal:not(.slip-mode) .slide-label{color:#4d7470}
  html[data-theme="glass"] .modal:not(.slip-mode) .slide-thumb{background:linear-gradient(160deg,#fff,rgba(222,238,236,.9));border-color:rgba(140,178,172,.6)}
  html[data-theme="glass"] .modal:not(.slip-mode) .tx-raw{background:rgba(255,255,255,.36);border-color:rgba(150,186,180,.45)}
- html[data-theme="paper"] .modal:not(.slip-mode) .modal-card{color:#1f1d1a;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E"),linear-gradient(165deg,#fcf9f1 0%,#f5f0e4 58%,#ece4d3 100%);border:1.5px solid #b5ab98;border-radius:9px 13px 10px 11px;box-shadow:inset 0 1px 0 rgba(255,254,250,.92),inset 0 -1px 0 rgba(140,130,112,.28),3px 3px 0 #e3dac6,4.5px 4.5px 0 #cfc6b3,0 26px 40px -20px rgba(36,30,22,.45)}
- html[data-theme="paper"] .modal:not(.slip-mode) .modal-head{background:transparent;border-bottom:1.5px solid #bdb4a2;box-shadow:0 3px 0 -2px rgba(189,180,162,.55)}
- html[data-theme="paper"] .modal:not(.slip-mode) .modal-head h3{font-family:var(--serif);font-size:19px;font-style:italic;color:#1f1d1a}
- html[data-theme="paper"] .modal:not(.slip-mode) .icon-btn{color:#2b2823;border-radius:6px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E"),#f9f6ee;border:1.3px solid #bdb4a2;box-shadow:0 1px 0 rgba(130,120,104,.28)}
- html[data-theme="paper"] .modal:not(.slip-mode) .field input,html[data-theme="paper"] .modal:not(.slip-mode) .field select,html[data-theme="paper"] .modal:not(.slip-mode) .detail-inline input,html[data-theme="paper"] .modal:not(.slip-mode) .detail-inline select,html[data-theme="paper"] .modal:not(.slip-mode) .raw-tx,html[data-theme="paper"] .modal:not(.slip-mode) .acct-name-input,html[data-theme="paper"] .modal:not(.slip-mode) .tag-add,html[data-theme="paper"] .modal:not(.slip-mode) #history-text{color:#1f1d1a;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E"),#fbf8f0;border:1.2px solid #b5ab98;border-radius:6px;box-shadow:inset 0 1px 2px rgba(60,52,40,.08)}
- html[data-theme="paper"] .modal:not(.slip-mode) .field input:focus,html[data-theme="paper"] .modal:not(.slip-mode) .field select:focus,html[data-theme="paper"] .modal:not(.slip-mode) .raw-tx:focus{border-color:#6f675a;box-shadow:0 0 0 3px rgba(120,110,92,.18)}
- html[data-theme="paper"] .modal:not(.slip-mode) .btn{color:#2b2823;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E"),#f9f6ee;border:1.3px solid #bdb4a2;border-radius:6px;box-shadow:0 1.5px 0 rgba(130,120,104,.3)}
- html[data-theme="paper"] .modal:not(.slip-mode) .btn:hover{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E"),#fffdf8;border-color:#8d8372}
- html[data-theme="paper"] .modal:not(.slip-mode) .btn.primary{color:#fbf8f0;background:#2b2823;border-color:#1f1d1a;box-shadow:0 1.5px 0 rgba(60,52,40,.45)}
- html[data-theme="paper"] .modal:not(.slip-mode) .btn.primary:hover{background:#3a3630}
- html[data-theme="paper"] .modal:not(.slip-mode) .btn.ghost{background:transparent;border-color:transparent;box-shadow:none;color:#686258}
- html[data-theme="paper"] .modal:not(.slip-mode) .btn.ghost:hover{background:rgba(120,110,92,.12);color:#1f1d1a}
- html[data-theme="paper"] .modal:not(.slip-mode) .list-item,html[data-theme="paper"] .modal:not(.slip-mode) .detail-item,html[data-theme="paper"] .modal:not(.slip-mode) .help-row,html[data-theme="paper"] .modal:not(.slip-mode) .route-box,html[data-theme="paper"] .modal:not(.slip-mode) .icon-opt,html[data-theme="paper"] .modal:not(.slip-mode) .tag-pill,html[data-theme="paper"] .modal:not(.slip-mode) #detail-body pre{background-color:rgba(255,253,247,.55);border-color:#c4bba9;border-radius:6px;box-shadow:inset 0 1px 0 rgba(255,254,250,.8)}
- html[data-theme="paper"] .modal:not(.slip-mode) .help-row:hover,html[data-theme="paper"] .modal:not(.slip-mode) .icon-opt:hover{background-color:#fffdf8;border-color:#8d8372}
- html[data-theme="paper"] .modal:not(.slip-mode) .help-row kbd{color:#1f1d1a;background:#fbf8f0;border-color:#b5ab98;border-radius:4px;box-shadow:0 1px 0 rgba(130,120,104,.3)}
- html[data-theme="paper"] .modal:not(.slip-mode) .raw-toggle button{color:#686258;border-color:#bdb4a2;border-radius:4px}
- html[data-theme="paper"] .modal:not(.slip-mode) .raw-toggle button.on{color:#5a4416;background:rgba(236,206,128,.45);border-color:#8a6a2a}
- html[data-theme="paper"] .modal:not(.slip-mode) .pill,html[data-theme="paper"] .modal:not(.slip-mode) .detail-item .di-tag{color:#5a4416;background:#fbf6e6;border:1.2px solid #b5ab98;border-radius:4px}
- html[data-theme="paper"] .modal:not(.slip-mode) .detail-sec{border-top:1px dashed #b5ab98}
- html[data-theme="paper"] .modal:not(.slip-mode) .empty{border-color:#a89f8d;color:#686258;border-radius:6px}
- html[data-theme="paper"] .modal:not(.slip-mode) .slide-close{background:#ece5d5;border-color:#b5ab98}
- html[data-theme="paper"] .modal:not(.slip-mode) .slide-thumb{background:#fbf8f0;border-color:#a89f8c}
- html[data-theme="paper"] .modal:not(.slip-mode) .tx-raw{background:rgba(255,253,247,.55);border-color:#c4bba9}
  @media(max-width:640px){html[data-theme="wood"] .modal:not(.slip-mode) .modal-card{box-shadow:inset 0 2px 0 rgba(255,244,218,.6),inset 0 0 0 4px rgba(120,76,34,.10),inset 0 0 0 5.5px rgba(92,56,22,.34),inset 0 -3px 0 rgba(78,44,16,.3),0 5px 0 #7a4c23,0 24px 36px -16px rgba(44,22,6,.6)}}
+ /* ===== calendar slips: one short handwritten amount line everywhere, including the flip front face ===== */
+ .paper .amt-full{display:none}
+ .paper .amt-short{display:inline}
+ .paper .paper-amt,.paper .paper-ink{white-space:nowrap}
+ /* ===== real rendered receipt stack in the slip viewer ===== */
+ #modal-detail.slip-mode .modal-card{width:min(560px,100%)}
+ .hw-viewer{justify-content:center;align-items:center}
+ .hw-stack{position:relative;flex:0 0 auto;width:min(360px,84vw);height:min(560px,calc(100vh - 48px));margin:0;overflow:visible}
+ .hw-stack .hw-slip{position:absolute;top:0;left:0;width:100%;min-height:0;margin:0;transform-origin:50% 30%;transition:transform 260ms cubic-bezier(0.22, 1, 0.36, 1),opacity 260ms ease;will-change:transform}
+ .hw-stack .hw-slip.hw-top{pointer-events:auto}
+ .hw-stack .hw-slip:not(.hw-top){pointer-events:none}
+ .hw-stack .hw-slip:not(.hw-top) .hw-check-row{pointer-events:none}
+ .hw-stack .hw-slip.hw-notrans{transition:none!important}
+ .hw-stack .hw-slip.hw-thrown-real{z-index:40!important;pointer-events:none}
+ @media(max-width:480px){.hw-stack{flex:0 0 auto;width:min(290px,74vw);height:min(600px,calc(100vh - 36px));margin:0}.hw-stack .hw-slip{padding:18px 16px 16px;min-height:0}}
 
 header
  addClass topbar
@@ -1084,7 +1128,7 @@ div
 script
  (function () {
   "use strict";
-  const THEME_KEY = "bankOfBreck.theme", THEMES = ["wood", "glass", "paper"];
+  const THEME_KEY = "bankOfBreck.theme", THEMES = ["wood", "glass"];
   function applyTheme(name, save) {
    const t = THEMES.includes(name) ? name : "wood";
    document.documentElement.dataset.theme = t;
@@ -1774,11 +1818,35 @@ script
    });
    return { byDay, inTotal, outTotal, count };
   }
-  function renderPaperButtons(list) {
+  // Real handwritten info printed on the top slip of each calendar stack.
+  const acctShort = a => String(a || "").split("/").pop();
+  function paperWho(t) {
+   if (t.kind === "transfer") return acctShort(t.from) + " → " + acctShort(t.to);
+   if (t.note) return String(t.note);
+   if (t.kind === "request") return t.name || "Money request";
+   if (t.kind === "deposit" || t.kind === "income") return t.account ? "@" + String(t.account).replace(/^@/, "") : "";
+   return t.to || t.from || "";
+  }
+  function paperAmtText(e, short) {
+   if (!e.amt) return "";
+   const sign = e.sign > 0 ? "+" : e.sign < 0 ? "−" : "";
+   const cur = txCurrency(e.t);
+   if (short && isFiat(cur) && e.amt >= 1000) return sign + "$" + (e.amt >= 10000 ? Math.round(e.amt / 1000) : (Math.round(e.amt / 100) / 10)) + "k";
+   if (short && isFiat(cur)) return sign + "$" + Math.round(e.amt).toLocaleString("en-US");
+   return sign + formatMoney(e.amt, cur);
+  }
+  function paperInkHtml(e) {
+   return '<span class="paper-ink" aria-hidden="true"><span class="paper-amt"><span class="amt-full">' + esc(paperAmtText(e, false)) + '</span><span class="amt-short">' + esc(paperAmtText(e, true)) + '</span></span><span class="paper-who">' + esc(paperWho(e.t)) + "</span></span>";
+  }
+  // Stack order per day: white transfer slips on the bottom, red outflow slips in the middle, green inflow slips on top.
+  const stackRank = e => e.sign > 0 ? 2 : e.sign < 0 ? 1 : 0;
+  function renderPaperButtons(dayList) {
+   const list = dayList.slice().sort((a, b) => stackRank(a) - stackRank(b));
    return list.map((e, i) => {
     const pi = calPapers.push(e) - 1, rot = ((hashStr(e.t.id + "|" + e.idx) % 61) / 10 - 3).toFixed(1);
     const shade = txShade(e.sign, e.amt);
-    return '<button type="button" class="paper' + (e.sign === 0 ? " neutral" : "") + (e.sign !== 0 && shadeIdx(e.amt) === 3 ? " dark-paper" : "") + (e.t.kind === "bill" || e.t.kind === "income" ? " expected" : "") + '" data-paper="' + pi + '" style="--i:' + i + ";--r:" + rot + "deg" + (shade ? ";background:" + shade : "") + '" aria-label="' + esc(e.desc) + '"></button>';
+    const top = i === list.length - 1;
+    return '<button type="button" class="paper' + (top ? " paper-top" : "") + (e.sign === 0 ? " neutral" : "") + (e.sign !== 0 && shadeIdx(e.amt) === 3 ? " dark-paper" : "") + (e.t.kind === "bill" || e.t.kind === "income" ? " expected" : "") + '" data-paper="' + pi + '" style="--i:' + i + ";--n:" + list.length + ";--r:" + rot + "deg" + (shade ? ";background:" + shade : "") + '" aria-label="' + esc(e.desc) + '">' + paperInkHtml(e) + "</button>";
    }).join("");
   }
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -1832,7 +1900,6 @@ script
     d.clone.style.height = r.height + "px";
     document.body.appendChild(d.clone);
     d.peg.classList.add("peg-lifted");
-    hideChartTip();
    }
    d.clone.style.left = (e.clientX - d.dx) + "px";
    d.clone.style.top = (e.clientY - d.dy) + "px";
@@ -1925,7 +1992,6 @@ script
    }
    updateCalBar(wrap, inTotal, outTotal, count);
    mountCalScene(scene, '<div class="cal-scene' + (calZoomAnim ? " " + calZoomAnim : "") + '" data-range="1mo" data-month="' + esc(monthTitle) + '"><div class="cal-board"><div class="cal-board-title">' + esc(monthTitle) + '</div><div class="cal-grid' + (rows >= 6 ? " rows-6" : "") + '">' + cells.join("") + "</div></div></div>");
-   hideChartTip();
   }
   // 3-month view: previous month, anchored month, and month ahead on the same glass table.
   function renderQuarterChart(wrap, scene) {
@@ -1950,7 +2016,6 @@ script
    });
    updateCalBar(wrap, inTotal, outTotal, count);
    mountCalScene(scene, '<div class="cal-scene' + (calZoomAnim ? " " + calZoomAnim : "") + '" data-range="3mo"><div class="cal-board"><div class="cal-quarter">' + months.join("") + "</div></div></div>");
-   hideChartTip();
   }
   // Full-year zoom-out: 12 mini-months (Jan-Dec) of calYear on the same glass table.
   function renderYearChart(wrap, scene) {
@@ -1972,33 +2037,7 @@ script
    });
    updateCalBar(wrap, inTotal, outTotal, count);
    mountCalScene(scene, '<div class="cal-scene' + (calZoomAnim ? " " + calZoomAnim : "") + '" data-range="12mo" data-year="' + year + '"><div class="cal-board"><div class="cal-year">' + months.join("") + "</div></div></div>");
-   hideChartTip();
   }
-  // Floating tooltip for a paper slip.
-  const chartTip = document.createElement("div");
-  chartTip.className = "chart-tip"; chartTip.id = "chart-tip";
-  document.body.appendChild(chartTip);
-  function hideChartTip() { chartTip.style.display = "none"; }
-  function showPaperTip(paper, ev) {
-   const e = calPapers[Number(paper.dataset.paper)];
-   if (!e) return hideChartTip();
-   const cls = e.sign > 0 ? "pos" : e.sign < 0 ? "neg" : "neu";
-   const amt = e.amt ? (e.sign > 0 ? "+" : e.sign < 0 ? "−" : "") + formatMoney(e.amt, txCurrency(e.t)) : "—";
-   chartTip.innerHTML = '<div class="tip-row hot"><span class="tip-desc">' + esc(e.desc) + '</span><span class="tip-amt ' + cls + '">' + esc(amt) + '</span><span class="tip-time">' + esc(formatHumanTime(e.t.ts)) + "</span></div>";
-   chartTip.style.display = "block";
-   const r = chartTip.getBoundingClientRect(), pad = 8;
-   let x = ev.clientX + 14, y = ev.clientY + 14;
-   if (x + r.width > innerWidth - pad) x = ev.clientX - r.width - 14;
-   if (y + r.height > innerHeight - pad) y = ev.clientY - r.height - 14;
-   chartTip.style.left = Math.max(pad, Math.min(x, innerWidth - r.width - pad)) + "px";
-   chartTip.style.top = Math.max(pad, Math.min(y, innerHeight - r.height - pad)) + "px";
-  }
-  document.addEventListener("pointermove", ev => {
-   const paper = ev.target.closest && ev.target.closest(".paper");
-   if (paper && $("#chart-wrap") && $("#chart-wrap").contains(paper)) showPaperTip(paper, ev); else hideChartTip();
-  });
-  document.addEventListener("pointerleave", hideChartTip);
-  window.addEventListener("scroll", hideChartTip, true);
   // ===== Slip detail: click a paper slip =====
   let slipFlipDir = 0, slipNoAnim = false;
   const slipOrdered = () => state.slips.map((t, idx) => ({ t, idx })).sort((a, b) => a.t.ts - b.t.ts || b.idx - a.idx);
@@ -2022,51 +2061,120 @@ script
    return '<div class="hw-row hw-check-row" role="button" tabindex="0" data-action="settle-slip" data-slip="' + idx + '" aria-label="' + word + '"><span class="hw-k">' + word + '</span><span class="hw-v hw-box">[<span class="hw-mark" aria-hidden="true">x</span>]</span></div>';
   }
   const HW_FAN = [[6, 5, 1.3], [11, 9, -1.7], [16, 13, 2.4], [-4, 17, -2.6], [20, 20, 1.1], [-7, 23, 3.1], [24, 26, -2.1]];
+  const HW_SLOTS = HW_FAN.length + 1;
+  function slipTone(t) {
+   const m = txMeta(t);
+   if (t.kind === "bill" || t.kind === "income") return "hw-pending";
+   return m.sign > 0 ? "hw-inflow" : m.sign < 0 ? "hw-outflow" : "hw-transfer";
+  }
+  function hwSlotTransform(slot, idx) {
+   if (slot <= 0) return "translate(0px,0px) rotate(-0.65deg)";
+   const f = HW_FAN[Math.min(slot, HW_FAN.length) - 1], j = ((idx * 7) % 3) - 1;
+   return "translate(" + (f[0] + j) + "px," + f[1] + "px) rotate(" + (f[2] + j * 0.3).toFixed(2) + "deg)";
+  }
+  const HW_OFF = "translate(135%,-24px) rotate(16deg)";
+  function makeHwSlip(o) {
+   const el = document.createElement("div");
+   const expected = o.t.kind === "bill" || o.t.kind === "income";
+   el.className = "hw-slip " + slipStock(o.t) + " " + slipTone(o.t);
+   el.dataset.idx = String(o.idx);
+   el.innerHTML = '<div class="hw-scroll-lines">' + slipLinesHtml(o.t) + (expected ? slipCheckHtml(o.t, o.idx) : "") + "</div>";
+   return el;
+  }
+  function hwPlace(el, slot, idx) {
+   el.dataset.slot = String(slot);
+   el.style.transform = hwSlotTransform(slot, idx);
+   el.style.opacity = "1";
+   el.style.zIndex = String(30 - slot);
+   el.classList.toggle("hw-top", slot === 0);
+   if (slot === 0) { el.removeAttribute("aria-hidden"); el.querySelectorAll(".hw-check-row").forEach(r => r.setAttribute("tabindex", "0")); }
+   else { el.setAttribute("aria-hidden", "true"); el.querySelectorAll(".hw-check-row").forEach(r => r.setAttribute("tabindex", "-1")); }
+  }
+  let hwStackEls = [], hwBusy = null;
+  function hwFinishPending() { if (hwBusy) { const f = hwBusy; hwBusy = null; f(); } }
   function openSlipDetail(arg) {
    const idx = parseInt(arg, 10), t = state.slips[idx];
    if (!t) return closeModals();
-   const dir = slipFlipDir; slipFlipDir = 0;
-   const modal = $("#modal-detail");
-   let thrown = null;
-   if (dir > 0 && modal.classList.contains("slip-mode")) {
-    const top = modal.querySelector(".hw-slip.hw-top");
-    if (top) {
-     let lx = 0, ly = 0, node = top;
-     while (node && node !== modal) { lx += node.offsetLeft; ly += node.offsetTop; node = node.offsetParent; }
-     thrown = top.cloneNode(true);
-     thrown.classList.remove("hw-top", "hw-enter", "hw-pull-in");
-     thrown.classList.add("hw-thrown");
-     thrown.setAttribute("aria-hidden", "true");
-     thrown.style.left = (lx + modal.clientLeft) + "px";
-     thrown.style.top = (ly + modal.clientTop) + "px";
-     thrown.style.width = top.offsetWidth + "px";
-     thrown.style.height = top.offsetHeight + "px";
-    }
-   }
-   const expected = t.kind === "bill" || t.kind === "income";
-   const ordered = slipOrdered(), pos = ordered.findIndex(o => o.idx === idx);
-   const below = pos >= 0 ? ordered.slice(pos + 1, pos + 1 + HW_FAN.length) : [];
-   const remain = pos >= 0 ? ordered.length - 1 - pos : 0;
-   const under = below.map((o, d) => {
-    const f = HW_FAN[d], j = ((o.idx * 7) % 3) - 1;
-    const style = "--dx:" + (f[0] + j) + "px;--dy:" + f[1] + "px;--dr:" + (f[2] + j * 0.3).toFixed(2) + "deg;z-index:" + (15 - d);
-    return '<div class="hw-under ' + slipStock(o.t) + '" style="' + style + '" aria-hidden="true">' + (d === 0 ? '<div class="hw-scroll-lines">' + slipLinesHtml(o.t) + "</div>" : "") + "</div>";
-   }).reverse().join("");
-   const deck = remain > HW_FAN.length ? '<div class="hw-deck" aria-hidden="true" style="transform:translate(' + (26 + Math.min(6, remain / 40)) + 'px,' + (28 + Math.min(6, remain / 40)) + 'px) rotate(1.2deg)"></div>' : "";
+   slipFlipDir = 0;
    const quiet = slipNoAnim; slipNoAnim = false;
-   const topCls = quiet ? "" : dir < 0 ? " hw-pull-in" : dir > 0 ? "" : " hw-enter";
+   const modal = $("#modal-detail");
+   hwBusy = null;
+   const ordered = slipOrdered(), pos = ordered.findIndex(o => o.idx === idx);
    $("#detail-title").textContent = "Slip";
-   $("#detail-body").innerHTML = '<div class="hw-viewer"><button type="button" class="hw-nav-btn hw-prev" data-action="slip-prev" title="Previous slip (←)" aria-label="Previous slip">←</button><div class="hw-stack" data-slip="' + idx + '">' + deck + under +
-    '<div class="hw-slip hw-top ' + slipStock(t) + topCls + '">' +
-    '<div class="hw-scroll-lines">' + slipLinesHtml(t) + (expected ? slipCheckHtml(t, idx) : "") + "</div></div></div>" +
-    '<button type="button" class="hw-nav-btn hw-next" data-action="slip-next" title="Next slip (→)" aria-label="Next slip">→</button></div>';
+   $("#detail-body").innerHTML = '<div class="hw-viewer"><button type="button" class="hw-nav-btn hw-prev" data-action="slip-prev" title="Previous slip (←)" aria-label="Previous slip">←</button><div class="hw-stack" data-slip="' + idx + '"></div><button type="button" class="hw-nav-btn hw-next" data-action="slip-next" title="Next slip (→)" aria-label="Next slip">→</button></div>';
+   const stack = $("#detail-body .hw-stack");
+   hwStackEls = [];
+   for (let k = 0; k < HW_SLOTS && pos + k < ordered.length; k++) {
+    const el = makeHwSlip(ordered[pos + k]);
+    hwPlace(el, k, ordered[pos + k].idx);
+    hwStackEls.push(el);
+   }
+   hwStackEls.slice().reverse().forEach(el => stack.appendChild(el));
    openModal("detail", null, { path: "slip", arg: String(idx), key: "slip" });
    modal.classList.add("slip-mode");
-   if (thrown) {
-    modal.appendChild(thrown);
-    const drop = () => thrown.remove();
-    thrown.addEventListener("animationend", drop);
-    setTimeout(drop, 600);
+   if (!quiet) runFlipOpen("slip");
+  }
+  function stepSlip(delta) {
+   if (!view || view.key !== "slip" || !state.slips.length) return;
+   hwFinishPending();
+   const stack = $("#detail-body .hw-stack");
+   if (!stack || !hwStackEls.length) return;
+   const curIdx = parseInt(view.arg, 10);
+   const ordered = slipOrdered();
+   const pos = ordered.findIndex(o => o.idx === curIdx);
+   if (pos < 0) return;
+   const nextPos = Math.max(0, Math.min(ordered.length - 1, pos + delta));
+   if (nextPos === pos) return;
+   const nextIdx = ordered[nextPos].idx;
+   view = { path: "slip", arg: String(nextIdx), key: "slip" };
+   syncUrl();
+   stack.dataset.slip = String(nextIdx);
+   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+   const dur = reduce ? 0 : 280;
+   if (nextPos > pos) {
+    const top = hwStackEls.shift();
+    top.classList.remove("hw-top");
+    top.classList.add("hw-thrown-real");
+    top.style.zIndex = "40";
+    top.style.transform = HW_OFF;
+    top.style.opacity = "0";
+    hwStackEls.forEach((el, k) => hwPlace(el, k, parseInt(el.dataset.idx, 10)));
+    const backPos = nextPos + HW_SLOTS - 1;
+    let added = null;
+    const thrown = top;
+    if (backPos < ordered.length) {
+     added = makeHwSlip(ordered[backPos]);
+     added.classList.add("hw-notrans");
+     hwPlace(added, HW_SLOTS - 1, ordered[backPos].idx);
+     added.style.opacity = "0";
+     stack.insertBefore(added, stack.firstChild);
+     hwStackEls.push(added);
+    }
+    hwBusy = () => {
+     thrown.remove();
+     if (added) { added.classList.remove("hw-notrans"); added.style.transition = ""; added.style.opacity = "1"; }
+     if (added) { added.classList.remove("hw-notrans"); }
+    };
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+     if (added && added.isConnected && added.style.opacity === "0") { added.classList.remove("hw-notrans"); void added.offsetWidth; added.style.transition = "opacity 200ms ease-out"; added.style.opacity = "1"; setTimeout(() => { added.style.transition = ""; }, 220); }
+    }));
+    setTimeout(() => { if (hwBusy) { const f = hwBusy; hwBusy = null; f(); } }, dur + 30);
+   } else {
+    const prev = makeHwSlip(ordered[nextPos]);
+    prev.classList.add("hw-notrans");
+    prev.style.transform = HW_OFF;
+    prev.style.opacity = "0";
+    prev.style.zIndex = "40";
+    stack.appendChild(prev);
+    void prev.offsetWidth;
+    prev.classList.remove("hw-notrans");
+    hwStackEls.forEach((el, k) => hwPlace(el, k + 1, parseInt(el.dataset.idx, 10)));
+    void prev.offsetWidth;
+    hwPlace(prev, 0, ordered[nextPos].idx);
+    hwStackEls.unshift(prev);
+    const extra = hwStackEls.length > HW_SLOTS ? hwStackEls.pop() : null;
+    hwBusy = () => { if (extra) extra.remove(); [...stack.querySelectorAll(".hw-slip")].forEach(n => { if (!hwStackEls.includes(n)) n.remove(); }); };
+    setTimeout(() => { if (hwBusy) { const f = hwBusy; hwBusy = null; f(); } }, dur + 30);
    }
   }
   // Tick the handwritten checkbox (brief [x]), then settle.
@@ -2188,7 +2296,79 @@ script
    }
   }
   // ===== Modals =====
-  function closeModals() { iconPickFor = ""; view = null; $$(".modal.open").forEach(m => m.classList.remove("open", "slip-mode", "rank-mode")); }
+  // ===== Zoom + 3D flip: the clicked calendar slip / account tile (front = summary) zooms up and flips to its detail (back) =====
+  let flipSource = null, flipStage = null;
+  document.addEventListener("click", e => {
+   const t = e.target;
+   const paper = t.closest && t.closest(".paper[data-paper]");
+   const tile = !paper && t.closest && t.closest('#accounts-grid a.picto-box[data-drag-kind="account"]');
+   if (paper && !paper.closest(".cal-ghost")) flipSource = { kind: "slip", el: paper, rect: paper.getBoundingClientRect(), clone: paper.cloneNode(true), at: Date.now() };
+   else if (tile && !sortMode) flipSource = { kind: "account", el: tile, rect: tile.getBoundingClientRect(), clone: tile.cloneNode(true), at: Date.now() };
+  }, true);
+  function clearFlipStage() {
+   if (flipStage) { flipStage.remove(); flipStage = null; }
+   $$(".modal.flip-away").forEach(m => { m.classList.remove("flip-away"); m.classList.add("flip-done"); });
+  }
+  function runFlipOpen(kind) {
+   const src = flipSource; flipSource = null;
+   if (!src || src.kind !== kind || Date.now() - src.at > 1500) return;
+   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+   const modal = $("#modal-detail");
+   const target = kind === "slip" ? modal.querySelector(".hw-viewer") : modal.querySelector(".modal-card");
+   if (!target || !modal.classList.contains("open")) return;
+   clearFlipStage();
+   modal.classList.remove("flip-done");
+   const from = src.rect, to = target.getBoundingClientRect();
+   if (!to.width || !to.height || !from.width || !from.height) return;
+   const stage = document.createElement("div");
+   stage.className = "flip-stage";
+   stage.setAttribute("aria-hidden", "true");
+   stage.style.left = to.left + "px"; stage.style.top = to.top + "px";
+   stage.style.width = to.width + "px"; stage.style.height = to.height + "px";
+   const inner = document.createElement("div"); inner.className = "flip-inner";
+   const front = document.createElement("div"); front.className = "flip-face flip-front";
+   const back = document.createElement("div"); back.className = "flip-face flip-back";
+   const fc = src.clone;
+   fc.removeAttribute("id"); fc.removeAttribute("tabindex");
+   fc.style.setProperty("width", from.width + "px", "important"); fc.style.setProperty("height", from.height + "px", "important");
+   fc.style.setProperty("transform", "scale(" + (to.width / from.width) + "," + (to.height / from.height) + ")", "important");
+   front.appendChild(fc);
+   const bc = target.cloneNode(true);
+   bc.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+   bc.classList.remove("hw-enter", "hw-pull-in");
+   bc.querySelectorAll(".hw-enter,.hw-pull-in").forEach(n => n.classList.remove("hw-enter", "hw-pull-in"));
+   back.appendChild(bc);
+   inner.appendChild(front); inner.appendChild(back); stage.appendChild(inner);
+   document.body.appendChild(stage);
+   flipStage = stage;
+   modal.classList.add("flip-away", "flip-blur");
+   const dx = (from.left + from.width / 2) - (to.left + to.width / 2), dy = (from.top + from.height / 2) - (to.top + to.height / 2);
+   const sx = from.width / to.width, sy = from.height / to.height;
+   const turn = kind === "slip" ? 180 : -180;
+   const start = "perspective(1400px) translate(" + dx + "px," + dy + "px) scale(" + sx + "," + sy + ") rotateY(0deg)";
+   const end = "perspective(1400px) translate(0px,0px) scale(1,1) rotateY(" + turn + "deg)";
+   inner.style.transition = "none";
+   inner.style.transform = start;
+   void inner.offsetWidth;
+   void back.offsetWidth;
+   let finished = false;
+   const finish = () => {
+    if (finished || flipStage !== stage) return;
+    finished = true;
+    target.style.transition = "opacity 160ms ease-out";
+    modal.classList.remove("flip-away");
+    modal.classList.add("flip-done");
+    setTimeout(() => { if (flipStage === stage) { stage.remove(); flipStage = null; } target.style.transition = ""; modal.classList.remove("flip-blur"); }, 180);
+   };
+   requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (flipStage !== stage) return;
+    inner.style.transition = "transform 680ms cubic-bezier(0.22, 1, 0.36, 1)";
+    inner.style.transform = end;
+   }));
+   inner.addEventListener("transitionend", ev => { if (ev.target === inner && ev.propertyName === "transform") finish(); });
+   setTimeout(finish, 1100);
+  }
+  function closeModals() { $$(".modal.flip-done").forEach(m => m.classList.remove("flip-done")); if (!$("#modal-detail").classList.contains("flip-away")) clearFlipStage(); iconPickFor = ""; view = null; $$(".modal.open").forEach(m => m.classList.remove("open", "slip-mode", "rank-mode")); }
   function clearHash() { if (location.hash) history.replaceState(null, "", location.pathname + location.search); }
   function closeAndClear() { if (rawCapture) return; closeModals(); clearHash(); }
   // ===== URL state: every form field in an open view is mirrored into the hash =====
@@ -2335,7 +2515,9 @@ script
     : '<div class="detail-actions"><a class="btn small" href="#send?to=' + enc(addr) + '">Send money</a><button type="button" class="btn small" data-action="view-account-slips" data-account="' + esc(addr) + '">View slips</button><button class="btn ghost small" data-action="close-account" data-account="' + esc(addr) + '">Close account</button></div>';
    $("#detail-body").innerHTML = (iconPickFor === addr ? iconPickHtml(a) : "") + heroHtml + tagsHtml + assetsHtml + actionsHtml +
     '<div class="slide-close" id="slide-close" data-account="' + esc(addr) + '" hidden><span class="slide-fill"></span><span class="slide-label">Slide to confirm</span><span class="slide-thumb">→</span></div>';
+   const reopen = view && view.path === "account";
    openModal("detail", null, { path: "account", arg: addr, key: "account" });
+   if (!reopen) runFlipOpen("account");
   }
   function openLinksModal() {
    $("#detail-title").textContent = "Links";
@@ -2376,17 +2558,6 @@ script
    inp.value = "";
    form.hidden = true;
    btn.hidden = false;
-  }
-  function stepSlip(delta) {
-   if (!view || view.key !== "slip" || !state.slips.length) return;
-   const curIdx = parseInt(view.arg, 10);
-   const ordered = slipOrdered();
-   const pos = ordered.findIndex(o => o.idx === curIdx);
-   if (pos < 0) return;
-   const nextPos = Math.max(0, Math.min(ordered.length - 1, pos + delta));
-   if (nextPos === pos) return;
-   slipFlipDir = delta;
-   openSlipDetail(String(ordered[nextPos].idx));
   }
   // ===== Max amount buttons =====
   function maxAmountFor(id) {
@@ -2996,7 +3167,7 @@ script
   });
   document.addEventListener("click", e => {
    const paper = e.target.closest && e.target.closest(".paper[data-paper]");
-   if (paper) { e.preventDefault(); const pe = calPapers[Number(paper.dataset.paper)]; hideChartTip(); if (pe) { history.pushState(null, "", location.pathname + location.search + "#slip/" + pe.idx); route(); } return; }
+   if (paper) { e.preventDefault(); const pe = calPapers[Number(paper.dataset.paper)]; if (pe) { history.pushState(null, "", location.pathname + location.search + "#slip/" + pe.idx); route(); } return; }
    const el = e.target.closest("[data-action]");
    if (el) {
     const action = el.getAttribute("data-action");

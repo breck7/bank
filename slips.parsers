@@ -1,6 +1,6 @@
-// Parsers for the transactions in demoTransactionsFile.scroll.
-// Each transaction is a ScrollSet concept that starts with an "action" line.
-// The lines print nothing on the page. inlineText inlines demoTransactionsFile.scroll into index.html.
+// Parsers for the slips in demoSlipsFile.scroll.
+// Each slip is a ScrollSet concept that starts with an "action" line.
+// The lines print nothing on the page. inlineText inlines demoSlipsFile.scroll into index.html.
 abstractTxMeasureParser
  extends abstractStringMeasureParser
  javascript
@@ -8,7 +8,7 @@ abstractTxMeasureParser
 txActionParser
  cue action
  extends abstractTxMeasureParser
- description Transaction action: createFile, createAccount, editAccount, closeAccount, addLink, removeLink, addAsset, removeAsset, addTag, removeTag, setName, depositMoney, transferMoney, sendMoney, collectInterest, createCard, cancelCard, applyLoan, loanReceived, loanRejected, payLoan, requestMoney, approveRequest, declineRequest
+ description Slip action: createFile, createAccount, editAccount, closeAccount, addLink, removeLink, addAsset, removeAsset, addTag, removeTag, setName, depositMoney, transferMoney, sendMoney, collectInterest, createCard, cancelCard, applyLoan, loanReceived, loanRejected, payLoan, requestMoney, approveRequest, declineRequest
  float sortIndex 1
  boolean isMeasureRequired true
  boolean isConceptDelimiter true

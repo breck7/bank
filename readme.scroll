@@ -93,7 +93,19 @@ css
  .slide-thumb{position:absolute;top:3px;left:3px;width:32px;height:32px;border-radius:50%;background:var(--surface);border:1px solid var(--line-2);box-shadow:var(--shadow);display:grid;place-items:center;color:var(--ink);cursor:grab;touch-action:none}
  [data-drag-kind]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
  [data-drag-kind].drop-target{outline:2px solid var(--accent);background:var(--accent-soft)}
- .drag-ghost{position:fixed;pointer-events:none;z-index:180;display:none;padding:5px 10px;border-radius:999px;background:var(--ink);color:#fff;font-size:12px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.18);white-space:nowrap}
+ .drag-wire{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:180;display:none;overflow:visible}
+ .drag-wire.on{display:block}
+ .drag-wire .wire-base{fill:none;stroke:#64748b;stroke-width:2.5;stroke-linecap:round}
+ .drag-wire .wire-flow{fill:none;stroke:#fffefb;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:2 12;opacity:.9;animation:wire-flow .6s linear infinite}
+ .drag-wire .wire-dot{fill:#fffefb;stroke:#64748b;stroke-width:2.5}
+ .drag-wire.locked .wire-base{stroke:var(--accent);stroke-width:3.5}
+ .drag-wire.locked .wire-flow{stroke-width:3}
+ .drag-wire.locked .wire-dot{stroke:var(--accent)}
+ .drag-wire .wire-pill rect{fill:var(--accent)}
+ .drag-wire .wire-pill text{fill:#fff;font:700 11px var(--sans);text-anchor:middle;dominant-baseline:central}
+ .drag-wire .wire-pill{display:none}
+ .drag-wire.locked .wire-pill{display:block}
+ @keyframes wire-flow{to{stroke-dashoffset:-14}}
  #tx-search{width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);font:inherit;font-size:13px}
  .chart-tip .tip-amt{font-family:var(--mono);font-weight:700;text-align:right}
  .chart-tip .tip-amt.pos{color:#4ade80}
@@ -2324,7 +2336,7 @@ script
     if (action === "cancel-card") { e.preventDefault(); e.stopPropagation(); return cancelCard(el.getAttribute("data-card")); }
     if (action === "approve-request") { e.preventDefault(); return approveRequest(el.getAttribute("data-request")); }
     if (action === "decline-request") { e.preventDefault(); return declineRequest(el.getAttribute("data-request")); }
-    if (action === "close-account") { e.preventDefault(); el.hidden = true; const sl = $("#slide-close"); if (sl) sl.hidden = false; return; }
+    if (action === "close-account") { e.preventDefault(); el.style.display = "none"; const sl = $("#slide-close"); if (sl) sl.hidden = false; return; }
     if (action === "edit-name") { e.preventDefault(); return history.pushState(null, "", location.pathname + location.search + "#name"), route(); }
     if (action === "interest") { e.preventDefault(); return collectInterest(); }
     if (action === "toast-undo") { e.preventDefault(); return runUndo(); }
@@ -2375,9 +2387,26 @@ script
   document.addEventListener("pointerup", endSlide);
   document.addEventListener("pointercancel", endSlide);
   // ===== Drag an account or friend onto another tile (transfer / send / request) =====
-  const dragGhost = document.createElement("div");
-  dragGhost.className = "drag-ghost";
-  document.body.appendChild(dragGhost);
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const wire = document.createElementNS(SVGNS, "svg");
+  wire.setAttribute("class", "drag-wire");
+  wire.innerHTML = '<path class="wire-base"/><path class="wire-flow"/><circle class="wire-dot wire-a" r="5.5"/><circle class="wire-dot wire-b" r="5.5"/><g class="wire-pill"><rect rx="9" height="18"/><text></text></g>';
+  document.body.appendChild(wire);
+  const wEl = sel => wire.querySelector(sel);
+  const tileCenter = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+  function drawWire(a, b, label) {
+   const sag = Math.min(90, 18 + Math.hypot(b.x - a.x, b.y - a.y) * 0.22);
+   const c1 = { x: a.x + (b.x - a.x) * 0.3, y: a.y + (b.y - a.y) * 0.3 + sag }, c2 = { x: a.x + (b.x - a.x) * 0.7, y: a.y + (b.y - a.y) * 0.7 + sag };
+   const d = "M" + a.x + " " + a.y + " C" + c1.x + " " + c1.y + " " + c2.x + " " + c2.y + " " + b.x + " " + b.y;
+   wEl(".wire-base").setAttribute("d", d); wEl(".wire-flow").setAttribute("d", d);
+   [[".wire-a", a], [".wire-b", b]].forEach(([sel, pt]) => { wEl(sel).setAttribute("cx", pt.x); wEl(sel).setAttribute("cy", pt.y); });
+   wire.classList.toggle("locked", !!label);
+   if (!label) return;
+   const m = { x: (a.x + 3 * c1.x + 3 * c2.x + b.x) / 8, y: (a.y + 3 * c1.y + 3 * c2.y + b.y) / 8 };
+   const t = wEl(".wire-pill text"), r = wEl(".wire-pill rect"), w = label.length * 7 + 16;
+   t.textContent = label; t.setAttribute("x", m.x); t.setAttribute("y", m.y);
+   r.setAttribute("x", m.x - w / 2); r.setAttribute("y", m.y - 9); r.setAttribute("width", w);
+  }
   let drag = null, suppressClick = false;
   const clearDropTargets = () => $$(".drop-target").forEach(n => n.classList.remove("drop-target"));
   const tileAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest("[data-drag-kind]"); };
@@ -2386,7 +2415,7 @@ script
    const k = dst.dataset.dragKind;
    return d.kind === "account" ? (k === "friend" || dst.dataset.dragId !== d.id) : k === "account";
   }
-  function endDrag() { drag = null; dragGhost.style.display = "none"; clearDropTargets(); }
+  function endDrag() { drag = null; wire.classList.remove("on", "locked"); clearDropTargets(); }
   document.addEventListener("pointerdown", e => {
    suppressClick = false;
    if ((e.button && e.button !== 0) || (e.target.closest && e.target.closest(".friend-edit"))) return;
@@ -2402,13 +2431,11 @@ script
     try { drag.el.setPointerCapture(e.pointerId); } catch (err) {}
    }
    e.preventDefault();
-   dragGhost.textContent = drag.label + " → …";
-   dragGhost.style.display = "block";
-   dragGhost.style.left = Math.min(e.clientX + 12, innerWidth - dragGhost.offsetWidth - 4) + "px";
-   dragGhost.style.top = Math.min(e.clientY + 12, innerHeight - dragGhost.offsetHeight - 4) + "px";
    clearDropTargets();
-   const dst = tileAt(e.clientX, e.clientY);
-   if (dropOk(drag, dst)) dst.classList.add("drop-target");
+   const dst = tileAt(e.clientX, e.clientY), ok = dropOk(drag, dst);
+   if (ok) dst.classList.add("drop-target");
+   wire.classList.add("on");
+   drawWire(tileCenter(drag.el), ok ? tileCenter(dst) : { x: e.clientX, y: e.clientY }, ok ? (drag.kind === "friend" ? "Request" : dst.dataset.dragKind === "friend" ? "Send" : "Transfer") : "");
   });
   document.addEventListener("pointerup", e => {
    if (!drag || e.pointerId !== drag.pid) return;
@@ -2422,6 +2449,7 @@ script
    else location.hash = "#new-request?name=" + enc(d.name) + "&note=" + enc(dst.dataset.dragLabel || "");
   });
   document.addEventListener("pointercancel", endDrag);
+  window.addEventListener("blur", endDrag);
   document.addEventListener("click", e => { if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopPropagation(); } }, true);
   document.addEventListener("dragstart", e => { if (e.target.closest && e.target.closest("[data-drag-kind]")) e.preventDefault(); });
   window.addEventListener("hashchange", route);

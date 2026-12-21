@@ -279,6 +279,10 @@ main.stage{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) aut
 .drag-wire .wire-pill{display:none}
 .drag-wire.locked .wire-pill,.drag-wire.unlinked .wire-pill{display:block}
 @keyframes wire-flow{to{stroke-dashoffset:-14}}
+.tx-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.tx-stat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border-radius:10px;background:var(--surface-2);min-width:0}
+.tx-stat b{font-family:var(--mono);font-size:15px;font-weight:700}
+.tx-stat span{font-size:10.5px;font-weight:600;color:var(--muted)}
 #tx-search{width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);font:inherit;font-size:13px}
 .chart-tip .tip-amt{font-family:var(--mono);font-weight:700;text-align:right}
 .chart-tip .tip-amt.pos{color:#4ade80}
@@ -1891,7 +1895,6 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   const displayLog = historyNewestFirst ? fullLog().slice().reverse() : fullLog();
   const box = "max-height:50vh;overflow:auto;font-size:12px;line-height:1.45;white-space:pre-wrap;background:var(--surface-2);padding:12px;border-radius:11px;margin:12px 0;width:100%;box-sizing:border-box;font-family:var(--mono)";
   $("#detail-body").innerHTML =
-   '<p class="muted">Bank of Breck powered by ScrollSets. Here is yours.</p>' +
    '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px"><label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;user-select:none"><input type="checkbox" id="history-editable"' + (editable ? " checked" : "") + '> Editable</label><button type="button" class="btn ghost small" id="history-order">' + (historyNewestFirst ? "Newest up top ↕" : "Oldest up top ↕") + "</button></div>" +
    '<p id="history-error" style="display:none;color:var(--danger);font-size:13px;margin:8px 0 0"></p>' +
    (editable
@@ -2065,11 +2068,21 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
  function openTransactionsModal(q) {
   q = q || "";
   $("#detail-title").textContent = "Transactions";
-  $("#detail-body").innerHTML = '<input id="tx-search" type="search" placeholder="Filter transactions…" value="" autocomplete="off"><div id="tx-list" style="display:grid;gap:8px;max-height:55vh;overflow:auto;margin-top:8px"></div>';
+  $("#detail-body").innerHTML = '<input id="tx-search" type="search" placeholder="Filter transactions…" value="" autocomplete="off"><div class="tx-stats" id="tx-stats"></div><div id="tx-list" style="display:grid;gap:8px;max-height:55vh;overflow:auto;margin-top:8px"></div>';
   renderTxList(q);
   openModal("detail", null, { path: "transactions", arg: "", key: "transactions" });
   $("#tx-search").value = q;
   syncUrl();
+ }
+ const compactUsd = n => { n = Math.abs(Number(n) || 0); const u = [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "K"]]; for (const [v, sfx] of u) { if (n >= v) { const x = n / v; return "$" + (x >= 100 ? Math.round(x) : Math.round(x * 10) / 10) + sfx; } } return "$" + (n >= 100 || Number.isInteger(n) ? Math.round(n) : Math.round(n * 100) / 100); };
+ const localDayNum = ts => { const d = new Date(ts); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); };
+ function renderTxStats(rows) {
+  const el = $("#tx-stats");
+  if (!el) return;
+  const days = rows.length ? Math.max.apply(null, rows.map(t => localDayNum(t.ts))) - Math.min.apply(null, rows.map(t => localDayNum(t.ts))) + 1 : 0;
+  const total = rows.reduce((sum, t) => sum + (isFiat(txCurrency(t)) ? Math.abs(Number(t.amount) || 0) : 0), 0);
+  const stat = (v, label) => '<div class="tx-stat"><b>' + v + '</b><span>' + label + '</span></div>';
+  el.innerHTML = stat(rows.length.toLocaleString("en-US"), "Transactions") + stat(days.toLocaleString("en-US"), "Days") + stat(compactUsd(total), "Total");
  }
  function renderTxList(q) {
   const list = $("#tx-list");
@@ -2077,6 +2090,7 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   q = String(q || "").trim().toLowerCase();
   const hit = s => { s = String(s || "").toLowerCase(); let i = s.indexOf(q); while (q.startsWith("@") && i >= 0) { const c = s[i + q.length]; if (!c || !/[a-z0-9]/.test(c)) return true; i = s.indexOf(q, i + 1); } return !q.startsWith("@") && i >= 0; };
   const rows = state.transactions.filter(t => !q || [t.from, t.to, t.account, txMeta(t).desc, t.note, t.amount, t.kind, formatHumanTime(t.ts)].some(hit));
+  renderTxStats(rows);
   list.innerHTML = (q ? '<div class="muted" style="font-size:12px">' + rows.length + " of " + state.transactions.length + "</div>" : "") + (rows.length ? rows.map(t => {
    const m = txMeta(t);
    const cls = m.sign > 0 ? " pos" : (m.sign < 0 ? " neg" : "");

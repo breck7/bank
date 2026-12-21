@@ -8,7 +8,7 @@ abstractTxMeasureParser
 txActionParser
  cue action
  extends abstractTxMeasureParser
- description Transaction action: createFile, createAccount, closeAccount, addFriend, editFriend, setName, depositMoney, transferMoney, sendMoney, collectInterest, createCard, cancelCard, applyLoan, loanReceived, loanRejected, payLoan, requestMoney, approveRequest, declineRequest
+ description Transaction action: createFile, createAccount, editAccount, closeAccount, addLink, removeLink, addAsset, removeAsset, setName, depositMoney, transferMoney, sendMoney, collectInterest, createCard, cancelCard, applyLoan, loanReceived, loanRejected, payLoan, requestMoney, approveRequest, declineRequest
  float sortIndex 1
  boolean isMeasureRequired true
  boolean isConceptDelimiter true
@@ -18,6 +18,10 @@ txTimeParser
  float sortIndex 2
 txNameParser
  cue name
+ extends abstractTxMeasureParser
+ float sortIndex 2
+txOwnerParser
+ cue owner
  extends abstractTxMeasureParser
  float sortIndex 2
 txCurrencyParser
@@ -40,8 +44,8 @@ txIdParser
  cue id
  extends abstractTxMeasureParser
  float sortIndex 2
-txGenderParser
- cue gender
+txValueParser
+ cue value
  extends abstractTxMeasureParser
  float sortIndex 2
 txColorParser
@@ -100,10 +104,6 @@ txPurposeParser
  cue purpose
  extends abstractTxMeasureParser
  float sortIndex 2
-txFriendParser
- cue friend
- extends abstractTxMeasureParser
- float sortIndex 2
 txPublicKeyParser
  cue publicKey
  extends abstractTxMeasureParser
@@ -120,5 +120,5 @@ inlineTextParser
  javascript
   buildHtml() {
    const name = this.getAtom(1)
-   return `<script type="text/plain" id="${name.replace(/\.[^.]*$/, "")}">${this.root.readFile(name).replace(/<\/(script)/gi, "<\\/$1")}</script>`
+   return `<script type="text/plain" id="${name.replace(/\.[^.]*$/, "")}">${this.root.readFile(name).replace(/<\/(script)/gi, "<\\/$1")}<\/script>`
   }

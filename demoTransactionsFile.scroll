@@ -17,6 +17,12 @@ currency USD
 location Bank of Hawaii
 
 action createAccount
+time -127d
+id navyfed
+currency USD
+location Navy Federal
+
+action createAccount
 time -126d
 id cashapp
 currency USD
@@ -28,17 +34,39 @@ id xmoney
 currency USD
 location X Money
 
-action addFriend
+action createAccount
 time -120d
-name Breck Yunits
-handle @breckyunits
-gender boy
+owner steph
+id navyfed
+currency USD
+location Navy Federal
 
-action addFriend
+action createAccount
 time -118d
-name Bill Murray
-handle @billmurray
-gender boy
+owner billmurray
+id cashapp
+currency USD
+location Cash App
+
+action addLink
+time -115d
+from @breckyunits/xmoney
+to @breckyunits/navyfed
+
+action addLink
+time -114d
+from @breckyunits/boh
+to @breckyunits/navyfed
+
+action addLink
+time -113d
+from @breckyunits/boh
+to @breckyunits/cashapp
+
+action addLink
+time -112d
+from @breckyunits/boh
+to @breckyunits/cash
 
 action depositMoney
 time -95d
@@ -68,7 +96,7 @@ note Creator payout
 action sendMoney
 time -25d
 from @breckyunits/cashapp
-to @billmurray/checking
+to @billmurray/cashapp
 amount 40.00
 note Dinner
 
@@ -78,10 +106,17 @@ account @breckyunits/boh
 amount 4200.00
 note Paycheck
 
+action transferMoney
+time -9d
+from @breckyunits/boh
+to @breckyunits/navyfed
+amount 500.00
+note Move to Navy Fed
+
 action sendMoney
 time -8d
-from @breckyunits/boh
-to @billmurray/checking
+from @breckyunits/navyfed
+to @steph/navyfed
 amount 120.00
 note Golf
 
@@ -93,8 +128,8 @@ note Refund
 
 action sendMoney
 time -2d
-from @breckyunits/xmoney
-to @billmurray/checking
+from @breckyunits/cashapp
+to @billmurray/cashapp
 amount 30.00
 note Lunch
 
@@ -113,7 +148,6 @@ note Tip received
 action sendMoney
 time -3h
 from @breckyunits/cashapp
-to @billmurray/checking
+to @billmurray/cashapp
 amount 12.00
 note Coffee
-

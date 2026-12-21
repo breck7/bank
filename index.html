@@ -7,11 +7,11 @@
  <style>@media print {.doNotPrint {display: none !important;}}</style>
  <link rel="canonical" href="https://bank.breck.lol/">
  <meta name="viewport" content="width=device-width,initial-scale=1">
- <meta name="description" content="Bank of Breck is a front-end-only bank. Open unlimited accounts in any currency and location, transfer money, send to friends, earn interest, apply for and pay off loans, approve money requests, and spin up unlimited virtual cards with camelCase ids you can cancel in one click. Everything is stored in the URL.">
+ <meta name="description" content="Bank of Breck is a front-end-only bank. Open unlimited accounts in any currency and location, link accounts across networks, transfer and send money in multi-hop routes, track assets, earn interest, apply for and pay off loans, approve money requests, and spin up unlimited virtual cards. Everything is stored in the URL.">
  <meta name="keywords" content="bank, virtual bank, accounts, currencies, loans, virtual cards, ScrollSet, front-end">
  <meta name="generator" content="Scroll v181.2.0">
  <meta property="og:title" content="Bank of Breck — your friendly virtual bank">
- <meta property="og:description" content="Bank of Breck is a front-end-only bank. Open unlimited accounts in any currency and location, transfer money, send to friends, earn interest, apply for and pay off loans, approve money requests, and spin up unlimited virtual cards with camelCase ids you can cancel in one click. Everything is stored in the URL.">
+ <meta property="og:description" content="Bank of Breck is a front-end-only bank. Open unlimited accounts in any currency and location, link accounts across networks, transfer and send money in multi-hop routes, track assets, earn interest, apply for and pay off loans, approve money requests, and spin up unlimited virtual cards. Everything is stored in the URL.">
  <meta property="og:image" content="https://bank.breck.lol/og.png">
  <link rel="icon" href="favicon.svg">
  <link rel="source" type="application/git" title="Source Code Repository" href="readme.scroll">
@@ -39,6 +39,12 @@ currency USD
 location Bank of Hawaii
 
 action createAccount
+time -127d
+id navyfed
+currency USD
+location Navy Federal
+
+action createAccount
 time -126d
 id cashapp
 currency USD
@@ -50,17 +56,39 @@ id xmoney
 currency USD
 location X Money
 
-action addFriend
+action createAccount
 time -120d
-name Breck Yunits
-handle @breckyunits
-gender boy
+owner steph
+id navyfed
+currency USD
+location Navy Federal
 
-action addFriend
+action createAccount
 time -118d
-name Bill Murray
-handle @billmurray
-gender boy
+owner billmurray
+id cashapp
+currency USD
+location Cash App
+
+action addLink
+time -115d
+from @breckyunits/xmoney
+to @breckyunits/navyfed
+
+action addLink
+time -114d
+from @breckyunits/boh
+to @breckyunits/navyfed
+
+action addLink
+time -113d
+from @breckyunits/boh
+to @breckyunits/cashapp
+
+action addLink
+time -112d
+from @breckyunits/boh
+to @breckyunits/cash
 
 action depositMoney
 time -95d
@@ -90,7 +118,7 @@ note Creator payout
 action sendMoney
 time -25d
 from @breckyunits/cashapp
-to @billmurray/checking
+to @billmurray/cashapp
 amount 40.00
 note Dinner
 
@@ -100,10 +128,17 @@ account @breckyunits/boh
 amount 4200.00
 note Paycheck
 
+action transferMoney
+time -9d
+from @breckyunits/boh
+to @breckyunits/navyfed
+amount 500.00
+note Move to Navy Fed
+
 action sendMoney
 time -8d
-from @breckyunits/boh
-to @billmurray/checking
+from @breckyunits/navyfed
+to @steph/navyfed
 amount 120.00
 note Golf
 
@@ -115,8 +150,8 @@ note Refund
 
 action sendMoney
 time -2d
-from @breckyunits/xmoney
-to @billmurray/checking
+from @breckyunits/cashapp
+to @billmurray/cashapp
 amount 30.00
 note Lunch
 
@@ -135,10 +170,9 @@ note Tip received
 action sendMoney
 time -3h
 from @breckyunits/cashapp
-to @billmurray/checking
+to @billmurray/cashapp
 amount 12.00
 note Coffee
-
 </script>
 <style>/* ===== tokens ===== */
 :root{--bg:#f1f0e9;--surface:#fffefb;--surface-2:#f8f7f1;--ink:#13221c;--muted:#6c7570;--icon:#7a827d;--line:#e3e3d8;--line-2:#d3d5c7;--accent:#16a34a;--accent-dark:#12803a;--accent-soft:#e2f5ec;--danger:#dc2626;--danger-soft:#fbe8e6;--radius:16px;--shadow:0 1px 2px rgba(19,34,28,.04),0 10px 24px -18px rgba(19,34,28,.28);--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color-scheme:light}
@@ -189,6 +223,7 @@ main.stage{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) aut
 .picto-ico svg{width:34px;height:34px;display:block}
 .picto-id{font-weight:700;font-size:13px;letter-spacing:-.01em;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .picto-bal{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.picto-ext{border-style:dashed;background:rgba(255,254,251,.65);box-shadow:none}
 .picto-add{border-style:dashed;background:transparent;box-shadow:none;color:var(--icon)}
 .picto-add:hover{background:rgba(255,254,251,.6);color:var(--ink)}
 /* ===== daily transactions chart ===== */
@@ -227,8 +262,11 @@ main.stage{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) aut
 .drag-wire.locked .wire-dot{stroke:var(--accent)}
 .drag-wire .wire-pill rect{fill:var(--accent)}
 .drag-wire .wire-pill text{fill:#fff;font:700 11px var(--sans);text-anchor:middle;dominant-baseline:central}
+.drag-wire.unlinked .wire-base{stroke:#d97706;stroke-width:3}
+.drag-wire.unlinked .wire-dot{stroke:#d97706}
+.drag-wire.unlinked .wire-pill rect{fill:#d97706}
 .drag-wire .wire-pill{display:none}
-.drag-wire.locked .wire-pill{display:block}
+.drag-wire.locked .wire-pill,.drag-wire.unlinked .wire-pill{display:block}
 @keyframes wire-flow{to{stroke-dashoffset:-14}}
 #tx-search{width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);font:inherit;font-size:13px}
 .chart-tip .tip-amt{font-family:var(--mono);font-weight:700;text-align:right}
@@ -236,22 +274,18 @@ main.stage{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) aut
 .chart-tip .tip-amt.neg{color:#f87171}
 .chart-tip .tip-amt.neu{color:#cbd5e1}
 .chart-tip .tip-time{grid-column:1 / -1;font-family:var(--mono);font-size:10.5px;opacity:.65}
-/* ===== bottom pictograph strip (friends + secondary) ===== */
+/* ===== bottom pictograph strip (external accounts + secondary) ===== */
 .bottom-strip{display:flex;align-items:center;gap:12px;min-height:84px}
-.friends-strip{display:flex;align-items:center;gap:10px;flex:1;min-width:0;overflow-x:auto;padding:2px 0}
-.strip-div{width:1px;height:48px;background:var(--line);flex:none}
 .sec-strip{display:flex;align-items:center;gap:8px;flex:none}
 .picto-mini{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:78px;height:78px;flex:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:8px 6px;transition:border-color .14s,transform .12s}
 .picto-mini:hover{border-color:var(--line-2);transform:translateY(-1px)}
+.picto-mini.ext-tile{border-style:dashed;background:rgba(255,254,251,.72);box-shadow:none}
 .picto-mini .mini-ico{width:28px;height:28px;color:var(--icon);display:grid;place-items:center}
 .picto-mini .mini-ico svg{width:26px;height:26px;display:block}
 .picto-mini .mini-lbl{font-size:11px;font-weight:600;color:var(--ink);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.picto-mini .mini-sub{font-size:9.5px;color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-2px}
 .picto-mini .mini-badge{position:absolute;top:5px;right:6px;font-family:var(--mono);font-size:10px;font-weight:700;color:var(--muted)}
 .picto-mini .mini-badge.alert{color:var(--danger)}
-.picto-mini.mini-add{border-style:dashed;background:transparent;box-shadow:none}
-.friend-edit{position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:6px;display:grid;place-items:center;font-size:11px;color:var(--muted);opacity:0;transition:opacity .12s,background .12s}
-.picto-mini:hover .friend-edit,.friend-edit:focus-visible{opacity:1}
-.friend-edit:hover{background:var(--surface-2);color:var(--ink)}
 /* ===== footer ===== */
 footer{flex:none;height:38px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;display:flex;align-items:center;gap:10px}
 footer .spacer{flex:1}
@@ -265,6 +299,7 @@ footer .foot-sep{color:var(--muted);opacity:.5;user-select:none}
 @keyframes pop{from{transform:translateY(10px) scale(.98);opacity:0}to{transform:none;opacity:1}}
 .modal-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line);background:var(--surface)}
 .modal-head h3{font-size:15.5px;font-weight:700}
+.modal-head h3{display:flex;align-items:center;gap:6px;min-width:0}
 .icon-btn{margin-left:auto;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--surface-2);font-size:17px;line-height:1;display:grid;place-items:center}
 .modal-body{display:grid;gap:12px;padding:16px 18px}
 .modal-body form{display:grid;gap:12px}
@@ -314,6 +349,42 @@ footer .foot-sep{color:var(--muted);opacity:.5;user-select:none}
 .raw-err{color:var(--danger);font-size:12.5px}
 .raw-err:empty{display:none}
 .modal-body .raw-toggle,.modal-body .raw-editor{padding:0}
+.acct-ico-btn{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--ink);transition:background .12s}
+.acct-ico-btn:hover,.acct-ico-btn.on{background:var(--surface-2)}
+.acct-ico-btn svg{width:22px;height:22px}
+.acct-addr{display:inline-flex;align-items:center;min-width:0}
+.acct-owner-btn,.acct-name-btn{font:inherit;font-weight:700;padding:2px 4px;border-radius:7px;transition:background .12s}
+.acct-owner-btn{color:var(--muted)}
+.acct-owner-btn:hover,.acct-name-btn:hover{background:var(--surface-2);color:var(--ink)}
+.acct-slash{color:var(--muted);font-weight:600;padding:0 1px}
+.acct-name-input{font:inherit;font-weight:700;width:12ch;max-width:40vw;padding:2px 6px;border-radius:7px;border:1px solid var(--accent);background:var(--surface);outline:none}
+.icon-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.icon-opt{display:grid;place-items:center;gap:2px;padding:7px 2px 5px;border-radius:10px;border:1px solid var(--line);color:var(--ink)}
+.icon-opt:hover{background:var(--surface-2)}
+.icon-opt.on{border-color:var(--accent);background:var(--accent-soft)}
+.icon-opt svg{width:22px;height:22px}
+.icon-opt span{font-size:9.5px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.route-box{display:grid;gap:6px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);font-size:12.5px}
+.route-box[hidden],.route-box:empty{display:none}
+.route-box.unlinked{border-color:#f59e0b;background:#fffbeb}
+.route-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600}
+.route-steps{display:grid;gap:4px}
+.route-step{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px}
+.route-step .step-kind{font-family:var(--sans);font-size:11px;color:var(--muted);margin-left:auto}
+.detail-sec{display:grid;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
+.detail-sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.detail-list{display:grid;gap:4px}
+.detail-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;background:var(--surface-2);font-size:12.5px}
+.detail-item .di-ico{width:18px;height:18px;color:var(--icon);display:grid;place-items:center;flex:none}
+.detail-item .di-ico svg{width:16px;height:16px}
+.detail-item .di-name{font-family:var(--mono);font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.detail-item .di-meta{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.detail-item .di-tag{margin-left:auto;font-size:10.5px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.detail-item .di-del{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:var(--muted);font-size:14px;flex:none}
+.detail-item .di-del:hover{background:var(--surface);color:var(--ink)}
+.detail-inline{display:flex;gap:6px;align-items:center}
+.detail-inline input,.detail-inline select{min-width:0;flex:1;padding:6px 9px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface-2);font-size:12.5px}
+.detail-inline input[type=number]{max-width:110px}
 /* ===== detail views inside modal ===== */
 .detail-hero .detail-big{font-family:var(--serif);font-size:36px;line-height:1;letter-spacing:-.03em;margin:6px 0}
 .detail-actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -384,52 +455,40 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
 <button id="particle5" type="button" data-range="30" >30d</button>
 <button id="particle6" class="on" type="button" data-range="100" class="on">100d</button></div></div>
 <div id="chart-wrap" ></div></section>
-<div id="particle3" class="bottom-strip"><div id="friends-list" class="friends-strip"></div>
-<div id="particle2" class="strip-div"></div>
-<div id="sec-strip" class="sec-strip"></div></div></main>
+<div id="particle3" class="bottom-strip"><div id="sec-strip" class="sec-strip"></div></div></main>
 <footer id="particle55" class="wrap"><a id="particle1" class="btn ghost small" href="#shortcuts" title="Commands (?)" class="btn ghost small">?</a>
 <div id="particle2" class="spacer"></div>
 <div id="particle3" class="foot-actions"><button id="particle1" class="btn ghost small" data-action="create-file" class="btn ghost small">Create new file</button>
 <span id="particle2" class="foot-sep" class="foot-sep">|</span>
 <button id="particle3" class="btn ghost small" data-action="create-demo" class="btn ghost small">Create from Demo</button></div></footer>
-<div id="modal-new-account" data-modal="new-account" class="modal"><div id="particle3" class="modal-card"><div id="particle1" class="modal-head"><h3 id="particle1" >Create account</h3>
-<button id="particle2" data-action="close" aria-label="Close" class="icon-btn">×</button></div>
-<form id="particle2" data-form="new-account" ><div id="particle1" class="modal-body"><div id="particle1" class="field"><label id="particle1" for="account-opening" >Opening deposit</label>
-<input id="account-opening" type="number" min="0" step="0.00000001" value="0" placeholder="0.00"  /></div>
-<div id="particle2" class="field"><label id="particle1" for="account-id" >Account ID</label>
-<input id="account-id" type="text" pattern="[A-Za-z0-9]+" placeholder="checking"  /></div>
-<div id="particle3" class="field"><label id="particle1" for="account-currency" >Currency</label>
-<input id="account-currency" type="text" value="USD" placeholder="USD, BTC, Tickets…"  /></div>
-<div id="particle4" class="field"><label id="particle1" for="account-location" >Location</label>
-<input id="account-location" type="text" placeholder="Bank of America, Coinbase, Fun Factory…"  /></div></div>
-<div id="particle2" class="modal-actions"><button id="particle1" class="btn ghost" type="button" data-action="close" class="btn ghost">Cancel</button>
-<button id="particle2" class="btn primary" type="submit" class="btn primary">Create account</button></div></form></div></div>
 <div id="modal-transfer" data-modal="transfer" class="modal"><div id="particle3" class="modal-card"><div id="particle1" class="modal-head"><h3 id="particle1" >Transfer money</h3>
 <button id="particle2" data-action="close" aria-label="Close" class="icon-btn">×</button></div>
 <form id="particle2" data-form="transfer" ><div id="particle1" class="modal-body"><div id="particle1" class="field"><label id="particle1" for="transfer-from" >From</label>
 <select id="transfer-from" ></select></div>
 <div id="particle2" class="field"><label id="particle1" for="transfer-to" >To</label>
 <select id="transfer-to" ></select></div>
-<div id="particle3" class="field"><div id="particle1" class="amount-label"><label id="particle1" for="transfer-amount" >Amount</label>
+<div id="transfer-route" class="route-box"></div>
+<div id="particle4" class="field"><div id="particle1" class="amount-label"><label id="particle1" for="transfer-amount" >Amount</label>
 <button id="particle2" class="amount-max" type="button" data-action="amount-max" data-amount="transfer-amount" aria-label="Fill maximum amount" class="amount-max">Max</button></div>
 <input id="transfer-amount" type="number" min="0" step="0.00000001" placeholder="0.00"  /></div>
-<div id="particle4" class="field"><label id="particle1" for="transfer-note" >Note</label>
+<div id="particle5" class="field"><label id="particle1" for="transfer-note" >Note</label>
 <input id="transfer-note" type="text" placeholder="What is it for?"  /></div></div>
 <div id="particle2" class="modal-actions"><button id="particle1" class="btn ghost" type="button" data-action="close" class="btn ghost">Cancel</button>
-<button id="particle2" class="btn primary" type="submit" class="btn primary">Transfer</button></div></form></div></div>
+<button id="transfer-submit" class="btn primary" type="submit" class="btn primary">Transfer</button></div></form></div></div>
 <div id="modal-send" data-modal="send" class="modal"><div id="particle3" class="modal-card"><div id="particle1" class="modal-head"><h3 id="particle1" >Send money</h3>
 <button id="particle2" data-action="close" aria-label="Close" class="icon-btn">×</button></div>
 <form id="particle2" data-form="send" ><div id="particle1" class="modal-body"><div id="particle1" class="field"><label id="particle1" for="send-to" >To</label>
 <input id="send-to" type="text" placeholder="@maya/checking"  /><p id="particle3" class="scrollParagraph">list send-to-list</p></div>
 <div id="particle2" class="field"><label id="particle1" for="send-from" >From</label>
 <select id="send-from" ></select></div>
-<div id="particle3" class="field"><div id="particle1" class="amount-label"><label id="particle1" for="send-amount" >Amount</label>
+<div id="send-route" class="route-box"></div>
+<div id="particle4" class="field"><div id="particle1" class="amount-label"><label id="particle1" for="send-amount" >Amount</label>
 <button id="particle2" class="amount-max" type="button" data-action="amount-max" data-amount="send-amount" aria-label="Fill maximum amount" class="amount-max">Max</button></div>
 <input id="send-amount" type="number" min="0" step="0.00000001" placeholder="0.00"  /></div>
-<div id="particle4" class="field"><label id="particle1" for="send-note" >Note</label>
+<div id="particle5" class="field"><label id="particle1" for="send-note" >Note</label>
 <input id="send-note" type="text" placeholder="Thanks for dinner"  /></div></div>
 <div id="particle2" class="modal-actions"><button id="particle1" class="btn ghost" type="button" data-action="close" class="btn ghost">Cancel</button>
-<button id="particle2" class="btn primary" type="submit" class="btn primary">Send</button></div></form></div></div>
+<button id="send-submit" class="btn primary" type="submit" class="btn primary">Send</button></div></form></div></div>
 <div id="modal-deposit" data-modal="deposit" class="modal"><div id="particle3" class="modal-card"><div id="particle1" class="modal-head"><h3 id="particle1" >Add money</h3>
 <button id="particle2" data-action="close" aria-label="Close" class="icon-btn">×</button></div>
 <form id="particle2" data-form="deposit" ><div id="particle1" class="modal-body"><div id="particle1" class="field"><label id="particle1" for="deposit-account" >Into</label>
@@ -481,17 +540,6 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
 <p id="particle4" class="muted">Simulates a company or person asking you for money. Nothing is paid until you approve it.</p></div>
 <div id="particle2" class="modal-actions"><button id="particle1" class="btn ghost" type="button" data-action="close" class="btn ghost">Cancel</button>
 <button id="particle2" class="btn primary" type="submit" class="btn primary">Add request</button></div></form></div></div>
-<div id="modal-friend" data-modal="friend" class="modal"><div id="particle3" class="modal-card"><div id="particle1" class="modal-head"><h3 id="friend-title" >Friend</h3>
-<button id="particle2" data-action="close" aria-label="Close" class="icon-btn">×</button></div>
-<form id="particle2" data-form="friend" ><div id="particle1" class="modal-body"><div id="particle1" class="field"><label id="particle1" for="fr-name" >Name</label>
-<input id="fr-name" type="text" placeholder="e.g. Sam Smith"  /></div>
-<div id="particle2" class="field"><label id="particle1" for="fr-handle" >Handle</label>
-<input id="fr-handle" type="text" placeholder="@sam"  /></div>
-<div id="particle3" class="field"><label id="particle1" for="fr-gender" >Icon</label>
-<select id="fr-gender" ><option id="particle1" value="boy" >Boy</option>
-<option id="particle2" value="girl" >Girl</option></select></div></div>
-<div id="particle2" class="modal-actions"><button id="particle1" class="btn ghost" type="button" data-action="close" class="btn ghost">Cancel</button>
-<button id="particle2" class="btn primary" type="submit" class="btn primary">Save friend</button></div></form></div></div>
 <div id="modal-name" data-modal="name" class="modal"><div id="particle3" class="modal-card"><div id="particle1" class="modal-head"><h3 id="particle1" >What should we call you?</h3>
 <button id="particle2" data-action="close" aria-label="Close" class="icon-btn">×</button></div>
 <form id="particle2" data-form="name" ><div id="particle1" class="modal-body"><div id="particle1" class="field"><label id="particle1" for="name-input" >Your name</label>
@@ -673,22 +721,67 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   return round2(a.balance * (a.rate || 0) * days / 365);
  }
  function expiryFrom(ts) { const d = new Date(ts); d.setFullYear(d.getFullYear() + 3); return String(d.getMonth() + 1).padStart(2, "0") + "/" + String(d.getFullYear()).slice(-2); }
- // Account addresses: handle + "/" + id, e.g. @breckyunits/checking. A bare id works when only one account has it.
- const HANDLE_RE = /^@[A-Za-z0-9_]+$/, ID_RE = /^[A-Za-z0-9]+$/, ADDR_RE = /^@[A-Za-z0-9_]+\/[A-Za-z0-9]+$/;
+ // Account addresses: "@" + owner + "/" + id, e.g. @breckyunits/navyfed or @steph/navyfed.
+ const HANDLE_RE = /^@[A-Za-z0-9_]+$/, OWNER_RE = /^[A-Za-z0-9_]+$/, ID_RE = /^[A-Za-z0-9]+$/, ADDR_RE = /^@[A-Za-z0-9_]+\/[A-Za-z0-9]+$/;
  const normHandle = h => { h = String(h || "").replace(/\s+/g, "").replace(/^@*/, ""); return h ? "@" + h : ""; };
- const accountAddr = (a, h) => (h || (state && state.handle) || "@breckyunits") + "/" + a.id;
+ const cleanOwner = v => String(v || "").replace(/[^A-Za-z0-9_]/g, "");
+ const accountOwner = (a, h) => cleanOwner(a && a.owner) || cleanOwner(h || (state && state.handle) || "breckyunits");
+ const accountAddr = (a, h) => "@" + accountOwner(a, h) + "/" + a.id;
+ const isOwnAccount = (a, h) => !!a && accountOwner(a, h).toLowerCase() === cleanOwner(h || (state && state.handle) || "breckyunits").toLowerCase();
+ const assetsTotal = a => round2(((a && a.assets) || []).reduce((sum, x) => sum + (Number(x.value) || 0), 0));
+ const accountTotal = a => round2((Number(a && a.balance) || 0) + assetsTotal(a));
+ const sameNetwork = (a, b) => !!(a && b && a !== b && a.location && b.location && a.location.trim().toLowerCase() === b.location.trim().toLowerCase());
+ const linkMatch = (l, a, b) => { const al = a.toLowerCase(), bl = b.toLowerCase(), lf = l.from.toLowerCase(), lt = l.to.toLowerCase(); return (lf === al && lt === bl) || (lf === bl && lt === al); };
  function findAccountIn(list, ref, h) {
-  ref = String(ref || "");
-  if (ref.includes("/")) return list.find(a => accountAddr(a, h) === ref);
-  return list.find(a => a.id === ref);
+  ref = String(ref || "").trim();
+  if (!ref) return null;
+  if (ref.includes("/")) {
+   const r = (ref[0] === "@" ? ref : "@" + ref).toLowerCase();
+   return list.find(a => accountAddr(a, h).toLowerCase() === r) || list.find(a => (a.aliases || []).some(al => al.toLowerCase() === r));
+  }
+  const rl = ref.toLowerCase();
+  return list.find(a => isOwnAccount(a, h) && a.id.toLowerCase() === rl) || list.find(a => a.id.toLowerCase() === rl) || list.find(a => isOwnAccount(a, h) && (a.aliases || []).some(al => al.toLowerCase() === rl || al.toLowerCase().endsWith("/" + rl)));
  }
- // Pure reducer: log in, state out. Account ids are user-chosen; other IDs are sequential (c1, l1, f1),
+ function hasExplicitLink(aAddr, bAddr, links) {
+  return (links || (state && state.links) || []).some(l => linkMatch(l, aAddr, bAddr));
+ }
+ function areLinked(a, b, s) {
+  s = s || state;
+  if (!a || !b || a === b) return false;
+  return sameNetwork(a, b) || hasExplicitLink(accountAddr(a, s.handle), accountAddr(b, s.handle), s.links);
+ }
+ function accountLinks(a, s) {
+  s = s || state;
+  if (!a) return [];
+  return s.accounts.filter(o => o !== a && areLinked(a, o, s)).map(o => ({ account: o, kind: sameNetwork(a, o) ? "network" : "link" }));
+ }
+ function findRoute(fromRef, toRef, s) {
+  s = s || state;
+  const src = findAccountIn(s.accounts, fromRef, s.handle), dst = findAccountIn(s.accounts, toRef, s.handle);
+  if (!src || !dst || src === dst || !isOwnAccount(src, s.handle) || src.currency !== dst.currency) return null;
+  const queue = [[src]], visited = new Set([accountAddr(src, s.handle).toLowerCase()]);
+  while (queue.length) {
+   const path = queue.shift(), cur = path[path.length - 1];
+   for (let i = 0; i < s.accounts.length; i++) {
+    const next = s.accounts[i];
+    if (next === cur || next.currency !== src.currency || !areLinked(cur, next, s)) continue;
+    const key = accountAddr(next, s.handle).toLowerCase();
+    if (visited.has(key)) continue;
+    const nextPath = path.concat([next]);
+    if (next === dst) return nextPath.slice(0, -1).map((f, idx) => { const t = nextPath[idx + 1]; return { from: f, to: t, kind: isOwnAccount(t, s.handle) ? "transferMoney" : "sendMoney" }; });
+    if (isOwnAccount(next, s.handle)) { visited.add(key); queue.push(nextPath); }
+   }
+  }
+  return null;
+ }
+ // Pure reducer: log in, state out. Account ids are user-chosen; other IDs are sequential (c1, l1, r1),
  // randomness is seeded from each transaction, so replay is identical everywhere.
  // Invalid transactions (e.g. overdrafts) are skipped.
  function replay(txs) {
-  const s = { version: 2, handle: "@breckyunits", file: { publicKey: "", privateKeyPhrase: "" }, holder: "", accounts: [], friends: [], loans: [], cards: [], requests: [], transactions: [], settings: {} };
-  const n = { a: 0, f: 0, c: 0, l: 0, r: 0 };
+  const s = { version: 2, handle: "@breckyunits", file: { publicKey: "", privateKeyPhrase: "" }, holder: "", accounts: [], links: [], loans: [], cards: [], requests: [], transactions: [], settings: {} };
+  const n = { a: 0, c: 0, l: 0, r: 0 };
   const find = (list, id) => list.find(x => x.id === id);
+  const own = () => s.accounts.filter(x => isOwnAccount(x, s.handle));
   txs.forEach((t, i) => {
    const r = rng(hashStr(i + "|" + t.action + "|" + (t.name || t.nickname || t.id || "")));
    const dg = k => Array.from({ length: k }, () => Math.floor(r() * 10)).join("");
@@ -697,18 +790,42 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
    const a = findAccountIn(s.accounts, t.account, s.handle), from = findAccountIn(s.accounts, t.from, s.handle);
    if (t.action === "createFile") { if (t.handle) s.handle = normHandle(t.handle); s.file = { publicKey: t.publicKey || "", privateKeyPhrase: t.privateKeyPhrase || "" }; }
    else if (t.action === "setName") s.holder = t.name || "";
-   else if (t.action === "addFriend") s.friends.push({ id: "f" + (++n.f), name: t.name || "Friend", handle: t.handle || "", gender: t.gender === "girl" ? "girl" : "boy" });
-   else if (t.action === "editFriend") { const f = find(s.friends, t.friend); if (f) { if (t.name) f.name = t.name; if (t.handle != null) f.handle = t.handle; if (t.gender) f.gender = t.gender === "girl" ? "girl" : "boy"; } }
-   else if (t.action === "createAccount") { const currency = t.currency || "USD", id = String(t.id || ""); if (ID_RE.test(id) && !s.accounts.some(x => x.id === id)) s.accounts.push({ id, currency, location: t.location || "", number: t.number || dg(4), balance: 0, rate: isFiat(currency) ? 0.0425 : 0, createdAt: ts, lastAccrued: t.accruedFrom ? parseTime(t.accruedFrom, ts) : ts }); }
-   else if (t.action === "closeAccount") { if (a && a.balance <= 0.01) s.accounts.splice(s.accounts.indexOf(a), 1); }
+   else if (t.action === "createAccount") {
+    const currency = t.currency || "USD", id = String(t.id || ""), owner = cleanOwner(t.owner);
+    const effOwner = owner && owner.toLowerCase() !== cleanOwner(s.handle).toLowerCase() ? owner : "";
+    const cand = { id, owner: effOwner };
+    const addr = accountAddr(cand, s.handle).toLowerCase();
+    if (ID_RE.test(id) && !s.accounts.some(x => accountAddr(x, s.handle).toLowerCase() === addr)) s.accounts.push({ id, owner: effOwner, currency, location: t.location || "", number: t.number || dg(4), balance: 0, assets: [], rate: isFiat(currency) ? 0.0425 : 0, createdAt: ts, lastAccrued: t.accruedFrom ? parseTime(t.accruedFrom, ts) : ts });
+   }
+   else if (t.action === "editAccount") { if (a) {
+    if (t.location != null) a.location = t.location === "none" ? "" : t.location;
+    if (t.currency) { a.currency = t.currency; a.rate = isFiat(a.currency) ? 0.0425 : 0; }
+    const oldAddr = accountAddr(a, s.handle);
+    const nid = t.id != null ? String(t.id).trim() : a.id;
+    const rawOwner = t.owner != null ? cleanOwner(t.owner) : a.owner;
+    const nowOwner = rawOwner && rawOwner.toLowerCase() !== cleanOwner(s.handle).toLowerCase() ? rawOwner : "";
+    const newAddr = accountAddr({ id: nid, owner: nowOwner }, s.handle);
+    if (ID_RE.test(nid) && newAddr.toLowerCase() !== oldAddr.toLowerCase() && !s.accounts.some(x => x !== a && accountAddr(x, s.handle).toLowerCase() === newAddr.toLowerCase())) {
+     a.aliases = (a.aliases || []).concat([oldAddr]);
+     a.id = nid;
+     a.owner = nowOwner;
+     s.transactions.forEach(x => ["from", "to", "note"].forEach(k => { if (typeof x[k] === "string" && x[k].includes(oldAddr)) x[k] = x[k].split(oldAddr).join(newAddr); }));
+     s.links.forEach(l => { if (l.from.toLowerCase() === oldAddr.toLowerCase()) l.from = newAddr; if (l.to.toLowerCase() === oldAddr.toLowerCase()) l.to = newAddr; });
+    }
+   } }
+   else if (t.action === "closeAccount") { if (a && (!isOwnAccount(a, s.handle) || (a.balance <= 0.01 && assetsTotal(a) <= 0.01))) { const ad = accountAddr(a, s.handle).toLowerCase(); s.accounts.splice(s.accounts.indexOf(a), 1); s.links = s.links.filter(l => l.from.toLowerCase() !== ad && l.to.toLowerCase() !== ad); } }
+   else if (t.action === "addLink") { const fa = findAccountIn(s.accounts, t.from, s.handle), fb = findAccountIn(s.accounts, t.to, s.handle); const ca = fa ? accountAddr(fa, s.handle) : String(t.from || "").trim(), cb = fb ? accountAddr(fb, s.handle) : String(t.to || "").trim(); if (ADDR_RE.test(ca) && ADDR_RE.test(cb) && ca.toLowerCase() !== cb.toLowerCase() && !s.links.some(l => linkMatch(l, ca, cb))) s.links.push({ from: ca, to: cb }); }
+   else if (t.action === "removeLink") { const fa = findAccountIn(s.accounts, t.from, s.handle), fb = findAccountIn(s.accounts, t.to, s.handle); const ca = fa ? accountAddr(fa, s.handle) : String(t.from || "").trim(), cb = fb ? accountAddr(fb, s.handle) : String(t.to || "").trim(); s.links = s.links.filter(l => !linkMatch(l, ca, cb)); }
+   else if (t.action === "addAsset") { if (a) { const aid = String(t.id || "").trim(), aval = round2(t.value); if (aid && !/\s/.test(aid) && aval >= 0) { const ex = a.assets.find(x => x.id.toLowerCase() === aid.toLowerCase()); if (ex) { ex.id = aid; ex.value = aval; } else a.assets.push({ id: aid, value: aval }); } } }
+   else if (t.action === "removeAsset") { if (a) { const aid = String(t.id || "").trim().toLowerCase(); const idx = a.assets.findIndex(x => x.id.toLowerCase() === aid); if (idx >= 0) a.assets.splice(idx, 1); } }
    else if (t.action === "depositMoney") { if (a && amt > 0) { a.balance = round2(a.balance + amt); log({ kind: "deposit", amount: amt, to: accountAddr(a, s.handle), note: t.note || ("Deposit · " + accountAddr(a, s.handle)) }); } }
-   else if (t.action === "transferMoney") { const to = findAccountIn(s.accounts, t.to, s.handle); if (from && to && from !== to && from.currency === to.currency && amt > 0 && from.balance >= amt) { from.balance = round2(from.balance - amt); to.balance = round2(to.balance + amt); log({ kind: "transfer", amount: amt, from: accountAddr(from, s.handle), to: accountAddr(to, s.handle), note: t.note || accountAddr(to, s.handle) }); } }
-   else if (t.action === "sendMoney") { const to = String(t.to || ""), dest = findAccountIn(s.accounts, to, s.handle); if (from && ADDR_RE.test(to) && amt > 0 && from.balance >= amt && (!dest || (dest !== from && dest.currency === from.currency))) { from.balance = round2(from.balance - amt); if (dest) dest.balance = round2(dest.balance + amt); log({ kind: "send", amount: amt, from: accountAddr(from, s.handle), to, note: t.note || "" }); } }
-   else if (t.action === "collectInterest") { let total = 0; s.accounts.forEach(x => { if (!isFiat(x.currency)) return; const g = accruedInterest(x, ts); if (g > 0) { x.balance = round2(x.balance + g); total += g; log({ kind: "interest", amount: g, to: accountAddr(x, s.handle), note: "Interest · " + accountAddr(x, s.handle) }); } x.lastAccrued = ts; }); }
+   else if (t.action === "transferMoney") { const to = findAccountIn(s.accounts, t.to, s.handle); if (from && to && from !== to && from.currency === to.currency && amt > 0 && from.balance >= amt) { from.balance = round2(from.balance - amt); if (isOwnAccount(to, s.handle)) to.balance = round2(to.balance + amt); log({ kind: "transfer", amount: amt, from: accountAddr(from, s.handle), to: accountAddr(to, s.handle), note: t.note || accountAddr(to, s.handle) }); } }
+   else if (t.action === "sendMoney") { const to = String(t.to || ""), dest = findAccountIn(s.accounts, to, s.handle); if (from && ADDR_RE.test(to) && amt > 0 && from.balance >= amt && (!dest || (dest !== from && dest.currency === from.currency))) { from.balance = round2(from.balance - amt); if (dest && isOwnAccount(dest, s.handle)) dest.balance = round2(dest.balance + amt); log({ kind: "send", amount: amt, from: accountAddr(from, s.handle), to, note: t.note || "" }); } }
+   else if (t.action === "collectInterest") { let total = 0; own().forEach(x => { if (!isFiat(x.currency)) return; const g = accruedInterest(x, ts); if (g > 0) { x.balance = round2(x.balance + g); total += g; log({ kind: "interest", amount: g, to: accountAddr(x, s.handle), note: "Interest · " + accountAddr(x, s.handle) }); } x.lastAccrued = ts; }); }
    else if (t.action === "createCard") { const id = nextCardId(s.cards, t.id); const c = { id, number: t.number || dg(16), expiry: expiryFrom(ts), cvv: dg(3), limit: round2(t.limit) || 500, status: "active", createdAt: ts, gradient: GRADIENTS[(parseInt(t.color) || 0) % GRADIENTS.length], spent: 0 }; s.cards.push(c); if (!t.quiet) log({ kind: "card", amount: 0, to: c.id, note: "Created card " + id }); }
    else if (t.action === "cancelCard") { const c = find(s.cards, t.card); if (c && c.status === "active") { c.status = "canceled"; log({ kind: "card", amount: 0, to: c.id, note: "Canceled card " + c.id }); } }
    else if (t.action === "applyLoan") { if (amt > 0) log({ kind: "loan-apply", amount: amt, note: t.purpose || "Personal loan" }); }
-   else if (t.action === "loanReceived") { if (amt > 0) { const term = parseInt(t.term) || 24, apr = loanApr(amt, term), purpose = t.purpose || "Personal loan"; const usd = s.accounts.filter(x => x.currency === "USD"); const dest = findAccountIn(s.accounts, t.to, s.handle) || usd[usd.length - 1] || s.accounts[s.accounts.length - 1]; const l = { id: "l" + (++n.l), name: purpose, principal: amt, apr, termMonths: term, balance: amt, status: "active", createdAt: ts, payments: [] }; s.loans.push(l); if (dest) dest.balance = round2(dest.balance + amt); log({ kind: "loan", amount: amt, to: dest ? accountAddr(dest, s.handle) : null, note: purpose + " · " + (apr * 100).toFixed(1) + "% APR" }); } }
+   else if (t.action === "loanReceived") { if (amt > 0) { const term = parseInt(t.term) || 24, apr = loanApr(amt, term), purpose = t.purpose || "Personal loan"; const my = own(), usd = my.filter(x => x.currency === "USD"); const dest = findAccountIn(my, t.to, s.handle) || usd[usd.length - 1] || my[my.length - 1]; const l = { id: "l" + (++n.l), name: purpose, principal: amt, apr, termMonths: term, balance: amt, status: "active", createdAt: ts, payments: [] }; s.loans.push(l); if (dest) dest.balance = round2(dest.balance + amt); log({ kind: "loan", amount: amt, to: dest ? accountAddr(dest, s.handle) : null, note: purpose + " · " + (apr * 100).toFixed(1) + "% APR" }); } }
    else if (t.action === "loanRejected") log({ kind: "loan-rejected", amount: amt > 0 ? amt : 0, note: (t.purpose || "Personal loan") + (t.note ? " · " + t.note : "") });
    else if (t.action === "payLoan") { const l = find(s.loans, t.loan); if (l && l.status !== "paid" && from && amt > 0) { const pay = Math.min(amt, l.balance); if (from.balance >= pay) { from.balance = round2(from.balance - pay); l.balance = round2(l.balance - pay); l.payments.push({ ts, amount: pay }); if (l.balance <= 0.005) { l.balance = 0; l.status = "paid"; } log({ kind: "payment", amount: pay, from: accountAddr(from, s.handle), to: l.id, note: "Payment · " + l.name }); } } }
    else if (t.action === "requestMoney") { if (amt > 0) s.requests.push({ id: "r" + (++n.r), name: t.name || "Requester", amount: amt, note: t.note || "", status: "pending", createdAt: ts }); }
@@ -864,7 +981,8 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
  }
  // ===== Model helpers =====
  const getAccount = ref => findAccountIn(state.accounts, ref);
- const getFriend = id => state.friends.find(f => f.id === id);
+ const ownAccounts = () => state.accounts.filter(a => isOwnAccount(a));
+ const externalAccounts = () => state.accounts.filter(a => !isOwnAccount(a));
  const getLoan = id => state.loans.find(l => l.id === id);
  const getCard = id => state.cards.find(c => c.id === id);
  const CARD_ID_RE = /^[a-z][a-zA-Z0-9]*$/;
@@ -876,7 +994,7 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
  }
  const getRequest = id => state.requests.find(r => r.id === id);
  const accountName = id => { const a = getAccount(id); return a ? accountAddr(a) : "External"; };
- function totalAccrued() { const now = Date.now(); return round2(state.accounts.reduce((s, a) => s + accruedInterest(a, now), 0)); }
+ function totalAccrued() { const now = Date.now(); return round2(ownAccounts().reduce((s, a) => s + accruedInterest(a, now), 0)); }
  function monthlyPayment(l) {
   const r = (l.apr || 0) / 12, n = l.termMonths || 12;
   if (!r) return l.principal / n;
@@ -897,15 +1015,16 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
  // Append transactions to the history file, then rebuild state from it.
  let rawCapture = null;
  function append() { if (rawCapture) { Array.from(arguments).forEach(t => rawCapture.push(Object.assign({}, t))); return 0; } const now = formatHumanTime(nowSec()); Array.from(arguments).forEach(t => txLog.push(Object.assign({ time: now }, t))); refresh(); return txLog.length; }
- // Undo = drop the transaction from the end of the log (if it is still last).
+ // Undo = drop the last transaction(s) from the end of the log (if still last).
  const undoLast = len => () => { if (txLog.length === len) { txLog.pop(); refresh(); return true; } return false; };
+ const undoBatch = (prevLen, count) => () => { if (txLog.length === prevLen + count) { txLog.splice(prevLen, count); refresh(); return true; } return false; };
  function commit(message, undo) { if (rawCapture) return; if (message) toast(message, undo); }
  function runUndo() { if (pendingUndo) { pendingUndo.fn(); pendingUndo = null; } }
  // ===== Rendering =====
  const empty = text => '<div class="empty">' + esc(text) + "</div>";
  let chartDays = 100;
  function renderTotals() {
-  const cash = round2(state.accounts.reduce((s, a) => s + (isFiat(a.currency) ? a.balance : 0), 0));
+  const cash = round2(ownAccounts().reduce((s, a) => s + (isFiat(a.currency) ? accountTotal(a) : 0), 0));
   const el = $("#total-balance");
   if (el) el.textContent = money(cash);
  }
@@ -920,32 +1039,16 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   const grid = $("#accounts-grid");
   if (!grid) return;
   const boxes = state.accounts.map(a => {
-   const addr = accountAddr(a);
-   const ico = locationIcon(a.location, a.currency);
+   const own = isOwnAccount(a), addr = accountAddr(a), ico = locationIcon(a.location, a.currency);
    const tip = addr + (a.location ? " · " + a.location : "") + " · " + a.currency;
-   return '<a class="picto-box" href="#account/' + addr + '" title="' + esc(tip) + '" data-icon="' + ico + '" draggable="false" data-drag-kind="account" data-drag-id="' + esc(addr) + '" data-drag-label="' + esc(a.id) + '">' +
+   return '<a class="picto-box' + (own ? "" : " picto-ext") + '" href="#account/' + addr + '" title="' + esc(tip) + '" data-icon="' + ico + '" draggable="false" data-drag-kind="account" data-drag-own="' + (own ? "1" : "0") + '" data-drag-id="' + esc(addr) + '" data-drag-label="' + esc(own ? a.id : addr) + '">' +
     '<span class="picto-ico">' + svgIcon(ico) + '</span>' +
     '<span class="picto-id">' + esc(a.id) + '</span>' +
-    '<span class="picto-bal">' + esc(formatMoney(a.balance, a.currency)) + '</span>' +
+    '<span class="picto-bal">' + esc(own ? formatMoney(accountTotal(a), a.currency) : "@" + accountOwner(a)) + '</span>' +
     "</a>";
   });
   boxes.push('<a class="picto-box picto-add" href="#new-account" title="Create account (a)" aria-label="Create account"><span class="picto-ico">' + svgIcon("plus") + '</span></a>');
   grid.innerHTML = boxes.join("");
- }
- function renderFriends() {
-  const el = $("#friends-list");
-  if (!el) return;
-  const tiles = state.friends.map(f => {
-   const g = f.gender === "girl" ? "girl" : "boy";
-   const lbl = f.name || f.handle || "Friend";
-   return '<a class="picto-mini" href="#send?to=' + enc((f.handle || "") + "/checking") + '" title="Send to ' + esc(lbl) + (f.handle ? " (" + esc(f.handle) + ")" : "") + '" data-friend-icon="' + g + '" draggable="false" data-friend="' + esc(f.id) + '" data-drag-kind="friend" data-drag-id="' + esc(f.handle || "") + '" data-drag-name="' + esc(lbl) + '">' +
-    '<span class="friend-edit" data-action="edit-friend" data-friend="' + f.id + '" title="Edit">✎</span>' +
-    '<span class="mini-ico">' + svgIcon(g) + '</span>' +
-    '<span class="mini-lbl">' + esc(lbl) + '</span>' +
-    "</a>";
-  });
-  tiles.push('<a class="picto-mini mini-add" href="#friend" title="Add friend (p)" aria-label="Add friend"><span class="mini-ico">' + svgIcon("plus") + '</span></a>');
-  el.innerHTML = tiles.join("");
  }
  function renderSecondary() {
   const el = $("#sec-strip");
@@ -1110,48 +1213,73 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   if (fh && !fh.innerHTML) fh.innerHTML = svgIcon("file");
   if (hh && !hh.innerHTML) hh.innerHTML = svgIcon("help");
  }
- function render() { renderTopIcons(); renderGreeting(); renderTotals(); renderAccounts(); renderChart(); renderFriends(); renderSecondary(); }
+ function render() { renderTopIcons(); renderGreeting(); renderTotals(); renderAccounts(); renderChart(); renderSecondary(); }
  // ===== Selects + prefill =====
- function accountOptions(selected) {
-  return state.accounts.map(a => '<option value="' + esc(accountAddr(a)) + '"' + (getAccount(selected) === a ? " selected" : "") + ">" + esc(accountAddr(a)) + " · " + formatMoney(a.balance, a.currency) + "</option>").join("");
+ function accountOptions(selected, list) {
+  const accs = list || ownAccounts();
+  return accs.map(a => '<option value="' + esc(accountAddr(a)) + '"' + (getAccount(selected) === a ? " selected" : "") + ">" + esc(accountAddr(a)) + (isOwnAccount(a) ? " · " + formatMoney(a.balance, a.currency) : (a.location ? " · " + a.location : "")) + "</option>").join("");
+ }
+ function allAccountOptions(selected) {
+  return accountOptions(selected, ownAccounts().concat(externalAccounts()));
  }
  function sendToList() {
-  const addrs = state.friends.map(f => f.handle + "/checking").concat(state.accounts.map(accountAddr));
-  return Array.from(new Set(addrs.filter(Boolean))).map(v => '<option value="' + esc(v) + '">').join("");
+  return externalAccounts().concat(ownAccounts()).map(a => '<option value="' + esc(accountAddr(a)) + '">').join("");
  }
  const setVal = (id, v) => { const el = document.getElementById(id); if (el && v != null && v !== "") el.value = v; };
- let editingFriend = "";
- const COLORS = ["#3d6fd6", "#d6593d", "#2f9e6e", "#9b51e0", "#d69e2e", "#e05194"];
+ function updateRoutePreview(kind) {
+  const box = $("#" + kind + "-route"), sub = $("#" + kind + "-submit");
+  if (!box) return;
+  const fromRef = val(kind + "-from"), toRef = val(kind + "-to").trim();
+  const from = getAccount(fromRef), to = getAccount(toRef && toRef[0] !== "@" && toRef.includes("/") ? "@" + toRef : toRef);
+  const baseLabel = kind === "send" ? "Send" : "Transfer";
+  box.classList.remove("unlinked");
+  if (!from || !to || from === to) { box.hidden = true; box.innerHTML = ""; if (sub) sub.textContent = baseLabel; return; }
+  if (from.currency !== to.currency) { box.hidden = true; box.innerHTML = ""; if (sub) sub.textContent = baseLabel; return; }
+  const hops = findRoute(accountAddr(from), accountAddr(to));
+  if (hops && hops.length === 1) { box.hidden = true; box.innerHTML = ""; if (sub) sub.textContent = baseLabel; return; }
+  if (hops && hops.length > 1) {
+   const short = a => isOwnAccount(a) ? a.id : accountAddr(a);
+   box.hidden = false;
+   box.innerHTML = '<div class="route-head"><span>Proposed route</span><span class="muted">' + hops.length + ' steps</span></div>' +
+    '<div class="route-steps">' + hops.map((h, i) => '<div class="route-step"><span>' + (i + 1) + '. ' + esc(short(h.from)) + ' → ' + esc(short(h.to)) + '</span><span class="step-kind">' + (h.kind === "sendMoney" ? "Send" : "Transfer") + '</span></div>').join("") + '</div>';
+   if (sub) sub.textContent = baseLabel + " in " + hops.length + " steps";
+   return;
+  }
+  box.hidden = false;
+  box.classList.add("unlinked");
+  box.innerHTML = '<div class="route-head"><span>No link between these accounts</span><button type="button" class="btn small" data-action="quick-link" data-from="' + esc(accountAddr(from)) + '" data-to="' + esc(accountAddr(to)) + '" data-form-kind="' + kind + '">Link accounts</button></div>';
+  if (sub) sub.textContent = baseLabel;
+ }
  function populate(name, opts) {
   opts = opts || {};
+  const my = ownAccounts();
   if (name === "name") { setVal("name-input", state.holder); return; }
-  if (name === "friend") { const f = getFriend(editingFriend) || {}; $("#friend-title").textContent = f.id ? "Edit friend" : "Add a friend"; setVal("fr-name", f.name); setVal("fr-handle", f.handle); setVal("fr-gender", f.gender || "boy"); return; }
   if (name === "transfer") {
-   $("#transfer-from").innerHTML = accountOptions(opts.from || (state.accounts[0] && accountAddr(state.accounts[0])));
-   $("#transfer-to").innerHTML = accountOptions(opts.to || (state.accounts[1] && accountAddr(state.accounts[1])));
+   $("#transfer-from").innerHTML = accountOptions(opts.from || (my[0] && accountAddr(my[0])), my);
+   $("#transfer-to").innerHTML = allAccountOptions(opts.to || (my[1] && accountAddr(my[1])));
    setVal("transfer-amount", opts.amount); setVal("transfer-note", opts.note);
+   updateRoutePreview("transfer");
   }
   if (name === "send") {
-   $("#send-from").innerHTML = accountOptions(opts.from || (state.accounts[0] && accountAddr(state.accounts[0])));
+   $("#send-from").innerHTML = accountOptions(opts.from || (my[0] && accountAddr(my[0])), my);
    $("#send-to-list").innerHTML = sendToList();
    setVal("send-to", opts.to);
    setVal("send-amount", opts.amount); setVal("send-note", opts.note);
+   updateRoutePreview("send");
   }
   if (name === "deposit") {
-   $("#deposit-account").innerHTML = accountOptions(opts.account || (state.accounts[0] && accountAddr(state.accounts[0])));
+   $("#deposit-account").innerHTML = accountOptions(opts.account || (my[0] && accountAddr(my[0])), my);
    setVal("deposit-amount", opts.amount);
   }
  }
  // ===== Modals =====
- function closeModals() { view = null; $$(".modal.open").forEach(m => m.classList.remove("open")); }
+ function closeModals() { iconPickFor = ""; view = null; $$(".modal.open").forEach(m => m.classList.remove("open")); }
  function clearHash() { if (location.hash) history.replaceState(null, "", location.pathname + location.search); }
  function closeAndClear() { if (rawCapture) return; closeModals(); clearHash(); }
  // ===== URL state: every form field in an open view is mirrored into the hash =====
  // Param names per view. Values equal to the view's defaults are left out of the URL.
  const FIELDS = {
   "name": { name: "name-input" },
-  "friend": { name: "fr-name", handle: "fr-handle", gender: "fr-gender" },
-  "new-account": { id: "account-id", currency: "account-currency", location: "account-location", opening: "account-opening" },
   "transfer": { from: "transfer-from", to: "transfer-to", amount: "transfer-amount", note: "transfer-note" },
   "send": { to: "send-to", from: "send-from", amount: "send-amount", note: "send-note" },
   "deposit": { account: "deposit-account", amount: "deposit-amount" },
@@ -1201,22 +1329,108 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   view = v;
   syncUrl();
   if (name === "apply-loan") updateLoanPreview();
+  if (name === "transfer" || name === "send") updateRoutePreview(name);
   initRawForm(form);
   el.classList.add("open");
   const field = el.querySelector("input:not([type=hidden]), select");
   if (field) setTimeout(() => field.focus(), 40);
  }
  function setActiveNav(name) { $$("[data-nav]").forEach(a => a.classList.toggle("active", a.dataset.nav === name)); }
+ // ===== Instant create account =====
+ function createAccountNow() {
+  const taken = x => ownAccounts().some(a => a.id.toLowerCase() === x.toLowerCase());
+  let id = "untitled";
+  for (let k = 2; taken(id); k++) id = "untitled" + k;
+  const addr = accountAddr({ id });
+  closeModals();
+  clearHash();
+  const len = append({ action: "createAccount", id, currency: "USD" });
+  toast("Created " + addr, { label: "Undo", fn: undoLast(len) });
+ }
+ // ===== Account detail: click icon, @owner, or id to edit inline =====
+ let iconPickFor = "";
+ function iconPickHtml(a) {
+  const cur = locationIcon(a.location, a.currency), addr = accountAddr(a);
+  const opt = (loc, ico, label) => '<button type="button" class="icon-opt' + (ico === cur && (loc === "none" ? !a.location : a.location === loc) ? " on" : "") + '" data-action="acct-pick-icon" data-account="' + esc(addr) + '" data-location="' + esc(loc) + '" title="' + esc(label) + '" aria-label="' + esc(label) + '">' + svgIcon(ico) + '<span>' + esc(label) + '</span></button>';
+  return '<div class="icon-pick">' + opt("none", "default", "Default") + ALL_LOCATIONS.map(loc => opt(loc, locationIcon(loc, ""), loc)).join("") + '</div>';
+ }
+ function startInlineEdit(btn, mode) {
+  const a = getAccount(btn.getAttribute("data-account"));
+  if (!a) return;
+  const addr = accountAddr(a), isOwner = mode === "owner", badRe = isOwner ? /[^a-zA-Z0-9_]/g : /[^a-zA-Z0-9]/g, okRe = isOwner ? OWNER_RE : ID_RE;
+  const input = document.createElement("input");
+  input.className = "acct-name-input";
+  input.value = isOwner ? accountOwner(a) : a.id;
+  input.setAttribute("aria-label", isOwner ? "Account owner" : "Account id");
+  input.spellcheck = false;
+  input.autocomplete = "off";
+  input.addEventListener("beforeinput", e => { if (e.data && badRe.test(e.data) && !e.data.replace(badRe, "")) e.preventDefault(); });
+  input.addEventListener("input", () => { const st = input.selectionStart, v = input.value, c = v.replace(badRe, ""); if (c !== v) { const d = v.length - c.length; input.value = c; if (st != null) input.setSelectionRange(Math.max(0, st - d), Math.max(0, st - d)); } });
+  btn.replaceWith(input);
+  let done = false;
+  const restore = () => { done = true; openAccountDetail(accountAddr(a)); };
+  const save = () => {
+   if (done) return;
+   const nv = input.value.trim();
+   const curVal = isOwner ? accountOwner(a) : a.id;
+   if (nv === curVal) return restore();
+   if (!okRe.test(nv)) { toast("Use letters and numbers only"); input.focus(); return; }
+   const newAddr = isOwner ? "@" + nv + "/" + a.id : "@" + accountOwner(a) + "/" + nv;
+   if (state.accounts.some(x => x !== a && accountAddr(x).toLowerCase() === newAddr.toLowerCase())) { toast(newAddr + " already exists"); input.focus(); return; }
+   done = true;
+   append(isOwner ? { action: "editAccount", account: addr, owner: nv } : { action: "editAccount", account: addr, id: nv });
+   const fresh = getAccount(newAddr);
+   if (!fresh) return restore();
+   openAccountDetail(accountAddr(fresh));
+   toast("Updated to " + accountAddr(fresh));
+  };
+  input.addEventListener("keydown", e => {
+   if (e.key === "Enter") { e.preventDefault(); save(); }
+   else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); restore(); }
+  });
+  input.addEventListener("blur", save);
+  input.focus();
+  input.select();
+ }
+ function pickIcon(btn) {
+  const a = getAccount(btn.getAttribute("data-account"));
+  if (!a) return;
+  const loc = btn.getAttribute("data-location");
+  iconPickFor = "";
+  if ((loc === "none" ? "" : loc) !== (a.location || "")) append({ action: "editAccount", account: accountAddr(a), location: loc });
+  openAccountDetail(accountAddr(a));
+ }
  // ===== Detail views =====
  function openAccountDetail(id) {
   const a = getAccount(id);
   if (!a) return;
-  $("#detail-title").textContent = accountAddr(a);
-  $("#detail-body").innerHTML =
-   '<div class="detail-hero"><span class="k">Balance</span><div class="detail-big">' + formatMoney(a.balance, a.currency) + '</div><div class="muted">' + esc(a.currency) + (a.location ? " · " + esc(a.location) : "") + " · •• " + a.number + (a.rate ? " · " + (a.rate * 100).toFixed(2) + "% APY" : "") + "</div></div>" +
-    '<div class="detail-actions"><a class="btn small" href="#transfer?from=' + enc(accountAddr(a)) + '">Transfer out</a><a class="btn small" href="#deposit?account=' + enc(accountAddr(a)) + '">Add money</a><a class="btn small" href="#transactions?q=' + enc(accountAddr(a)) + '">View transactions</a><button class="btn ghost small" data-action="close-account" data-account="' + esc(accountAddr(a)) + '">Close account</button></div>' +
-   '<div class="slide-close" id="slide-close" data-account="' + esc(accountAddr(a)) + '" hidden><span class="slide-fill"></span><span class="slide-label">Slide to confirm</span><span class="slide-thumb">→</span></div>';
-  openModal("detail", null, { path: "account", arg: accountAddr(a), key: "account" });
+  const addr = accountAddr(a), ico = locationIcon(a.location, a.currency), own = isOwnAccount(a);
+  const links = accountLinks(a), unlinked = state.accounts.filter(o => o !== a && !areLinked(a, o));
+  const aTot = assetsTotal(a), tot = accountTotal(a);
+  $("#detail-title").innerHTML =
+   '<button type="button" class="acct-ico-btn' + (iconPickFor === addr ? " on" : "") + '" data-action="acct-icon" data-account="' + esc(addr) + '" title="' + esc(a.location || "Change icon") + '" aria-label="Change icon">' + svgIcon(ico) + '</button>' +
+   '<span class="acct-addr"><button type="button" class="acct-owner-btn" data-action="acct-owner" data-account="' + esc(addr) + '" title="Change owner">@' + esc(accountOwner(a)) + '</button><span class="acct-slash">/</span><button type="button" class="acct-name-btn" data-action="acct-rename" data-account="' + esc(addr) + '" title="Rename">' + esc(a.id) + '</button></span>';
+  const heroHtml = own
+   ? '<div class="detail-hero"><span class="k">Balance</span><div class="detail-big">' + formatMoney(tot, a.currency) + '</div><div class="muted">' + (aTot > 0 ? "Cash " + formatMoney(a.balance, a.currency) + " · Assets " + formatMoney(aTot, a.currency) + " · " : "") + esc(a.currency) + (a.location ? " · " + esc(a.location) : "") + " · •• " + a.number + (a.rate ? " · " + (a.rate * 100).toFixed(2) + "% APY" : "") + "</div></div>"
+   : '<div class="detail-hero"><span class="k">External account</span><div class="muted">' + esc(a.currency) + (a.location ? " · " + esc(a.location) : "") + "</div></div>";
+  const linksHtml = '<div class="detail-sec"><div class="detail-sec-head"><span class="k">Links</span></div>' +
+   (links.length ? '<div class="detail-list">' + links.map(lk => {
+    const oa = accountAddr(lk.account), oico = locationIcon(lk.account.location, lk.account.currency);
+    return '<div class="detail-item"><span class="di-ico">' + svgIcon(oico) + '</span><a class="di-name" href="#account/' + esc(oa) + '">' + esc(oa) + '</a>' +
+     (lk.kind === "network" ? '<span class="di-tag">same network</span>' : '<button type="button" class="di-del" data-action="remove-link" data-from="' + esc(addr) + '" data-to="' + esc(oa) + '" title="Remove link" aria-label="Remove link">×</button>') + '</div>';
+   }).join("") + '</div>' : '<div class="muted" style="font-size:12px">No linked accounts</div>') +
+   (unlinked.length ? '<div class="detail-inline"><select id="link-target">' + unlinked.map(o => '<option value="' + esc(accountAddr(o)) + '">' + esc(accountAddr(o)) + (o.location ? " · " + esc(o.location) : "") + '</option>').join("") + '</select><button type="button" class="btn small" data-action="add-link" data-account="' + esc(addr) + '">+ Link</button></div>' : "") + '</div>';
+  const assetsHtml = own ? '<div class="detail-sec"><div class="detail-sec-head"><span class="k">Assets</span></div>' +
+   (a.assets && a.assets.length ? '<div class="detail-list">' + a.assets.map(as =>
+    '<div class="detail-item"><span class="di-name">' + esc(as.id) + '</span><span class="di-meta">' + esc(formatMoney(as.value, a.currency)) + '</span><button type="button" class="di-del" data-action="remove-asset" data-account="' + esc(addr) + '" data-asset="' + esc(as.id) + '" title="Remove asset" aria-label="Remove asset">×</button></div>'
+   ).join("") + '</div>' : "") +
+   '<form class="detail-inline" data-form="add-asset" data-account="' + esc(addr) + '"><input id="asset-id" type="text" placeholder="breck.lol" aria-label="Asset ID"><input id="asset-value" type="number" min="0" step="0.01" placeholder="Value" aria-label="Asset value"><button type="submit" class="btn small">+ Add</button></form></div>' : "";
+  const actionsHtml = own
+   ? '<div class="detail-actions"><a class="btn small" href="#transfer?from=' + enc(addr) + '">Transfer out</a><a class="btn small" href="#deposit?account=' + enc(addr) + '">Add money</a><a class="btn small" href="#transactions?q=' + enc(addr) + '">View transactions</a><button class="btn ghost small" data-action="close-account" data-account="' + esc(addr) + '">Close account</button></div>'
+   : '<div class="detail-actions"><a class="btn small" href="#send?to=' + enc(addr) + '">Send money</a><a class="btn small" href="#transactions?q=' + enc(addr) + '">View transactions</a><button class="btn ghost small" data-action="close-account" data-account="' + esc(addr) + '">Close account</button></div>';
+  $("#detail-body").innerHTML = (iconPickFor === addr ? iconPickHtml(a) : "") + heroHtml + linksHtml + assetsHtml + actionsHtml +
+   '<div class="slide-close" id="slide-close" data-account="' + esc(addr) + '" hidden><span class="slide-fill"></span><span class="slide-label">Slide to confirm</span><span class="slide-thumb">→</span></div>';
+  openModal("detail", null, { path: "account", arg: addr, key: "account" });
  }
  function openCardDetail(id) {
   const c = getCard(id);
@@ -1278,18 +1492,16 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
  }
  function handleForm(name, form, dry) {
   if (dry) rawCapture = [];
-  if (name === "friend") {
-   // Forgiving: trims, collapses spaces, adds @ to handles, uses the handle when the name is blank.
-   let h = val("fr-handle").replace(/\s+/g, "").replace(/^@*/, "");
-   const nm = val("fr-name").trim().replace(/\s+/g, " ") || h;
-   if (!nm) return fail("Enter a name or handle");
-   h = h ? "@" + h : "";
-   const g = val("fr-gender") === "girl" ? "girl" : "boy";
-   const f = getFriend(editingFriend);
-   if (f) append({ action: "editFriend", friend: f.id, name: nm, handle: h, gender: g });
-   else append({ action: "addFriend", name: nm, handle: h, gender: g });
-   commit((f ? "Updated " : "Added ") + nm);
-   return closeAndClear();
+  if (name === "add-asset") {
+   const addr = form.getAttribute("data-account"), a = getAccount(addr);
+   const id = val("asset-id").trim(), value = round2(parseFloat(val("asset-value")));
+   if (!a) return fail("Account not found");
+   if (!id || /\s/.test(id)) return fail("Enter an asset ID (no spaces)");
+   if (!(value >= 0) || val("asset-value").trim() === "") return fail("Enter a value");
+   const len = append({ action: "addAsset", account: accountAddr(a), id, value });
+   openAccountDetail(accountAddr(a));
+   toast("Added " + id, { label: "Undo", fn: undoLast(len) });
+   return;
   }
   if (name === "name") {
    const nm = val("name-input").trim();
@@ -1298,45 +1510,32 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
    commit("Nice to meet you, " + nm);
    return closeAndClear();
   }
-  if (name === "new-account") {
-   const currency = val("account-currency").trim() || "USD", location = val("account-location").trim();
-   let id = val("account-id").trim();
-   const opening = round2(parseFloat(val("account-opening")) || 0);
-   const taken = x => state.accounts.some(a => a.id.toLowerCase() === x.toLowerCase());
-   if (!id) { id = "untitled"; for (let k = 2; taken(id); k++) id = "untitled" + k; }
-   if (!ID_RE.test(id)) return fail("Account ID must be letters and numbers only, no spaces");
-   if (taken(id)) return fail(id + " already exists");
-   const addr = accountAddr({ id });
-   const txs = [{ action: "createAccount", id, currency, location }];
-   if (opening > 0) txs.push({ action: "depositMoney", account: addr, amount: opening, note: "Opening deposit · " + addr });
-   append.apply(null, txs);
-   commit("Created " + addr + " with " + formatMoney(opening, currency));
-   return closeAndClear();
-  }
-  if (name === "transfer") {
-   const from = getAccount(val("transfer-from")), to = getAccount(val("transfer-to")), amount = round2(parseFloat(val("transfer-amount")));
-   if (!from || !to) return fail("Choose two accounts");
-   if (from.id === to.id) return fail("Pick two different accounts");
-   if (from.currency !== to.currency) return fail("Accounts must use the same currency");
-   if (!(amount > 0)) return fail("Enter an amount greater than zero");
-   if (from.balance < amount) return fail("Not enough money in " + accountAddr(from));
-   append({ action: "transferMoney", from: accountAddr(from), to: accountAddr(to), amount, note: val("transfer-note").trim() });
-   commit("Transferred " + formatMoney(amount, from.currency));
-   return closeAndClear();
-  }
-  if (name === "send") {
-   const from = getAccount(val("send-from")), amount = round2(parseFloat(val("send-amount")));
-   let to = val("send-to").trim();
-   if (to && to[0] !== "@") to = "@" + to;
-   const dest = getAccount(to);
+  if (name === "transfer" || name === "send") {
+   const from = getAccount(val(name + "-from")), amount = round2(parseFloat(val(name + "-amount"))), note = val(name + "-note").trim();
+   let toRaw = val(name + "-to").trim();
+   if (name === "send" && toRaw && toRaw[0] !== "@") toRaw = "@" + toRaw;
+   const dest = getAccount(toRaw);
    if (!from) return fail("Choose an account");
-   if (!ADDR_RE.test(to)) return fail("Send to an address like @maya/checking");
-   if (dest === from) return fail("Pick a different account to send to");
+   if (name === "transfer" && !dest) return fail("Choose two accounts");
+   if (name === "send" && !ADDR_RE.test(toRaw)) return fail("Send to an address like @steph/navyfed");
+   if (dest === from) return fail("Pick two different accounts");
    if (dest && dest.currency !== from.currency) return fail("Accounts must use the same currency");
    if (!(amount > 0)) return fail("Enter an amount greater than zero");
    if (from.balance < amount) return fail("Not enough money in " + accountAddr(from));
-   append({ action: "sendMoney", from: accountAddr(from), to, amount, note: val("send-note").trim() });
-   commit("Sent " + formatMoney(amount, from.currency) + " to " + to);
+   if (dest) {
+    const hops = findRoute(accountAddr(from), accountAddr(dest));
+    if (!hops) return fail("No link between these accounts");
+    const txs = hops.map(h => ({ action: h.kind, from: accountAddr(h.from), to: accountAddr(h.to), amount, note }));
+    const prevLen = txLog.length;
+    append.apply(null, txs);
+    const verb = isOwnAccount(dest) ? "Transferred " : "Sent ";
+    const msg = hops.length > 1 ? verb + formatMoney(amount, from.currency) + " in " + hops.length + " steps" : verb + formatMoney(amount, from.currency) + (isOwnAccount(dest) ? "" : " to " + accountAddr(dest));
+    commit(msg, { label: "Undo", fn: undoBatch(prevLen, txs.length) });
+    return closeAndClear();
+   }
+   const prevLen = txLog.length;
+   append({ action: "sendMoney", from: accountAddr(from), to: toRaw, amount, note });
+   commit("Sent " + formatMoney(amount, from.currency) + " to " + toRaw, { label: "Undo", fn: undoBatch(prevLen, 1) });
    return closeAndClear();
   }
   if (name === "deposit") {
@@ -1415,7 +1614,8 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
  function closeAccount(id) {
   const a = getAccount(id);
   if (!a) return;
-  if (a.balance > 0.01) return fail("Move the money out first");
+  if (isOwnAccount(a) && a.balance > 0.01) return fail("Move the money out first");
+  if (isOwnAccount(a) && assetsTotal(a) > 0.01) return fail("Remove assets first");
   const len = append({ action: "closeAccount", account: accountAddr(a) });
   closeAndClear();
   toast("Closed " + accountAddr(a), { label: "Undo", fn: undoLast(len) });
@@ -1423,7 +1623,7 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
  function approveRequest(id) {
   const r = getRequest(id);
   if (!r || r.status !== "pending") return;
-  const acc = state.accounts.find(a => a.balance >= r.amount);
+  const acc = ownAccounts().find(a => a.balance >= r.amount);
   if (!acc) return fail("Not enough money to approve " + money(r.amount));
   const len = append({ action: "approveRequest", request: id, from: accountAddr(acc) });
   if (view && view.key === "requests") openRequestsModal();
@@ -1501,7 +1701,7 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
    return msg;
   }
  }
- const VALID_ACTIONS = new Set(["createFile", "setName", "addFriend", "editFriend", "createAccount", "closeAccount", "depositMoney", "transferMoney", "sendMoney", "collectInterest", "createCard", "cancelCard", "applyLoan", "loanReceived", "loanRejected", "payLoan", "requestMoney", "approveRequest", "declineRequest"]);
+ const VALID_ACTIONS = new Set(["createFile", "setName", "createAccount", "editAccount", "closeAccount", "addLink", "removeLink", "addAsset", "removeAsset", "depositMoney", "transferMoney", "sendMoney", "collectInterest", "createCard", "cancelCard", "applyLoan", "loanReceived", "loanRejected", "payLoan", "requestMoney", "approveRequest", "declineRequest"]);
  const AMOUNT_ACTIONS = new Set(["depositMoney", "transferMoney", "sendMoney", "applyLoan", "loanReceived", "loanRejected", "payLoan", "requestMoney"]);
  const BINARY_EXT_RE = /\.(mp4|mov|m4v|mkv|avi|webm|wmv|flv|mp3|wav|m4a|flac|ogg|png|jpe?g|gif|webp|heic|svg|bmp|ico|pdf|zip|gz|tar|dmg|pkg|exe|app|docx?|xlsx?|pptx?)$/i;
  const MAX_TX_FILE_BYTES = 5 * 1024 * 1024;
@@ -1631,7 +1831,6 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   { key: "l", label: "Apply for loan", hash: "#apply-loan" },
   { key: "c", label: "Create card", hash: "#new-card" },
   { key: "r", label: "Request money", hash: "#new-request" },
-  { key: "p", label: "Add friend", hash: "#friend" },
   { key: "i", label: "Collect interest", fn: () => collectInterest() },
   { key: "n", label: "Edit name", hash: "#name" },
   { key: "f", label: "Transactions file", hash: "#history" },
@@ -1697,7 +1896,7 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   rows.forEach(r => r.capitalShare = total > 0 ? r.capitalTotal / total * 100 : 0);
   return rows;
  }
- const netWorth = () => round2(state.accounts.reduce((s, a) => s + (isFiat(a.currency) ? a.balance : 0), 0) - state.loans.reduce((s, l) => s + (l.status !== "paid" ? l.balance : 0), 0));
+ const netWorth = () => round2(ownAccounts().reduce((s, a) => s + (isFiat(a.currency) ? accountTotal(a) : 0), 0) - state.loans.reduce((s, l) => s + (l.status !== "paid" ? l.balance : 0), 0));
  function openRank() {
   const nw = netWorth();
   const cur = nw < 0 ? WEALTH_LEVELS[0] : WEALTH_LEVELS.filter(l => l.threshold >= 0 && nw >= l.threshold).pop();
@@ -1848,17 +2047,16 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
  function route() {
   const r = parseHash();
   const p = r.path === "" ? "dashboard" : r.path;
-  if (p === "dashboard" || p === "accounts" || p === "friends") { closeModals(); return; }
+  if (p === "dashboard" || p === "accounts") { closeModals(); return; }
   if (p === "cards") return openCardsModal();
   if (p === "loans") return openLoansModal();
   if (p === "requests") return openRequestsModal();
   if (p === "transactions") return openTransactionsModal(r.params.q);
-  if (p === "new-account") return openModal("new-account");
+  if (p === "new-account") return createAccountNow();
   if (p === "apply-loan") return openModal("apply-loan");
   if (p === "new-card") return openModal("new-card");
   if (p === "new-request") return openModal("new-request", r.params);
   if (p === "name") return openModal("name");
-  if (p === "friend") { editingFriend = r.arg; return openModal("friend", r.params, { path: "friend", arg: r.arg, key: "friend" }); }
   if (p === "transfer") return openModal("transfer", r.params);
   if (p === "send") return openModal("send", r.params);
   if (p === "deposit") return openModal("deposit", r.params);
@@ -1873,10 +2071,8 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
  // ===== Form / Raw toggle: every action form can flip to the raw transaction block(s) it will append =====
  const RF = {
   "name": { setName: { name: "name-input" } },
-  "friend": { addFriend: { name: "fr-name", handle: "fr-handle", gender: "fr-gender" }, editFriend: { name: "fr-name", handle: "fr-handle", gender: "fr-gender" } },
-  "new-account": { createAccount: { id: "account-id", currency: "account-currency", location: "account-location" }, depositMoney: { amount: "account-opening" } },
-  "transfer": { transferMoney: { from: "transfer-from", to: "transfer-to", amount: "transfer-amount", note: "transfer-note" } },
-  "send": { sendMoney: { to: "send-to", from: "send-from", amount: "send-amount", note: "send-note" } },
+  "transfer": { transferMoney: { from: "transfer-from", to: "transfer-to", amount: "transfer-amount", note: "transfer-note" }, sendMoney: { from: "transfer-from", to: "transfer-to", amount: "transfer-amount", note: "transfer-note" } },
+  "send": { sendMoney: { to: "send-to", from: "send-from", amount: "send-amount", note: "send-note" }, transferMoney: { to: "send-to", from: "send-from", amount: "send-amount", note: "send-note" } },
   "deposit": { depositMoney: { account: "deposit-account", amount: "deposit-amount" } },
   "apply-loan": { applyLoan: { amount: "loan-amount", term: "loan-term", purpose: "loan-purpose" }, loanReceived: { amount: "loan-amount", term: "loan-term", purpose: "loan-purpose" }, loanRejected: { amount: "loan-amount", term: "loan-term", purpose: "loan-purpose" } },
   "new-card": { createCard: { id: "card-id", limit: "card-limit", color: "card-color" } },
@@ -1894,10 +2090,20 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   return [o];
  }
  function rawTxsToForm(form, txs) {
-  const spec = RF[form.getAttribute("data-form")] || {};
+  const fname = form.getAttribute("data-form"), spec = RF[fname] || {};
+  if ((fname === "transfer" || fname === "send") && txs.length > 1) {
+   const first = txs[0], last = txs[txs.length - 1];
+   const set = (id, v) => { const el = document.getElementById(id); if (el && v != null) el.value = v; };
+   set(fname + "-from", first.from);
+   set(fname + "-to", last.to);
+   set(fname + "-amount", first.amount);
+   set(fname + "-note", first.note || "");
+   updateRoutePreview(fname);
+   return;
+  }
   txs.forEach(t => { const m = spec[t.action]; if (m) Object.keys(m).forEach(k => { const el = document.getElementById(m[k]); if (el && t[k] != null) el.value = t[k]; }); });
-  if (form.getAttribute("data-form") === "new-account" && !txs.some(t => t.action === "depositMoney")) $("#account-opening").value = 0;
-  if (form.getAttribute("data-form") === "apply-loan") updateLoanPreview();
+  if (fname === "apply-loan") updateLoanPreview();
+  if (fname === "transfer" || fname === "send") updateRoutePreview(fname);
  }
  function setRawMode(form, raw) {
   if (!form || !form._raw) return;
@@ -1939,9 +2145,11 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   const amt = round2(t.amount);
   switch (t.action) {
    case "setName": return after.holder === (t.name || "");
-   case "addFriend": case "createAccount": case "createCard": return grew({ addFriend: "friends", createAccount: "accounts", createCard: "cards" }[t.action]);
-   case "editFriend": return before.friends.some(f => f.id === t.friend);
+   case "createAccount": case "createCard": return grew({ createAccount: "accounts", createCard: "cards" }[t.action]);
    case "closeAccount": { const a = acc(before, t.account); return !!a && !acc(after, accountAddr(a, after.handle)); }
+   case "addLink": return after.links.length === before.links.length + 1;
+   case "removeLink": return after.links.length === before.links.length - 1;
+   case "addAsset": case "removeAsset": return !!acc(before, t.account);
    case "depositMoney": { const a = acc(before, t.account); return !!a && amt > 0 && Math.abs(acc(after, t.account).balance - a.balance - amt) < 0.005; }
    case "transferMoney": case "sendMoney": { const f = acc(before, t.from); let to; if (t.action === "sendMoney") { const d = acc(before, t.to); to = ADDR_RE.test(t.to || "") && (!d || (d !== f && d.currency === (f && f.currency))); } else { const d = acc(before, t.to); to = d && d !== f && d.currency === (f && f.currency); } return !!f && !!to && amt > 0 && f.balance >= amt; }
    case "cancelCard": return before.cards.some(c => c.id === t.card && c.status === "active");
@@ -1997,9 +2205,16 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
    if (action === "download-log") { e.preventDefault(); return downloadLog(); }
    if (action === "upload-log") { e.preventDefault(); const fi = $("#history-file-input"); if (fi) fi.click(); return; }
    if (action === "run-cmd") { e.preventDefault(); return runShortcut(SHORTCUTS[Number(el.getAttribute("data-cmd"))]); }
-   if (action === "edit-friend") { e.preventDefault(); e.stopPropagation(); const fid = el.getAttribute("data-friend"); history.pushState(null, "", location.pathname + location.search + "#friend/" + fid); return route(); }
    if (action === "close") { e.preventDefault(); return closeAndClear(); }
    if (action === "amount-max") { e.preventDefault(); return fillMaxAmount(el); }
+   if (action === "acct-rename") { e.preventDefault(); return startInlineEdit(el, "id"); }
+   if (action === "acct-owner") { e.preventDefault(); return startInlineEdit(el, "owner"); }
+   if (action === "acct-icon") { e.preventDefault(); const ad = el.getAttribute("data-account"); iconPickFor = iconPickFor === ad ? "" : ad; return openAccountDetail(ad); }
+   if (action === "acct-pick-icon") { e.preventDefault(); return pickIcon(el); }
+   if (action === "add-link") { e.preventDefault(); const from = el.getAttribute("data-account"), to = val("link-target"); if (!from || !to) return; const len = append({ action: "addLink", from, to }); openAccountDetail(from); toast("Linked " + to, { label: "Undo", fn: undoLast(len) }); return; }
+   if (action === "remove-link") { e.preventDefault(); const from = el.getAttribute("data-from"), to = el.getAttribute("data-to"); const len = append({ action: "removeLink", from, to }); openAccountDetail(from); toast("Removed link", { label: "Undo", fn: undoLast(len) }); return; }
+   if (action === "quick-link") { e.preventDefault(); const from = el.getAttribute("data-from"), to = el.getAttribute("data-to"), fk = el.getAttribute("data-form-kind"); const len = append({ action: "addLink", from, to }); updateRoutePreview(fk); toast("Linked accounts", { label: "Undo", fn: undoLast(len) }); return; }
+   if (action === "remove-asset") { e.preventDefault(); const ad = el.getAttribute("data-account"), aid = el.getAttribute("data-asset"); const len = append({ action: "removeAsset", account: ad, id: aid }); openAccountDetail(ad); toast("Removed " + aid, { label: "Undo", fn: undoLast(len) }); return; }
   }
   const rb = e.target.closest("[data-range]");
   if (rb) { e.preventDefault(); chartDays = Number(rb.getAttribute("data-range")) || 100; return renderChart(); }
@@ -2010,6 +2225,20 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const t = e.target;
   if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+  if (!view && (e.key === "Delete" || e.key === "Backspace") && t && t.matches && t.matches('a[data-drag-kind="account"]')) {
+   const addr = t.getAttribute("data-drag-id"), a = getAccount(addr);
+   const addrs = a ? new Set([accountAddr(a), ...(a.aliases || [])].map(x => x.toLowerCase())) : null;
+   const hasTx = a && state.transactions.some(tx => [tx.from, tx.to, tx.account].some(v => v && addrs.has(String(v).toLowerCase())));
+   if (a && Math.abs(a.balance) < 1e-9 && !(a.assets && a.assets.length) && !hasTx) {
+    e.preventDefault();
+    const boxes = $$('a[data-drag-kind="account"]'), idx = boxes.indexOf(t);
+    closeAccount(addr);
+    const next = $$('a[data-drag-kind="account"]');
+    const focusEl = next[Math.min(idx, next.length - 1)] || $("a.picto-add");
+    if (focusEl) focusEl.focus();
+   }
+   return;
+  }
   const sc = SHORTCUTS.find(s => s.match ? e.key === s.match : (s.key === "?" ? e.key === "?" : (!e.shiftKey && e.key.toLowerCase() === s.key)));
   if (!sc) return;
   e.preventDefault();
@@ -2039,7 +2268,7 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
  };
  document.addEventListener("pointerup", endSlide);
  document.addEventListener("pointercancel", endSlide);
- // ===== Drag an account or friend onto another tile (transfer / send / request) =====
+ // ===== Drag an account onto another account (transfer / send / multi-hop / request / link) =====
  const SVGNS = "http://www.w3.org/2000/svg";
  const wire = document.createElementNS(SVGNS, "svg");
  wire.setAttribute("class", "drag-wire");
@@ -2047,13 +2276,14 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
  document.body.appendChild(wire);
  const wEl = sel => wire.querySelector(sel);
  const tileCenter = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
- function drawWire(a, b, label) {
+ function drawWire(a, b, label, unlinked) {
   const sag = Math.min(90, 18 + Math.hypot(b.x - a.x, b.y - a.y) * 0.22);
   const c1 = { x: a.x + (b.x - a.x) * 0.3, y: a.y + (b.y - a.y) * 0.3 + sag }, c2 = { x: a.x + (b.x - a.x) * 0.7, y: a.y + (b.y - a.y) * 0.7 + sag };
   const d = "M" + a.x + " " + a.y + " C" + c1.x + " " + c1.y + " " + c2.x + " " + c2.y + " " + b.x + " " + b.y;
   wEl(".wire-base").setAttribute("d", d); wEl(".wire-flow").setAttribute("d", d);
   [[".wire-a", a], [".wire-b", b]].forEach(([sel, pt]) => { wEl(sel).setAttribute("cx", pt.x); wEl(sel).setAttribute("cy", pt.y); });
-  wire.classList.toggle("locked", !!label);
+  wire.classList.toggle("locked", !!label && !unlinked);
+  wire.classList.toggle("unlinked", !!label && !!unlinked);
   if (!label) return;
   const m = { x: (a.x + 3 * c1.x + 3 * c2.x + b.x) / 8, y: (a.y + 3 * c1.y + 3 * c2.y + b.y) / 8 };
   const t = wEl(".wire-pill text"), r = wEl(".wire-pill rect"), w = label.length * 7 + 16;
@@ -2064,17 +2294,23 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
  const clearDropTargets = () => $$(".drop-target").forEach(n => n.classList.remove("drop-target"));
  const tileAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest("[data-drag-kind]"); };
  function dropOk(d, dst) {
-  if (!dst || dst === d.el) return false;
-  const k = dst.dataset.dragKind;
-  return d.kind === "account" ? (k === "friend" || dst.dataset.dragId !== d.id) : k === "account";
+  if (!dst || dst === d.el || dst.dataset.dragKind !== "account") return false;
+  return d.own ? dst.dataset.dragId !== d.id : dst.dataset.dragOwn === "1";
  }
- function endDrag() { drag = null; wire.classList.remove("on", "locked"); clearDropTargets(); }
+ function wireInfo(d, dst) {
+  if (!d.own) return { label: "Request", unlinked: false };
+  const hops = findRoute(d.id, dst.dataset.dragId);
+  if (!hops) return { label: "Link", unlinked: true };
+  if (hops.length > 1) return { label: hops.length + " steps", unlinked: false };
+  return { label: dst.dataset.dragOwn === "1" ? "Transfer" : "Send", unlinked: false };
+ }
+ function endDrag() { drag = null; wire.classList.remove("on", "locked", "unlinked"); clearDropTargets(); if (suppressClick) setTimeout(() => { suppressClick = false; }, 0); }
  document.addEventListener("pointerdown", e => {
   suppressClick = false;
-  if ((e.button && e.button !== 0) || (e.target.closest && e.target.closest(".friend-edit"))) return;
+  if (e.button && e.button !== 0) return;
   const el = e.target.closest && e.target.closest("[data-drag-kind]");
   if (!el) return;
-  drag = { el, kind: el.dataset.dragKind, id: el.dataset.dragId, label: el.dataset.dragLabel || el.dataset.dragName || "", name: el.dataset.dragName || "", x: e.clientX, y: e.clientY, pid: e.pointerId, active: false };
+  drag = { el, own: el.dataset.dragOwn === "1", id: el.dataset.dragId, label: el.dataset.dragLabel || "", x: e.clientX, y: e.clientY, pid: e.pointerId, active: false };
  });
  document.addEventListener("pointermove", e => {
   if (!drag || e.pointerId !== drag.pid) return;
@@ -2088,7 +2324,8 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   const dst = tileAt(e.clientX, e.clientY), ok = dropOk(drag, dst);
   if (ok) dst.classList.add("drop-target");
   wire.classList.add("on");
-  drawWire(tileCenter(drag.el), ok ? tileCenter(dst) : { x: e.clientX, y: e.clientY }, ok ? (drag.kind === "friend" ? "Request" : dst.dataset.dragKind === "friend" ? "Send" : "Transfer") : "");
+  const info = ok ? wireInfo(drag, dst) : { label: "", unlinked: false };
+  drawWire(tileCenter(drag.el), ok ? tileCenter(dst) : { x: e.clientX, y: e.clientY }, info.label, info.unlinked);
  });
  document.addEventListener("pointerup", e => {
   if (!drag || e.pointerId !== drag.pid) return;
@@ -2096,10 +2333,10 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   if (!d.active) return;
   const dst = tileAt(e.clientX, e.clientY);
   if (!dropOk(d, dst)) return;
-  const dk = dst.dataset.dragKind, did = dst.dataset.dragId;
-  if (d.kind === "account" && dk === "account") location.hash = "#transfer?from=" + enc(d.id) + "&to=" + enc(did);
-  else if (d.kind === "account") location.hash = "#send?from=" + enc(d.id) + "&to=" + enc(did.replace(/^@?/, "@") + "/checking");
-  else location.hash = "#new-request?name=" + enc(d.name) + "&note=" + enc(dst.dataset.dragLabel || "");
+  const did = dst.dataset.dragId, dstOwn = dst.dataset.dragOwn === "1";
+  if (!d.own) location.hash = "#new-request?name=" + enc(d.id) + "&note=" + enc(dst.dataset.dragLabel || "");
+  else if (dstOwn) location.hash = "#transfer?from=" + enc(d.id) + "&to=" + enc(did);
+  else location.hash = "#send?from=" + enc(d.id) + "&to=" + enc(did);
  });
  document.addEventListener("pointercancel", endDrag);
  window.addEventListener("blur", endDrag);
@@ -2108,8 +2345,9 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
  window.addEventListener("hashchange", route);
  window.addEventListener("popstate", route);
  ["input", "change"].forEach(t => document.addEventListener(t, e => { if (view && e.target.closest && e.target.closest(".modal.open")) syncUrl(); }));
- [["account-currency", "USD USDC BTC NEAR SOL ETH XRP XLM Cash Tokens Tickets".split(" ")], ["account-location", ALL_LOCATIONS]].forEach(([id, vals]) => { const dl = document.createElement("datalist"); dl.id = id + "-list"; dl.innerHTML = vals.map(v => '<option value="' + v + '">').join(""); document.body.appendChild(dl); document.getElementById(id).setAttribute("list", dl.id); });
  { const dl = document.createElement("datalist"); dl.id = "send-to-list"; document.body.appendChild(dl); }
+ ["transfer-from", "transfer-to"].forEach(id => { const el = document.getElementById(id); if (el) { el.addEventListener("input", () => updateRoutePreview("transfer")); el.addEventListener("change", () => updateRoutePreview("transfer")); } });
+ ["send-from", "send-to"].forEach(id => { const el = document.getElementById(id); if (el) { el.addEventListener("input", () => updateRoutePreview("send")); el.addEventListener("change", () => updateRoutePreview("send")); } });
  ["loan-amount", "loan-term"].forEach(id => { const el = document.getElementById(id); if (el) { el.addEventListener("input", updateLoanPreview); el.addEventListener("change", updateLoanPreview); } });
  // ===== Boot: read the history file from the URL and replay it =====
  async function boot() {

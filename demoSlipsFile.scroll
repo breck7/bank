@@ -68,7 +68,7 @@ location Venmo
 action addTag
 time 1/1/26 5:16am Hawaii
 account @davesdoors/home
-tag asset
+tag physicalAssetAccount
 
 action addTag
 time 1/1/26 5:17am Hawaii

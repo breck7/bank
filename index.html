@@ -90,7 +90,7 @@ location Venmo
 action addTag
 time 1/1/26 5:16am Hawaii
 account @davesdoors/home
-tag asset
+tag physicalAssetAccount
 
 action addTag
 time 1/1/26 5:17am Hawaii
@@ -3968,8 +3968,8 @@ main.stage,.chart-card,.topbar-inner{min-width:0;max-width:100%}
    else if (t.action === "removeLink") { const fa = findAccountIn(s.accounts, t.from, s.handle), fb = findAccountIn(s.accounts, t.to, s.handle); const ca = fa ? accountAddr(fa, s.handle) : String(t.from || "").trim(), cb = fb ? accountAddr(fb, s.handle) : String(t.to || "").trim(); s.links = s.links.filter(l => !linkMatch(l, ca, cb)); }
    else if (t.action === "addAsset") { if (a) { const aid = String(t.id || "").trim(), aval = round2(t.value); if (aid && !/\s/.test(aid) && aval >= 0) { const ex = a.assets.find(x => x.id.toLowerCase() === aid.toLowerCase()); if (ex) { ex.id = aid; ex.value = aval; } else a.assets.push({ id: aid, value: aval }); } } }
    else if (t.action === "removeAsset") { if (a) { const aid = String(t.id || "").trim().toLowerCase(); const idx = a.assets.findIndex(x => x.id.toLowerCase() === aid); if (idx >= 0) a.assets.splice(idx, 1); } }
-   else if (t.action === "addTag") { if (a) { const tag = String(t.tag || "").trim().toLowerCase(); if (tag && !a.tags.some(x => x === tag)) a.tags.push(tag); } }
-   else if (t.action === "removeTag") { if (a) { const tag = String(t.tag || "").trim().toLowerCase(); a.tags = a.tags.filter(x => x !== tag); } }
+   else if (t.action === "addTag") { if (a) { const tag = String(t.tag || "").trim(); if (tag && !a.tags.some(x => x.toLowerCase() === tag.toLowerCase())) a.tags.push(tag); } }
+   else if (t.action === "removeTag") { if (a) { const tag = String(t.tag || "").trim().toLowerCase(); a.tags = a.tags.filter(x => x.toLowerCase() !== tag); } }
    else if (t.action === "depositMoney") { if (a && amt > 0) { a.balance = round2(a.balance + amt); log({ kind: "deposit", amount: amt, to: accountAddr(a, s.handle), note: t.note || ("Deposit · " + accountAddr(a, s.handle)) }); } }
    else if (t.action === "transferMoney") { const to = findAccountIn(s.accounts, t.to, s.handle); if (from && to && from !== to && from.currency === to.currency && amt > 0 && from.balance >= amt) { from.balance = round2(from.balance - amt); if (isOwnAccount(to, s.handle)) to.balance = round2(to.balance + amt); log({ kind: "transfer", amount: amt, from: accountAddr(from, s.handle), to: accountAddr(to, s.handle), note: t.note || accountAddr(to, s.handle) }); } }
    else if (t.action === "sendMoney") { const to = String(t.to || ""), dest = findAccountIn(s.accounts, to, s.handle); if (from && ADDR_RE.test(to) && amt > 0 && from.balance >= amt && (!dest || (dest !== from && dest.currency === from.currency))) { from.balance = round2(from.balance - amt); if (dest && isOwnAccount(dest, s.handle)) dest.balance = round2(dest.balance + amt); log({ kind: "send", amount: amt, from: accountAddr(from, s.handle), to, note: t.note || "" }); } }
@@ -4767,12 +4767,12 @@ main.stage,.chart-card,.topbar-inner{min-width:0;max-width:100%}
   const heroHtml = own
    ? '<div class="detail-hero"><span class="k">Balance</span><div class="detail-big">' + formatMoney(tot, a.currency) + '</div><div class="muted">' + (aTot > 0 ? "Cash " + formatMoney(a.balance, a.currency) + " · Assets " + formatMoney(aTot, a.currency) + " · " : "") + esc(a.currency) + (a.location ? " · " + esc(a.location) : "") + " · •• " + a.number + "</div></div>"
    : '<div class="detail-hero"><span class="k">External account</span><div class="muted">' + esc(a.currency) + (a.location ? " · " + esc(a.location) : "") + "</div></div>";
-  const hasAssetTag = (a.tags || []).includes("asset");
+  const hasAssetTag = (a.tags || []).some(t => t.toLowerCase() === "physicalassetaccount");
   const tags = a.tags || [];
   const tagsHtml = '<div class="tag-row"><span class="k">Tags</span><div class="tag-list">' +
    tags.map(tg => '<span class="tag-pill">' + esc(tg) + '<button type="button" data-action="remove-tag" data-account="' + esc(addr) + '" data-tag="' + esc(tg) + '" title="Remove tag" aria-label="Remove tag">×</button></span>').join("") +
    '<button type="button" class="tag-plus" id="tag-plus-btn" data-action="start-add-tag" title="Add tag" aria-label="Add tag">+</button>' +
-   '<form class="tag-add-form" id="tag-add-form" data-form="add-tag" data-account="' + esc(addr) + '" hidden><input class="tag-add" data-id-pattern="nospace" id="tag-input" type="text" placeholder="tag" aria-label="Add tag" list="tag-suggestions" autocomplete="off" spellcheck="false"><datalist id="tag-suggestions"><option value="asset"></datalist></form></div></div>';
+   '<form class="tag-add-form" id="tag-add-form" data-form="add-tag" data-account="' + esc(addr) + '" hidden><input class="tag-add" data-id-pattern="nospace" id="tag-input" type="text" placeholder="tag" aria-label="Add tag" list="tag-suggestions" autocomplete="off" spellcheck="false"><datalist id="tag-suggestions"><option value="physicalAssetAccount"></datalist></form></div></div>';
   const assetsHtml = own && hasAssetTag ? '<div class="detail-sec"><div class="detail-sec-head"><span class="k">Assets</span></div>' +
    (a.assets && a.assets.length ? '<div class="detail-list">' + a.assets.map(as =>
     '<div class="detail-item"><span class="di-name">' + esc(as.id) + '</span><span class="di-meta">' + esc(formatMoney(as.value, a.currency)) + '</span><button type="button" class="di-del" data-action="remove-asset" data-account="' + esc(addr) + '" data-asset="' + esc(as.id) + '" title="Remove asset" aria-label="Remove asset">×</button></div>'
@@ -4804,9 +4804,9 @@ main.stage,.chart-card,.topbar-inner{min-width:0;max-width:100%}
   openModal("detail", null, { path: "links", arg: "", key: "links" });
  }
  function addTagTo(addr, raw) {
-  const a = getAccount(addr), tag = String(raw || "").trim().toLowerCase();
+  const a = getAccount(addr), tag = String(raw || "").trim();
   if (!a || !tag) return;
-  if ((a.tags || []).includes(tag)) return openAccountDetail(accountAddr(a));
+  if ((a.tags || []).some(x => x.toLowerCase() === tag.toLowerCase())) return openAccountDetail(accountAddr(a));
   const len = append({ action: "addTag", account: accountAddr(a), tag });
   openAccountDetail(accountAddr(a));
   toast("Tagged " + tag, { label: "Undo", fn: undoLast(len) });

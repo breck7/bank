@@ -293,39 +293,42 @@ css
  .paper.dark-paper:nth-child(3n+2)::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cpath d='M3.2 5.2c2.8.9 5.2-.9 8 .1 2.6.8 5.2-.8 8.2.1 2 .6 3.8-.5 5.6.1M3.8 9.8c2.2-.8 4.8.8 7.4-.2 2.4-.7 4.6.8 7-.1M12.5 14.6c2.6.7 5-.7 7.8.1 2.2.6 4.2-.6 6 .1' fill='none' stroke='%23fffcf4' stroke-width='1.2' stroke-linecap='round' opacity='.58'/%3E%3C/svg%3E")}
  .paper.dark-paper:nth-child(3n)::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cpath d='M3.6 5.6c2.4-.8 4.6.7 7.2-.1 2.8-.9 5.4.8 8.4-.1 1.8-.5 3.6.5 5.4-.1M3.2 10.2c2.8.7 5.6-.8 8.4.1 2.2.6 4.2-.6 6.2.1M15 14.7c2.2-.6 4.6.6 6.8-.2 1.8-.5 3.2.4 4.6-.1' fill='none' stroke='%23fffcf4' stroke-width='1.2' stroke-linecap='round' opacity='.58'/%3E%3C/svg%3E")}
  /* ===== photographed real handwritten slip viewer (#slip/<index>) ===== */
+ #modal-detail.slip-mode{overflow:hidden}
  #modal-detail.slip-mode .modal-card{width:min(510px,100%);background:transparent;border:0;box-shadow:none;padding:0;overflow:visible}
  #modal-detail.slip-mode .modal-head{display:none}
- #modal-detail.slip-mode .modal-body{padding:10px 6px;overflow:visible}
- .hw-slip{position:relative;border-radius:4px 5px 4px 3px;padding:18px 22px 16px;transform:rotate(-.65deg);animation:hw-slip-in .26s cubic-bezier(0.22, 1, 0.36, 1) both;box-shadow:0 1px 1px rgba(0,0,0,.14),0 10px 22px -8px rgba(18,15,10,.36),0 30px 60px -16px rgba(18,15,10,.48);overflow:hidden;color:#1b263b}
+ #modal-detail.slip-mode .modal-body{padding:0;overflow:visible;display:block}
+ .hw-stack{position:relative;margin:26px 30px 30px 18px;isolation:isolate}
+ .hw-deck{position:absolute;inset:0;border-radius:4px;pointer-events:none;z-index:0;background:linear-gradient(162deg,#f3eee2,#e6dfcf);box-shadow:1px 1px 0 #d9d1bf,2px 2px 0 #cfc6b2,3px 3px 0 #d9d1bf,4px 4px 0 #cfc6b2,5px 6px 0 #d9d1bf,6px 7px 0 #cfc6b2,7px 8px 0 #d9d1bf,8px 9px 0 #c4bba7,8px 14px 22px rgba(10,8,5,.45)}
+ .hw-under{position:absolute;inset:0;border-radius:4px 5px 4px 3px;overflow:hidden;pointer-events:none;padding:22px 26px 20px;transform:translate(var(--dx,0px),var(--dy,0px)) rotate(var(--dr,0deg));box-shadow:0 1px 1px rgba(0,0,0,.14),0 6px 14px -6px rgba(18,15,10,.4);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+ .hw-slip{position:relative;z-index:20;border-radius:4px 5px 4px 3px;padding:22px 26px 20px;min-height:210px;transform:rotate(-.65deg);box-shadow:0 1px 1px rgba(0,0,0,.14),0 10px 22px -8px rgba(18,15,10,.36),0 30px 60px -16px rgba(18,15,10,.48);overflow:hidden;color:#1b263b}
+ .hw-slip.hw-enter{animation:hw-slip-in .26s cubic-bezier(0.22, 1, 0.36, 1) both}
  @keyframes hw-slip-in{from{transform:rotate(-2.4deg) scale(.86) translateY(10px);opacity:0}to{transform:rotate(-.65deg) scale(1) translateY(0);opacity:1}}
- .hw-slip::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 18% 12%,rgba(255,255,255,.32),rgba(255,255,255,0) 58%),radial-gradient(ellipse at 85% 90%,rgba(62,48,28,.09),rgba(62,48,28,0) 62%)}
- .hw-slip.hw-in{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23f)' opacity='0.075'/%3E%3C/svg%3E"),linear-gradient(162deg,#ecf7ef 0%,#e0f1e5 55%,#d5ebd9 100%);border:1px solid rgba(52,116,74,.32);--rule:rgba(42,102,64,.16);--form-ink:rgba(28,74,46,.62)}
- .hw-slip.hw-out{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23f)' opacity='0.075'/%3E%3C/svg%3E"),linear-gradient(162deg,#fcf0ed 0%,#f7e3de 55%,#f1d6d0 100%);border:1px solid rgba(154,68,60,.3);--rule:rgba(142,56,48,.16);--form-ink:rgba(116,42,36,.62)}
- .hw-slip.hw-neu{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23f)' opacity='0.075'/%3E%3C/svg%3E"),linear-gradient(162deg,#fcf9f2 0%,#f5f0e4 55%,#ede6d6 100%);border:1px solid rgba(118,108,92,.34);--rule:rgba(66,82,108,.15);--form-ink:rgba(64,62,56,.62)}
- .hw-slip.hw-exp{border-style:dashed}
- .hw-head{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:8px;border-bottom:1.5px solid var(--rule);margin-bottom:10px}
- .hw-bank{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--form-ink);font-weight:700}
- .hw-close{width:26px;height:26px;border-radius:999px;display:grid;place-items:center;font-size:18px;line-height:1;color:var(--form-ink);cursor:pointer;transition:background .12s,color .12s}
- .hw-close:hover{background:rgba(0,0,0,.07);color:#162238}
- .hw-stamp{position:absolute;top:44px;right:20px;z-index:3;pointer-events:none;font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:800;letter-spacing:.18em;padding:3px 9px;border:2.5px solid currentColor;border-radius:4px;transform:rotate(9deg);opacity:.78;box-shadow:inset 0 0 0 1px currentColor}
- .hw-stamp.due{color:#b91c1c}
- .hw-stamp.exp{color:#15803d}
- .hw-amt-row{position:relative;z-index:2;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:2px 0 8px;border-bottom:1px solid var(--rule);margin-bottom:6px}
- .hw-amt-lbl{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--form-ink);font-weight:700}
- .hw-amt-val{position:relative;font-family:"Caveat","Bradley Hand","Segoe Print",cursive;font-size:38px;font-weight:700;line-height:.95;color:#142547;letter-spacing:.01em}
- .hw-amt-val svg{display:block;width:100%;height:7px;margin-top:-2px;overflow:visible}
- .hw-amt-val path{fill:none;stroke:#142547;stroke-width:1.8;stroke-linecap:round;opacity:.55}
- .hw-scroll-lines{position:relative;z-index:2;display:grid;gap:0}
- .hw-row{display:grid;grid-template-columns:76px 1fr;align-items:baseline;gap:10px;padding:5px 0 4px;border-bottom:1px solid var(--rule)}
- .hw-k{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.06em;color:var(--form-ink);text-transform:lowercase;user-select:all}
- .hw-v{font-family:"Caveat","Bradley Hand","Segoe Print",cursive;font-size:23px;font-weight:600;line-height:1.15;color:#15284c;overflow-wrap:anywhere;user-select:all}
- .hw-foot{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:8px;border-top:1px dashed var(--rule)}
- .hw-nav{display:inline-flex;align-items:center;gap:4px}
- .hw-nav-btn{width:26px;height:26px;border-radius:7px;border:1px solid var(--rule);display:grid;place-items:center;font-size:13px;color:var(--form-ink);cursor:pointer;transition:background .12s,color .12s}
- .hw-nav-btn:hover{background:rgba(0,0,0,.06);color:#15284c}
- .hw-foot-actions{display:inline-flex;align-items:center;gap:8px}
- .hw-foot .btn.small{font-size:12px;padding:5px 10px}
- @media(max-width:480px){.hw-slip{padding:14px 15px 13px;transform:rotate(-.35deg)}.hw-row{grid-template-columns:64px 1fr;gap:8px}.hw-amt-val{font-size:32px}.hw-v{font-size:20px}}
+ .hw-slip.hw-pull-in{animation:hw-pull-in .34s cubic-bezier(.2,.8,.25,1) both}
+ @keyframes hw-pull-in{0%{transform:translateX(125vw) translateY(-24px) rotate(14deg)}82%{transform:translateX(-6px) translateY(2px) rotate(-1.1deg)}100%{transform:translate(0,0) rotate(-.65deg)}}
+ .hw-thrown{position:absolute!important;z-index:300!important;margin:0!important;pointer-events:none;animation:hw-throw-right .32s cubic-bezier(.45,.05,.75,.45) forwards!important}
+ .hw-thrown .hw-close{display:none}
+ @keyframes hw-throw-right{0%{transform:translate(0,0) rotate(-.65deg)}100%{transform:translateX(125vw) translateY(-28px) rotate(16deg)}}
+ .hw-slip::before,.hw-under::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 18% 12%,rgba(255,255,255,.32),rgba(255,255,255,0) 58%),radial-gradient(ellipse at 85% 90%,rgba(62,48,28,.09),rgba(62,48,28,0) 62%)}
+ .hw-slip.hw-in,.hw-under.hw-in{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23f)' opacity='0.075'/%3E%3C/svg%3E"),linear-gradient(162deg,#ecf7ef 0%,#e0f1e5 55%,#d5ebd9 100%);border:1px solid rgba(52,116,74,.32)}
+ .hw-slip.hw-out,.hw-under.hw-out{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23f)' opacity='0.075'/%3E%3C/svg%3E"),linear-gradient(162deg,#fcf0ed 0%,#f7e3de 55%,#f1d6d0 100%);border:1px solid rgba(154,68,60,.3)}
+ .hw-slip.hw-neu,.hw-under.hw-neu{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23f)' opacity='0.075'/%3E%3C/svg%3E"),linear-gradient(162deg,#fcf9f2 0%,#f5f0e4 55%,#ede6d6 100%);border:1px solid rgba(118,108,92,.34)}
+ .hw-slip.hw-exp,.hw-under.hw-exp{border-style:dashed}
+ .hw-close{position:absolute;top:6px;right:7px;z-index:4;width:24px;height:24px;border-radius:999px;display:grid;place-items:center;font-size:18px;line-height:1;color:rgba(60,50,40,.28);cursor:pointer;transition:background .12s,color .12s}
+ .hw-close:hover{background:rgba(0,0,0,.06);color:rgba(30,30,30,.7)}
+ .hw-scroll-lines{position:relative;z-index:2;display:grid;gap:3px;font-family:"Caveat","Bradley Hand","Segoe Print",cursive}
+ .hw-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:2px 0}
+ .hw-k{font-family:"Caveat","Bradley Hand","Segoe Print",cursive;font-size:24px;font-weight:500;line-height:1.1;color:#7c4a2d;user-select:all;min-width:74px}
+ .hw-v{font-family:"Caveat","Bradley Hand","Segoe Print",cursive;font-size:25px;font-weight:600;line-height:1.1;color:#192b4d;overflow-wrap:anywhere;user-select:all}
+ .hw-row.hw-first{margin-bottom:6px}
+ .hw-row.hw-first .hw-k{font-size:27px}
+ .hw-row.hw-first .hw-v{font-size:32px;font-weight:700;color:#1d3a6e}
+ .hw-row:nth-child(2n) .hw-k{transform:rotate(-.5deg)}
+ .hw-row:nth-child(3n) .hw-v{transform:rotate(.4deg)}
+ .hw-controls{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:26px;position:relative;z-index:30}
+ .hw-nav-btn{width:32px;height:32px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:15px;color:rgba(255,255,255,.85);cursor:pointer;transition:background .12s}
+ .hw-nav-btn:hover{background:rgba(255,255,255,.24)}
+ .hw-controls .btn.small{font-size:12px;padding:5px 10px}
+ @media(max-width:480px){.hw-stack{margin:16px 16px 22px 8px}.hw-slip,.hw-under{padding:16px 16px 15px;min-height:180px}.hw-k{font-size:21px;min-width:62px}.hw-v{font-size:22px}.hw-row.hw-first .hw-v{font-size:28px}}
  .tx-detail{animation:tx-zoom .28s cubic-bezier(0.22, 1, 0.36, 1)}
  @keyframes tx-zoom{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
  .tx-paper-badge{width:54px;height:36px;border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.16),0 6px 12px rgba(0,0,0,.16);transform:rotate(-2deg);flex:none}
@@ -1816,37 +1819,69 @@ script
   document.addEventListener("pointerleave", hideChartTip);
   window.addEventListener("scroll", hideChartTip, true);
   // ===== Slip detail: click a paper slip =====
-  function openSlipDetail(arg) {
-   const idx = parseInt(arg, 10), t = state.slips[idx];
-   if (!t) return closeModals();
-   const m = txMeta(t), cur = txCurrency(t), amt = Math.abs(Number(t.amount) || 0);
-   const sign = m.sign > 0 ? "+" : m.sign < 0 ? "−" : "";
-   const expected = t.kind === "bill" || t.kind === "income";
-   const stockCls = m.sign > 0 ? "hw-in" : m.sign < 0 ? "hw-out" : "hw-neu";
-   const formName = { deposit: "DEPOSIT SLIP", transfer: "TRANSFER SLIP", send: "PAYMENT SLIP", request: "REQUEST SLIP", bill: "BILL DUE SLIP", income: "EXPECTED INCOME SLIP" }[t.kind] || "BANK SLIP";
-   const holderRaw = (state.holder || "").trim();
-   const bankName = !holderRaw ? "BANK OF BRECK" : (/^bank of\s+/i.test(holderRaw) ? holderRaw : "BANK OF " + holderRaw).toUpperCase();
-   const slipNo = String(t.id || "").replace(/^t/, "").padStart(4, "0");
+  let slipFlipDir = 0;
+  const slipOrdered = () => state.slips.map((t, idx) => ({ t, idx })).sort((a, b) => a.t.ts - b.t.ts || b.idx - a.idx);
+  function slipStock(t) {
+   const m = txMeta(t), expected = t.kind === "bill" || t.kind === "income";
+   return (m.sign > 0 ? "hw-in" : m.sign < 0 ? "hw-out" : "hw-neu") + (expected ? " hw-exp" : "");
+  }
+  function slipLinesHtml(t) {
    const src = fullLog()[Number(String(t.id || "").slice(1)) - 1];
    const raw = src ? serializeTx(src) : "";
-   const scrollRows = raw ? raw.split("\n").filter(Boolean).map(line => {
+   return raw ? raw.split("\n").filter(Boolean).map((line, i) => {
     const sp = line.indexOf(" ");
     const k = sp > 0 ? line.slice(0, sp) : line;
     const v = sp > 0 ? line.slice(sp + 1) : "";
-    return '<div class="hw-row"><span class="hw-k">' + esc(k) + '</span><span class="hw-v">' + esc(v) + "</span></div>";
+    return '<div class="hw-row' + (i === 0 ? " hw-first" : "") + '"><span class="hw-k">' + esc(k) + '</span>' + (v ? '<span class="hw-v">' + esc(v) + "</span>" : "") + "</div>";
    }).join("") : "";
-   const stampHtml = t.kind === "bill" ? '<div class="hw-stamp due">DUE</div>' : t.kind === "income" ? '<div class="hw-stamp exp">EXPECTED</div>' : "";
-   const underlineSvg = '<svg viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5.5 C 34 2.5, 82 3, 118 4.8"/></svg>';
-   $("#detail-title").textContent = formName;
-   $("#detail-body").innerHTML = '<div class="hw-slip ' + stockCls + (expected ? " hw-exp" : "") + '">' +
-    '<div class="hw-head"><span class="hw-bank">' + esc(bankName) + " · " + esc(formName) + (slipNo ? " · #" + esc(slipNo) : "") + '</span><button type="button" class="hw-close" data-action="close" aria-label="Close">×</button></div>' +
-    stampHtml +
-    '<div class="hw-amt-row"><span class="hw-amt-lbl">Amount</span><span class="hw-amt-val">' + (amt ? sign + esc(formatMoney(amt, cur)) : "—") + underlineSvg + "</span></div>" +
-    '<div class="hw-scroll-lines">' + scrollRows + "</div>" +
-    '<div class="hw-foot"><div class="hw-nav"><button type="button" class="hw-nav-btn" data-action="slip-prev" title="Previous slip (←)" aria-label="Previous slip">←</button><button type="button" class="hw-nav-btn" data-action="slip-next" title="Next slip (→)" aria-label="Next slip">→</button></div>' +
-    '<div class="hw-foot-actions">' + (expected ? '<button type="button" class="btn primary small" data-action="settle-slip" data-slip="' + idx + '">' + (t.kind === "bill" ? "Mark paid" : "Mark received") + "</button>" : "") + '<a class="btn small" href="#slips">All slips</a></div></div></div>';
+  }
+  const HW_FAN = [[6, 5, 1.3], [11, 9, -1.7], [16, 13, 2.4], [-4, 17, -2.6], [20, 20, 1.1], [-7, 23, 3.1], [24, 26, -2.1]];
+  function openSlipDetail(arg) {
+   const idx = parseInt(arg, 10), t = state.slips[idx];
+   if (!t) return closeModals();
+   const dir = slipFlipDir; slipFlipDir = 0;
+   const modal = $("#modal-detail");
+   let thrown = null;
+   if (dir > 0 && modal.classList.contains("slip-mode")) {
+    const top = modal.querySelector(".hw-slip.hw-top");
+    if (top) {
+     const mr = modal.getBoundingClientRect(), r = top.getBoundingClientRect();
+     thrown = top.cloneNode(true);
+     thrown.classList.remove("hw-top", "hw-enter", "hw-pull-in");
+     thrown.classList.add("hw-thrown");
+     thrown.setAttribute("aria-hidden", "true");
+     thrown.style.left = (r.left - mr.left + modal.scrollLeft) + "px";
+     thrown.style.top = (r.top - mr.top + modal.scrollTop) + "px";
+     thrown.style.width = r.width + "px";
+     thrown.style.height = r.height + "px";
+    }
+   }
+   const expected = t.kind === "bill" || t.kind === "income";
+   const ordered = slipOrdered(), pos = ordered.findIndex(o => o.idx === idx);
+   const below = pos >= 0 ? ordered.slice(pos + 1, pos + 1 + HW_FAN.length) : [];
+   const remain = pos >= 0 ? ordered.length - 1 - pos : 0;
+   const under = below.map((o, d) => {
+    const f = HW_FAN[d], j = ((o.idx * 7) % 3) - 1;
+    const style = "--dx:" + (f[0] + j) + "px;--dy:" + f[1] + "px;--dr:" + (f[2] + j * 0.3).toFixed(2) + "deg;z-index:" + (15 - d);
+    return '<div class="hw-under ' + slipStock(o.t) + '" style="' + style + '" aria-hidden="true">' + (d === 0 ? '<div class="hw-scroll-lines">' + slipLinesHtml(o.t) + "</div>" : "") + "</div>";
+   }).reverse().join("");
+   const deck = remain > HW_FAN.length ? '<div class="hw-deck" aria-hidden="true" style="transform:translate(' + (26 + Math.min(6, remain / 40)) + 'px,' + (28 + Math.min(6, remain / 40)) + 'px) rotate(1.2deg)"></div>' : "";
+   const topCls = dir < 0 ? " hw-pull-in" : dir > 0 ? "" : " hw-enter";
+   $("#detail-title").textContent = "Slip";
+   $("#detail-body").innerHTML = '<div class="hw-stack" data-slip="' + idx + '">' + deck + under +
+    '<div class="hw-slip hw-top ' + slipStock(t) + topCls + '">' +
+    '<button type="button" class="hw-close" data-action="close" aria-label="Close">×</button>' +
+    '<div class="hw-scroll-lines">' + slipLinesHtml(t) + "</div></div></div>" +
+    '<div class="hw-controls"><div class="hw-nav"><button type="button" class="hw-nav-btn" data-action="slip-prev" title="Previous slip (←)" aria-label="Previous slip">←</button> <button type="button" class="hw-nav-btn" data-action="slip-next" title="Next slip (→)" aria-label="Next slip">→</button></div>' +
+    (expected ? '<button type="button" class="btn primary small" data-action="settle-slip" data-slip="' + idx + '">' + (t.kind === "bill" ? "Mark paid" : "Mark received") + "</button>" : "") + "</div>";
    openModal("detail", null, { path: "slip", arg: String(idx), key: "slip" });
-   $("#modal-detail").classList.add("slip-mode");
+   modal.classList.add("slip-mode");
+   if (thrown) {
+    modal.appendChild(thrown);
+    const drop = () => thrown.remove();
+    thrown.addEventListener("animationend", drop);
+    setTimeout(drop, 600);
+   }
   }
   // Settle an expected slip: turn its billDue into a sendMoney (or incomeExpected into a depositMoney) dated now.
   function settleSlip(idx) {
@@ -2135,11 +2170,12 @@ script
   function stepSlip(delta) {
    if (!view || view.key !== "slip" || !state.slips.length) return;
    const curIdx = parseInt(view.arg, 10);
-   const ordered = state.slips.map((t, idx) => ({ t, idx })).sort((a, b) => a.t.ts - b.t.ts || b.idx - a.idx);
+   const ordered = slipOrdered();
    const pos = ordered.findIndex(o => o.idx === curIdx);
    if (pos < 0) return;
    const nextPos = Math.max(0, Math.min(ordered.length - 1, pos + delta));
    if (nextPos === pos) return;
+   slipFlipDir = delta;
    openSlipDetail(String(ordered[nextPos].idx));
   }
   // ===== Max amount buttons =====

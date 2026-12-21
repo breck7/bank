@@ -8,7 +8,7 @@ abstractTxMeasureParser
 txActionParser
  cue action
  extends abstractTxMeasureParser
- description Slip action: createFile, createAccount, editAccount, closeAccount, addLink, removeLink, addAsset, removeAsset, addTag, removeTag, setName, depositMoney, transferMoney, sendMoney, requestMoney, approveRequest, declineRequest
+ description Slip action: createFile, createAccount, editAccount, closeAccount, addLink, removeLink, addAsset, removeAsset, addTag, removeTag, setName, depositMoney, transferMoney, sendMoney, billDue, incomeExpected, requestMoney, approveRequest, declineRequest
  float sortIndex 1
  boolean isMeasureRequired true
  boolean isConceptDelimiter true

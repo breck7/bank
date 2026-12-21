@@ -85,14 +85,14 @@ css
  .range-pills{display:inline-flex;gap:3px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:2px}
  .range-pills button{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--muted);padding:2px 9px;border-radius:999px;transition:background .12s,color .12s}
  .range-pills button.on{background:var(--ink);color:#fff}
- .cal-scene{perspective:900px;perspective-origin:50% 30%;overflow:visible;padding:10px 6px 14px}
+ .cal-scene{perspective:900px;perspective-origin:50% 30%;overflow:visible;padding:4px 6px 10px}
  .cal-board{position:relative;transform-style:preserve-3d;transform:rotateX(24deg);background:linear-gradient(160deg,rgba(255,255,255,.46),rgba(225,240,238,.22) 55%,rgba(205,228,224,.30));border:1.5px solid rgba(120,170,160,.45);border-bottom:5px solid rgba(94,150,138,.5);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 0 rgba(255,255,255,.35),0 22px 34px -18px rgba(19,50,44,.42),0 6px 12px -8px rgba(19,50,44,.25);padding:6px 8px 8px;overflow:visible;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
  .cal-board::before{content:"";position:absolute;inset:0;border-radius:12px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.12) 28%,rgba(255,255,255,0) 42%,rgba(255,255,255,.22) 62%,rgba(255,255,255,0) 78%)}
  .cal-grid{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;transform-style:preserve-3d}
  .cal-dow{display:flex;justify-content:center;align-items:center;padding:2px 0 3px}
  .cal-dow svg{height:15px;width:auto;overflow:visible}
  .cal-dow path{fill:none;stroke:rgba(26,36,33,.5);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
- .cal-day{position:relative;height:42px;transform-style:preserve-3d}
+ .cal-day{position:relative;height:39px;transform-style:preserve-3d}
  .marker{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
  .marker path{fill:none;stroke:rgba(26,36,33,.46);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
  .cal-day.today .marker path{stroke:rgba(20,140,88,.82);stroke-width:2.4}
@@ -110,6 +110,64 @@ css
  .cal-day.has:hover .paper,.cal-day.has:focus-within .paper{transform:translate3d(0,calc(var(--i) * -17px),calc(var(--i) * 4px)) rotate(var(--r))}
  .paper:hover,.paper:focus-visible{filter:brightness(1.08);box-shadow:0 0 0 1.5px var(--ink),0 4px 8px rgba(0,0,0,.22);outline:none;z-index:5}
  @media(max-width:640px){.cal-day{height:36px}.cal-stack,.paper{width:24px}.paper{height:16px}.cal-stack{width:24px;margin-left:-12px}}
+ /* ===== full-year zoom-out (keyboard z only) ===== */
+ .cal-board{transition:transform 520ms cubic-bezier(0.22, 1, 0.36, 1),opacity 360ms ease}
+ .cal-scene.zoom-out .cal-board{animation:cal-zoom-out 560ms cubic-bezier(0.22, 1, 0.36, 1) both}
+ .cal-scene.zoom-in .cal-board{animation:cal-zoom-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both}
+  @keyframes cal-zoom-out{from{transform:rotateX(24deg) scale(2.1);opacity:0}to{transform:rotateX(24deg) scale(1);opacity:1}}
+  @keyframes cal-zoom-in{from{transform:rotateX(24deg) scale(.48);opacity:0}to{transform:rotateX(24deg) scale(1);opacity:1}}
+ .cal-year{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;transform-style:preserve-3d}
+ .cal-month{min-width:0;transform-style:preserve-3d}
+ .cal-month-name{font-size:11px;font-weight:700;font-style:italic;letter-spacing:.03em;color:rgba(26,36,33,.55);padding:0 2px 2px;line-height:1.2}
+ .cal-month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;transform-style:preserve-3d}
+ .cal-year .cal-day{height:19px;border:1.2px solid rgba(26,36,33,.34);border-radius:3px 2px 3px 2px}
+ .cal-year .cal-day:nth-child(3n){border-radius:2px 3px 2px 3px;border-color:rgba(26,36,33,.3)}
+ .cal-year .cal-day:nth-child(4n+1){border-color:rgba(26,36,33,.38)}
+ .cal-year .cal-day.blank{border-color:transparent}
+ .cal-year .cal-day.today{border:2px solid rgba(20,140,88,.88)}
+ .cal-year .cal-num{top:0;left:2px;font-size:6.5px;line-height:1.3;opacity:.8}
+ .cal-year .cal-stack{bottom:1px;width:13px;height:10px;margin-left:-6.5px}
+ .cal-year .cal-stack::before{left:-6px;right:-6px;bottom:-3px;top:-24px}
+ .cal-year .paper{width:13px;height:8px;border-radius:1px;transform:translate3d(0,calc(var(--i) * -1.2px),calc(var(--i) * 1.5px)) rotate(var(--r));box-shadow:0 .5px 0 rgba(0,0,0,.16),0 1px 2px rgba(19,50,44,.2)}
+ .cal-year .paper.neutral{border-width:.5px}
+ .cal-year .cal-day.has:hover .cal-stack,.cal-year .cal-day.has:focus-within .cal-stack{transform:translate3d(0,-3px,40px) rotateX(-14deg) scale(2.3)}
+ .cal-year .cal-day.has:hover .paper,.cal-year .cal-day.has:focus-within .paper{transform:translate3d(0,calc(var(--i) * -9px),calc(var(--i) * 3px)) rotate(var(--r))}
+ @media(max-width:640px){.cal-scene:has(.cal-year){padding:4px 6px 8px}.cal-year{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 10px}.cal-month-name{padding-bottom:1px}.cal-month-grid{gap:1px}.cal-year .cal-day{height:11px}.cal-year .cal-num{font-size:6px}.cal-year .cal-stack,.cal-year .paper{width:11px;margin-left:0}.cal-year .cal-stack{margin-left:-5.5px}.cal-month-name{font-size:10px}}
+ /* ===== calendar controls bar (1mo|3mo|12mo, color filters, live totals) ===== */
+ .cal-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 2px 4px;min-height:26px}
+ .cal-bar-left{display:inline-flex;align-items:center;gap:8px}
+ .cal-filters{display:inline-flex;align-items:center;gap:4px}
+ .cal-flt{display:inline-flex;align-items:center;justify-content:center;width:28px;height:22px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;padding:0;transition:opacity .15s,border-color .15s,transform .12s,background .15s}
+ .cal-flt:hover{border-color:rgba(26,36,33,.35);transform:translateY(-1px)}
+ .cal-flt.off{opacity:.3;background:transparent;border-style:dashed}
+ .cal-flt .flt-slip{display:block;width:14px;height:9px;border-radius:1.5px;transform:rotate(-4deg);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+ .cal-flt.flt-in .flt-slip{background:#16a34a}
+ .cal-flt.flt-out .flt-slip{background:#dc2626}
+ .cal-flt.flt-neu .flt-slip{background:#fffefb;border:1px solid #cfc9bc;box-shadow:0 1px 0 #d6d1c5}
+ .cal-bar .chart-stats{font-variant-numeric:tabular-nums;gap:10px}
+ .cal-quarter{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;transform-style:preserve-3d}
+ .cal-quarter .cal-month-name{font-size:12px;padding:0 2px 3px}
+ .cal-quarter .cal-dow-mini{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-bottom:2px}
+ .cal-quarter .cal-dow-mini span{text-align:center;font-size:8.5px;font-weight:700;font-style:italic;color:rgba(26,36,33,.42);line-height:1.1}
+ .cal-quarter .cal-month-grid{gap:3px}
+ .cal-quarter .cal-day{height:38px;border:1.4px solid rgba(26,36,33,.36);border-radius:4px 3px 4px 3px}
+ .cal-quarter .cal-day:nth-child(3n){border-radius:3px 4px 3px 4px;border-color:rgba(26,36,33,.32)}
+ .cal-quarter .cal-day:nth-child(4n+1){border-color:rgba(26,36,33,.42)}
+ .cal-quarter .cal-day.blank{border-color:transparent}
+ .cal-quarter .cal-day.today{border:2.2px solid rgba(20,140,88,.88)}
+ .cal-quarter .cal-num{top:1px;left:4px;font-size:8.5px;line-height:1.3;opacity:.78}
+ .cal-quarter .cal-stack{bottom:2px;width:20px;height:15px;margin-left:-10px}
+ .cal-quarter .cal-stack::before{left:-9px;right:-9px;bottom:-4px;top:-40px}
+ .cal-quarter .paper{width:20px;height:13px;border-radius:1.5px;transform:translate3d(0,calc(var(--i) * -1.8px),calc(var(--i) * 2.2px)) rotate(var(--r));box-shadow:0 .75px 0 rgba(0,0,0,.16),0 2px 3px rgba(19,50,44,.2)}
+ .cal-quarter .cal-day.has:hover .cal-stack,.cal-quarter .cal-day.has:focus-within .cal-stack{transform:translate3d(0,-3px,40px) rotateX(-14deg) scale(1.8)}
+ .cal-quarter .cal-day.has:hover .paper,.cal-quarter .cal-day.has:focus-within .paper{transform:translate3d(0,calc(var(--i) * -12px),calc(var(--i) * 3.5px)) rotate(var(--r))}
+ @media(max-width:640px){.cal-bar{gap:6px;margin-bottom:3px}.cal-bar .chart-stats{font-size:11px;gap:7px}.cal-quarter{grid-template-columns:1fr;gap:8px}.cal-quarter .cal-day{height:28px}.cal-quarter .cal-stack,.cal-quarter .paper{width:18px;margin-left:0}.cal-quarter .cal-stack{margin-left:-9px}.cal-quarter .paper{height:12px}}
+ /* ===== expected slips: billDue / incomeExpected (unsettled) ===== */
+ .paper.expected{border:1.5px dashed rgba(19,34,28,.6);opacity:.78;box-shadow:none;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 2px,rgba(255,255,255,0) 2px 5px)}
+ .paper.expected.neutral{border-style:dashed}
+ .cal-year .paper.expected{border-width:1px}
+ .tx-paper-badge.expected{border:2px dashed rgba(19,34,28,.55);opacity:.8;box-shadow:none}
+ .list-item.expected{border-style:dashed;background:transparent}
  .tx-detail{animation:tx-zoom .28s cubic-bezier(0.22, 1, 0.36, 1)}
  @keyframes tx-zoom{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
  .tx-paper-badge{width:54px;height:36px;border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.16),0 6px 12px rgba(0,0,0,.16);transform:rotate(-2deg);flex:none}
@@ -299,27 +357,27 @@ css
  .modal-card,.modal-card *{max-width:100%}
  .modal-card pre,.raw-tx{overflow-wrap:anywhere}
  @media(max-width:640px){.help-grid{grid-template-columns:1fr}.picto-mini{width:auto;height:30px}
-  .wrap{width:calc(100% - 20px)}
-  .topbar-inner{gap:8px}
-  .holder-btn{white-space:nowrap}
-  .top-total{white-space:nowrap}
-  .accounts-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
-  .chart-head{flex-wrap:wrap;gap:6px}
-  .range-pills{max-width:100%;flex-wrap:wrap}
-  .range-pills button{padding:2px 7px}
-  .modal{padding:10px}
-  .rank-table{font-size:9.5px}
-  .rank-table th,.rank-table td{padding:3px 2px}
-  .rank-table .bar{display:none}
-  .rank-table td.tier span{font-size:8.5px;white-space:normal}
-  .rank-you{margin-left:2px;padding:0 3px}}
+ .wrap{width:calc(100% - 20px)}
+ .topbar-inner{gap:8px}
+ .holder-btn{white-space:nowrap}
+ .top-total{white-space:nowrap}
+ .accounts-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+ .chart-head{flex-wrap:wrap;gap:6px}
+ .range-pills{max-width:100%;flex-wrap:wrap}
+ .range-pills button{padding:2px 7px}
+ .modal{padding:10px}
+ .rank-table{font-size:9.5px}
+ .rank-table th,.rank-table td{padding:3px 2px}
+ .rank-table .bar{display:none}
+ .rank-table td.tier span{font-size:8.5px;white-space:normal}
+ .rank-you{margin-left:2px;padding:0 3px}}
  @media(max-width:480px){.topbar-inner{gap:6px}.top-actions{gap:4px}.top-actions .ico-btn{width:30px;height:30px}.rank-btn{padding:5px 7px;font-size:12px}
-  .rank-table{table-layout:fixed;font-size:8.5px}
-  .rank-table th,.rank-table td{white-space:normal;overflow-wrap:anywhere;padding:3px 2px}
-  .rank-table th:nth-child(1),.rank-table td:nth-child(1){width:9%}
-  .rank-table th:nth-child(2),.rank-table td:nth-child(2){width:27%}
-  .rank-table th:nth-child(3),.rank-table td:nth-child(3){width:19%}
-  .rank-table .lvl{width:17px;height:17px;border-radius:5px}
+ .rank-table{table-layout:fixed;font-size:8.5px}
+ .rank-table th,.rank-table td{white-space:normal;overflow-wrap:anywhere;padding:3px 2px}
+ .rank-table th:nth-child(1),.rank-table td:nth-child(1){width:9%}
+ .rank-table th:nth-child(2),.rank-table td:nth-child(2){width:27%}
+ .rank-table th:nth-child(3),.rank-table td:nth-child(3){width:19%}
+ .rank-table .lvl{width:17px;height:17px;border-radius:5px}
   #modal-detail.wide .modal-body{padding:12px 10px}}
  @media(max-width:360px){.holder-btn{display:none}.topbar-inner{gap:6px}.holder-btn{padding:4px 2px}.accounts-grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}.top-total{font-size:13px}.range-pills button{padding:2px 5px;font-size:11px}}
 
@@ -944,10 +1002,12 @@ script
     else if (t.action === "depositMoney") { if (a && amt > 0) { a.balance = round2(a.balance + amt); log({ kind: "deposit", amount: amt, to: accountAddr(a, s.handle), note: t.note || ("Deposit · " + accountAddr(a, s.handle)) }); } }
     else if (t.action === "transferMoney") { const to = findAccountIn(s.accounts, t.to, s.handle); if (from && to && from !== to && from.currency === to.currency && amt > 0 && from.balance >= amt) { from.balance = round2(from.balance - amt); if (isOwnAccount(to, s.handle)) to.balance = round2(to.balance + amt); log({ kind: "transfer", amount: amt, from: accountAddr(from, s.handle), to: accountAddr(to, s.handle), note: t.note || accountAddr(to, s.handle) }); } }
     else if (t.action === "sendMoney") { const to = String(t.to || ""), dest = findAccountIn(s.accounts, to, s.handle); if (from && ADDR_RE.test(to) && amt > 0 && from.balance >= amt && (!dest || (dest !== from && dest.currency === from.currency))) { from.balance = round2(from.balance - amt); if (dest && isOwnAccount(dest, s.handle)) dest.balance = round2(dest.balance + amt); log({ kind: "send", amount: amt, from: accountAddr(from, s.handle), to, note: t.note || "" }); } }
+    else if (t.action === "billDue") { if (from && amt > 0) log({ kind: "bill", amount: amt, from: accountAddr(from, s.handle), to: String(t.to || ""), note: t.note || "" }); }
+    else if (t.action === "incomeExpected") { if (a && amt > 0) log({ kind: "income", amount: amt, to: accountAddr(a, s.handle), note: t.note || "" }); }
     else if (t.action === "requestMoney") { if (amt > 0) s.requests.push({ id: "r" + (++n.r), name: t.name || "Requester", amount: amt, note: t.note || "", status: "pending", createdAt: ts }); }
     else if (t.action === "approveRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending" && from && from.balance >= rq.amount) { from.balance = round2(from.balance - rq.amount); rq.status = "paid"; log({ kind: "request", amount: rq.amount, from: accountAddr(from, s.handle), note: "Paid " + rq.name + (rq.note ? " · " + rq.note : "") }); } }
     else if (t.action === "declineRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending") { rq.status = "declined"; log({ kind: "request", amount: 0, note: "Declined " + rq.name }); } }
-    s.slips = s.slips.slice(0, 200);
+    s.slips = s.slips.slice(0, 5000); // keep a full year of demo slips
    });
    return s;
   }
@@ -1213,11 +1273,20 @@ script
    if (t.kind === "send") return { icon: "↗", desc: "Sent to " + t.to + (t.note ? " · " + t.note : ""), sign: -1 };
    if (t.kind === "transfer") return { icon: "⇄", desc: "Transfer" + (t.note ? " · " + t.note : ""), sign: 0 };
    if (t.kind === "deposit") return { icon: "↓", desc: t.note || ("Deposit · " + accountName(t.to)), sign: 1 };
+   if (t.kind === "bill") return { icon: "◷", desc: "Bill due" + (t.to ? " · " + t.to : "") + (t.note ? " · " + t.note : ""), sign: -1 };
+   if (t.kind === "income") return { icon: "◷", desc: "Expected income" + (t.note ? " · " + t.note : " · " + accountName(t.to)), sign: 1 };
    if (t.kind === "request") return { icon: "!", desc: t.note || "Money request", sign: t.amount ? -1 : 0 };
    return { icon: "•", desc: t.note || t.kind, sign: 1 };
   }
   function timeAgo(ts) {
    const s = (Date.now() - ts) / 1000;
+   if (s < -60) {
+    const f = -s;
+    if (f < 3600) return "in " + Math.ceil(f / 60) + "m";
+    if (f < 86400) return "in " + Math.floor(f / 3600) + "h";
+    if (f < 7 * 86400) return "in " + Math.max(1, Math.round(f / 86400)) + "d";
+    return new Date(ts).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+   }
    if (s < 60) return "just now";
    if (s < 3600) return Math.floor(s / 60) + "m ago";
    if (s < 86400) return Math.floor(s / 3600) + "h ago";
@@ -1233,25 +1302,72 @@ script
   const shadeIdx = amt => amt < 50 ? 0 : amt < 250 ? 1 : amt < 1000 ? 2 : 3;
   const txShade = (sign, amt) => sign > 0 ? SHADE_IN[shadeIdx(amt)] : sign < 0 ? SHADE_OUT[shadeIdx(amt)] : "";
   let calPapers = [];
+  const CAL_RANGES = ["1mo", "3mo", "12mo"];
+  let calRange = "1mo", calZoomAnim = "";
+  const calFilter = { in: true, out: true, neu: true };
+  function setCalRange(next) {
+   if (!CAL_RANGES.includes(next) || calRange === next) return;
+   const prevIdx = CAL_RANGES.indexOf(calRange), nextIdx = CAL_RANGES.indexOf(next);
+   calRange = next;
+   calZoomAnim = nextIdx > prevIdx ? "zoom-out" : "zoom-in";
+   renderChart();
+  }
+  function cycleCalRange() {
+   setCalRange(CAL_RANGES[(CAL_RANGES.indexOf(calRange) + 1) % CAL_RANGES.length]);
+  }
+  function toggleCalFilter(cat) {
+   if (!(cat in calFilter)) return;
+   calFilter[cat] = !calFilter[cat];
+   calZoomAnim = "";
+   renderChart();
+  }
+  function slipCategory(sign) { return sign > 0 ? "in" : sign < 0 ? "out" : "neu"; }
+  function renderCalBar(inTotal, outTotal, count) {
+   const pills = CAL_RANGES.map(r => '<button type="button" class="' + (calRange === r ? "on" : "") + '" data-action="cal-range" data-range="' + r + '" aria-pressed="' + (calRange === r) + '">' + r + "</button>").join("");
+   const fltBtn = (cat, cls, tip) => '<button type="button" class="cal-flt ' + cls + (calFilter[cat] ? " on" : " off") + '" data-action="cal-filter" data-filter="' + cat + '" aria-pressed="' + calFilter[cat] + '" title="' + tip + '" aria-label="' + tip + '"><span class="flt-slip"></span></button>';
+   const inStr = inTotal > 0 ? "+" + formatMoney(inTotal, "USD") : "$0";
+   const outStr = outTotal > 0 ? "−" + formatMoney(outTotal, "USD") : "$0";
+   const cntStr = count + " " + (count === 1 ? "slip" : "slips");
+   return '<div class="cal-bar"><div class="cal-bar-left"><div class="range-pills" role="group" aria-label="Calendar range">' + pills + '</div><div class="cal-filters" role="group" aria-label="Filter slips">' + fltBtn("in", "flt-in", "Ins (deposits & expected income)") + fltBtn("out", "flt-out", "Outs (payments & bills due)") + fltBtn("neu", "flt-neu", "Neutrals (transfers)") + '</div></div><div class="chart-stats" aria-label="Totals in view"><span class="chart-in" id="cal-stat-in">' + esc(inStr) + '</span><span class="chart-out" id="cal-stat-out">' + esc(outStr) + '</span><span class="chart-cnt" id="cal-stat-cnt">' + esc(cntStr) + "</span></div></div>";
+  }
+  function collectCalSlips(winStart, winEnd) {
+   const byDay = {};
+   let inTotal = 0, outTotal = 0, count = 0;
+   state.slips.map((t, idx) => ({ t, idx })).sort((a, b) => a.t.ts - b.t.ts).forEach(o => {
+    const d = new Date(o.t.ts); d.setHours(0, 0, 0, 0);
+    if (d < winStart || d > winEnd) return;
+    const m = txMeta(o.t), amt = Math.abs(Number(o.t.amount) || 0), cat = slipCategory(m.sign);
+    if (!calFilter[cat]) return;
+    if (cat === "in") inTotal = round2(inTotal + amt);
+    else if (cat === "out") outTotal = round2(outTotal + amt);
+    count++;
+    (byDay[dayKey(d.getTime())] = byDay[dayKey(d.getTime())] || []).push({ t: o.t, idx: o.idx, sign: m.sign, amt, desc: m.desc });
+   });
+   return { byDay, inTotal, outTotal, count };
+  }
+  function renderPaperButtons(list) {
+   return list.map((e, i) => {
+    const pi = calPapers.push(e) - 1, rot = ((hashStr(e.t.id + "|" + e.idx) % 61) / 10 - 3).toFixed(1);
+    const shade = txShade(e.sign, e.amt);
+    return '<button type="button" class="paper' + (e.sign === 0 ? " neutral" : "") + (e.t.kind === "bill" || e.t.kind === "income" ? " expected" : "") + '" data-paper="' + pi + '" style="--i:' + i + ";--r:" + rot + "deg" + (shade ? ";background:" + shade : "") + '" aria-label="' + esc(e.desc) + '"></button>';
+   }).join("");
+  }
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   function renderChart() {
    const wrap = $("#chart-wrap");
    if (!wrap) return;
+   if (calRange === "3mo") return renderQuarterChart(wrap);
+   if (calRange === "12mo") return renderYearChart(wrap);
    const today = new Date(); today.setHours(0, 0, 0, 0);
    const startD = new Date(today); startD.setDate(startD.getDate() - 29);
    const endD = new Date(today); endD.setDate(endD.getDate() + 10);
-   const byDay = {};
    calPapers = [];
-   state.slips.map((t, idx) => ({ t, idx })).sort((a, b) => a.t.ts - b.t.ts).forEach(o => {
-    const d = new Date(o.t.ts); d.setHours(0, 0, 0, 0);
-    if (d < startD || d > endD) return;
-    const m = txMeta(o.t), amt = Math.abs(Number(o.t.amount) || 0);
-    (byDay[dayKey(d.getTime())] = byDay[dayKey(d.getTime())] || []).push({ t: o.t, idx: o.idx, sign: m.sign, amt, desc: m.desc });
-   });
+   const { byDay, inTotal, outTotal, count } = collectCalSlips(startD, endD);
    const gridStart = new Date(startD); gridStart.setDate(gridStart.getDate() - gridStart.getDay());
    const gridEnd = new Date(endD); gridEnd.setDate(gridEnd.getDate() + (6 - gridEnd.getDay()));
    const GLYPH = {
     S: "M11.5 3.2 C9.5 1.6, 4.6 1.8, 4.2 4.8 C3.9 7.4, 10.8 7.2, 11.2 10.4 C11.6 13.6, 5.4 14.6, 3.4 12.4",
-    u: "M4.2 5.6 C4 8.6, 3.8 11.2, 4.6 12.8 C5.6 14.6, 9.2 14.2, 10.4 11.6 L11 5.8 C10.8 8.8, 10.8 11.8, 11.8 13.4 C12.3 14.2, 13.2 14",
+    u: "M4.2 5.6 C4 8.6, 3.8 11.2, 4.6 12.8 C5.6 14.6, 9.2 14.2, 10.4 11.6 L11 5.8 C10.8 8.8, 10.8 11.8, 11.8 13.4 C12.3 14.2, 13.2 14, 14.4 12.4",
     n: "M4.2 5.8 C4 8.8, 4.1 11.6, 3.9 13.8 M4.4 8.4 C5.4 5.8, 9.6 5, 10.8 7.6 C11.4 9.4, 11 11.8, 11.3 13.9",
     M: "M2.6 13.8 C2.8 9.8, 3.2 5.6, 3.6 2.6 C5 5.8, 6.6 9.2, 7.8 11.4 C9.2 8.6, 10.6 5.4, 12.2 2.4 C12.4 6.2, 12.8 10.2, 13.2 13.9",
     o: "M7.6 5.6 C4.6 5.4, 3.4 8.4, 4.2 11.2 C5 13.9, 9.4 14.4, 10.8 11.6 C12 9, 10.8 5.8, 7.6 5.6",
@@ -1285,14 +1401,58 @@ script
     const inWin = d >= startD && d <= endD, k = dayKey(d.getTime()), list = inWin ? (byDay[k] || []) : [];
     const label = inWin && (d.getTime() === startD.getTime() || d.getDate() === 1) ? d.toLocaleDateString("en-US", { month: "short" }) + " " + d.getDate() : String(d.getDate());
     const marker = inWin ? '<svg class="marker" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="' + MARKERS[dayIdx++ % MARKERS.length] + '"/></svg>' : "";
-    const papers = list.map((e, i) => {
-     const pi = calPapers.push(e) - 1, rot = ((hashStr(e.t.id + "|" + e.idx) % 61) / 10 - 3).toFixed(1);
-     const shade = txShade(e.sign, e.amt);
-     return '<button type="button" class="paper' + (e.sign === 0 ? " neutral" : "") + '" data-paper="' + pi + '" style="--i:' + i + ";--r:" + rot + "deg" + (shade ? ";background:" + shade : "") + '" aria-label="' + esc(e.desc) + '"></button>';
-    }).join("");
+    const papers = renderPaperButtons(list);
     cells.push('<div class="cal-day' + (inWin ? "" : " out") + (inWin && d.getTime() === today.getTime() ? " today" : "") + (list.length ? " has" : "") + '">' + marker + (inWin ? '<span class="cal-num">' + esc(label) + "</span>" : "") + (papers ? '<div class="cal-stack">' + papers + "</div>" : "") + "</div>");
    }
-   wrap.innerHTML = '<div class="cal-scene"><div class="cal-board"><div class="cal-grid">' + cells.join("") + "</div></div></div>";
+   wrap.innerHTML = renderCalBar(inTotal, outTotal, count) + '<div class="cal-scene' + (calZoomAnim ? " " + calZoomAnim : "") + '" data-range="1mo"><div class="cal-board"><div class="cal-grid">' + cells.join("") + "</div></div></div>";
+   calZoomAnim = "";
+   hideChartTip();
+  }
+  // 3-month view: previous month, current month, and month ahead on the same glass table.
+  function renderQuarterChart(wrap) {
+   const today = new Date(); today.setHours(0, 0, 0, 0);
+   const winStart = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+   const winEnd = new Date(today.getFullYear(), today.getMonth() + 2, 0);
+   calPapers = [];
+   const { byDay, inTotal, outTotal, count } = collectCalSlips(winStart, winEnd);
+   const dowRow = '<div class="cal-dow-mini">' + ["S", "M", "T", "W", "T", "F", "S"].map(c => "<span>" + c + "</span>").join("") + "</div>";
+   const months = [-1, 0, 1].map(offset => {
+    const first = new Date(today.getFullYear(), today.getMonth() + offset, 1);
+    const yr = first.getFullYear(), mo = first.getMonth(), name = MONTHS[mo] + " " + yr;
+    const days = new Date(yr, mo + 1, 0).getDate();
+    const cells = [];
+    for (let b = 0; b < first.getDay(); b++) cells.push('<div class="cal-day blank"></div>');
+    for (let dd = 1; dd <= days; dd++) {
+     const d = new Date(yr, mo, dd), list = byDay[dayKey(d.getTime())] || [];
+     const papers = renderPaperButtons(list);
+     cells.push('<div class="cal-day' + (d.getTime() === today.getTime() ? " today" : "") + (list.length ? " has" : "") + '" title="' + name + " " + dd + '"><span class="cal-num">' + dd + "</span>" + (papers ? '<div class="cal-stack">' + papers + "</div>" : "") + "</div>");
+    }
+    return '<div class="cal-month" data-month="' + name + '"><div class="cal-month-name">' + name + "</div>" + dowRow + '<div class="cal-month-grid">' + cells.join("") + "</div></div>";
+   });
+   wrap.innerHTML = renderCalBar(inTotal, outTotal, count) + '<div class="cal-scene' + (calZoomAnim ? " " + calZoomAnim : "") + '" data-range="3mo"><div class="cal-board"><div class="cal-quarter">' + months.join("") + "</div></div></div>";
+   calZoomAnim = "";
+   hideChartTip();
+  }
+  // Full-year zoom-out: 12 mini-months (Jan-Dec) of the current year on the same glass table.
+  function renderYearChart(wrap) {
+   const today = new Date(); today.setHours(0, 0, 0, 0);
+   const year = today.getFullYear();
+   const winStart = new Date(year, 0, 1), winEnd = new Date(year, 11, 31);
+   calPapers = [];
+   const { byDay, inTotal, outTotal, count } = collectCalSlips(winStart, winEnd);
+   const months = MONTHS.map((name, mo) => {
+    const first = new Date(year, mo, 1), days = new Date(year, mo + 1, 0).getDate();
+    const cells = [];
+    for (let b = 0; b < first.getDay(); b++) cells.push('<div class="cal-day blank"></div>');
+    for (let dd = 1; dd <= days; dd++) {
+     const d = new Date(year, mo, dd), list = byDay[dayKey(d.getTime())] || [];
+     const papers = renderPaperButtons(list);
+     cells.push('<div class="cal-day' + (d.getTime() === today.getTime() ? " today" : "") + (list.length ? " has" : "") + '" title="' + name + " " + dd + '"><span class="cal-num">' + dd + "</span>" + (papers ? '<div class="cal-stack">' + papers + "</div>" : "") + "</div>");
+    }
+    return '<div class="cal-month" data-month="' + name + '"><div class="cal-month-name">' + name + '</div><div class="cal-month-grid">' + cells.join("") + "</div></div>";
+   });
+   wrap.innerHTML = renderCalBar(inTotal, outTotal, count) + '<div class="cal-scene' + (calZoomAnim ? " " + calZoomAnim : "") + '" data-range="12mo" data-year="' + year + '"><div class="cal-board"><div class="cal-year">' + months.join("") + "</div></div></div>";
+   calZoomAnim = "";
    hideChartTip();
   }
   // Floating tooltip for a paper slip.
@@ -1326,17 +1486,35 @@ script
    if (!t) return closeModals();
    const m = txMeta(t), cur = txCurrency(t), amt = Math.abs(Number(t.amount) || 0);
    const shade = txShade(m.sign, amt), sign = m.sign > 0 ? "+" : m.sign < 0 ? "−" : "";
-   const kindLabel = { deposit: "Deposit", transfer: "Transfer", send: "Send", request: "Request" }[t.kind] || t.kind;
+   const expected = t.kind === "bill" || t.kind === "income";
+   const kindLabel = { deposit: "Deposit", transfer: "Transfer", send: "Send", request: "Request", bill: "Bill due", income: "Expected income" }[t.kind] || t.kind;
    const src = fullLog()[Number(String(t.id || "").slice(1)) - 1];
    const raw = src ? serializeTx(src) : "";
    const kv = (k, v) => v ? '<span class="k">' + k + '</span><span class="v">' + esc(v) + "</span>" : "";
    $("#detail-title").textContent = kindLabel;
    $("#detail-body").innerHTML = '<div class="tx-detail" style="display:grid;gap:12px">' +
-    '<div class="tx-detail-hero"><span class="tx-paper-badge' + (m.sign === 0 ? " neutral" : "") + '"' + (shade ? ' style="background:' + shade + '"' : "") + '></span><div><div class="tx-detail-amt' + (m.sign > 0 ? " pos" : m.sign < 0 ? " neg" : "") + '">' + (amt ? sign + esc(formatMoney(amt, cur)) : "—") + '</div><div>' + esc(m.desc) + "</div></div></div>" +
-    '<div class="tx-kv">' + kv("When", new Date(t.ts).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })) + kv("From", t.from) + kv("To", t.to) + kv("Account", t.account) + "</div>" +
+    '<div class="tx-detail-hero"><span class="tx-paper-badge' + (m.sign === 0 ? " neutral" : "") + (expected ? " expected" : "") + '"' + (shade ? ' style="background:' + shade + '"' : "") + '></span><div><div class="tx-detail-amt' + (m.sign > 0 ? " pos" : m.sign < 0 ? " neg" : "") + '">' + (amt ? sign + esc(formatMoney(amt, cur)) : "—") + '</div><div>' + esc(m.desc) + "</div></div></div>" +
+    '<div class="tx-kv">' + kv(t.kind === "bill" ? "Due" : t.kind === "income" ? "Expected" : "When", new Date(t.ts).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })) + kv("From", t.from) + kv(t.kind === "bill" ? "Pay to" : "To", t.to) + kv("Account", t.account) + (expected ? kv("Status", "Expected · not settled yet") : "") + "</div>" +
     (raw ? '<pre class="tx-raw">' + esc(raw) + "</pre>" : "") +
-    '<div class="detail-actions"><a class="btn small" href="#slips">All slips</a></div></div>';
+     '<div class="detail-actions">' + (expected ? '<button type="button" class="btn primary small" data-action="settle-slip" data-slip="' + idx + '">' + (t.kind === "bill" ? "Mark paid" : "Mark received") + "</button>" : "") + '<a class="btn small" href="#slips">All slips</a></div></div>';
    openModal("detail", null, { path: "slip", arg: String(idx), key: "slip" });
+  }
+  // Settle an expected slip: turn its billDue into a sendMoney (or incomeExpected into a depositMoney) dated now.
+  function settleSlip(idx) {
+   const t = state.slips[idx];
+   if (!t || (t.kind !== "bill" && t.kind !== "income")) return;
+   if (t.kind === "bill") {
+    const fromAcct = getAccount(t.from);
+    if (!fromAcct || fromAcct.balance < Math.abs(Number(t.amount) || 0)) return toast("Not enough funds in " + (t.from || "account"));
+   }
+   const li = Number(String(t.id || "").slice(1)) - 1, all = fullLog(), src = all[li];
+   if (!src || (src.action !== "billDue" && src.action !== "incomeExpected")) return;
+   const settled = Object.assign({}, src, { action: src.action === "billDue" ? "sendMoney" : "depositMoney", time: formatHumanTime(nowSec()) });
+   if (overrideSeed || li >= seedLog(seedNow).length) txLog[overrideSeed ? li : li - seedLog(seedNow).length] = settled;
+   else { overrideSeed = true; txLog = all; txLog[li] = settled; }
+   refresh();
+   toast((t.kind === "bill" ? "Paid " : "Received ") + formatMoney(Math.abs(t.amount), txCurrency(t)) + (t.note ? " · " + t.note : ""));
+   closeAndClear();
   }
   function renderGreeting() {
    const el = $("#holder-name");
@@ -1778,8 +1956,8 @@ script
     return msg;
    }
   }
-  const VALID_ACTIONS = new Set(["createFile", "setName", "createAccount", "editAccount", "closeAccount", "addLink", "removeLink", "addAsset", "removeAsset", "addTag", "removeTag", "depositMoney", "transferMoney", "sendMoney", "requestMoney", "approveRequest", "declineRequest"]);
-  const AMOUNT_ACTIONS = new Set(["depositMoney", "transferMoney", "sendMoney", "requestMoney"]);
+  const VALID_ACTIONS = new Set(["createFile", "setName", "createAccount", "editAccount", "closeAccount", "addLink", "removeLink", "addAsset", "removeAsset", "addTag", "removeTag", "depositMoney", "transferMoney", "sendMoney", "billDue", "incomeExpected", "requestMoney", "approveRequest", "declineRequest"]);
+  const AMOUNT_ACTIONS = new Set(["depositMoney", "transferMoney", "sendMoney", "billDue", "incomeExpected", "requestMoney"]);
   const BINARY_EXT_RE = /\.(mp4|mov|m4v|mkv|avi|webm|wmv|flv|mp3|wav|m4a|flac|ogg|png|jpe?g|gif|webp|heic|svg|bmp|ico|pdf|zip|gz|tar|dmg|pkg|exe|app|docx?|xlsx?|pptx?)$/i;
   const MAX_TX_FILE_BYTES = 5 * 1024 * 1024;
   function showImportErrorModal(message, detail, showExample) {
@@ -2041,7 +2219,8 @@ script
     const m = txMeta(t);
     const cls = m.sign > 0 ? " pos" : (m.sign < 0 ? " neg" : "");
     const amt = m.sign === 0 ? "—" : (m.sign > 0 ? "+" : "−") + formatMoney(Math.abs(t.amount), txCurrency(t));
-    return '<div class="list-item"><div class="list-item-main"><div class="list-item-title">' + esc(m.desc) + '</div><div class="list-item-sub">' + timeAgo(t.ts) + '</div></div><div class="list-item-amt' + cls + '">' + amt + "</div></div>";
+    const exp = t.kind === "bill" || t.kind === "income";
+    return '<div class="list-item' + (exp ? " expected" : "") + '"><div class="list-item-main"><div class="list-item-title">' + esc(m.desc) + '</div><div class="list-item-sub">' + (exp ? "Expected · " : "") + timeAgo(t.ts) + '</div></div><div class="list-item-amt' + cls + '">' + amt + "</div></div>";
    }).join("") : empty(state.slips.length ? "No matching slips." : "No slips yet."));
   }
   function downloadLog() {
@@ -2258,6 +2437,9 @@ script
     if (action === "decline-request") { e.preventDefault(); return declineRequest(el.getAttribute("data-request")); }
     if (action === "close-account") { e.preventDefault(); el.style.display = "none"; const sl = $("#slide-close"); if (sl) sl.hidden = false; return; }
     if (action === "edit-name") { e.preventDefault(); return history.pushState(null, "", location.pathname + location.search + "#name"), route(); }
+    if (action === "settle-slip") { e.preventDefault(); return settleSlip(parseInt(el.getAttribute("data-slip"), 10)); }
+    if (action === "cal-range") { e.preventDefault(); return setCalRange(el.getAttribute("data-range")); }
+    if (action === "cal-filter") { e.preventDefault(); return toggleCalFilter(el.getAttribute("data-filter")); }
     if (action === "sort-done") { e.preventDefault(); return setSortMode(false); }
     if (action === "toast-undo") { e.preventDefault(); return runUndo(); }
     if (action === "create-file") { e.preventDefault(); return createNewFile(); }
@@ -2280,8 +2462,14 @@ script
    if (e.target.classList && e.target.classList.contains("modal")) closeAndClear();
   });
   document.addEventListener("keydown", e => {
-   if (e.key === "Escape") { if (sortMode && !document.querySelector(".modal.open")) return setSortMode(false); return closeAndClear(); }
+   if (e.key === "Escape") { if (sortMode && !document.querySelector(".modal.open")) return setSortMode(false); if (calRange !== "1mo" && !document.querySelector(".modal.open")) return setCalRange("1mo"); return closeAndClear(); }
    if (e.metaKey || e.ctrlKey || e.altKey) return;
+   if ((e.key === "z" || e.key === "Z") && !e.shiftKey && !document.querySelector(".modal.open")) {
+    const zt = e.target;
+    if (zt && (zt.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(zt.tagName))) return;
+    e.preventDefault();
+    return cycleCalRange();
+   }
    const t = e.target;
    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
    if (!view && (e.key === "Delete" || e.key === "Backspace") && t && t.matches && t.matches('a[data-drag-kind="account"]')) {

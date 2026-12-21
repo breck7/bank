@@ -3250,9 +3250,8 @@ account @davesdoors/xmoney
 amount 100.00
 note X creator payout · woodworking videos
 </script>
-<style>@import url("https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap");
-/* ===== tokens ===== */
-:root{--bg:#f1f0e9;--surface:#fffefb;--surface-2:#f8f7f1;--ink:#13221c;--muted:#6c7570;--icon:#7a827d;--line:#e3e3d8;--line-2:#d3d5c7;--accent:#16a34a;--accent-dark:#12803a;--accent-soft:#e2f5ec;--danger:#dc2626;--danger-soft:#fbe8e6;--radius:16px;--shadow:0 1px 2px rgba(19,34,28,.04),0 10px 24px -18px rgba(19,34,28,.28);--hand:"Patrick Hand","Bradley Hand","Chalkboard SE","Segoe Print",cursive;--mono:var(--hand);--serif:var(--hand);--sans:var(--hand);color-scheme:light}
+<style>/* ===== tokens ===== */
+:root{--bg:#f1f0e9;--surface:#fffefb;--surface-2:#f8f7f1;--ink:#13221c;--muted:#6c7570;--icon:#7a827d;--line:#e3e3d8;--line-2:#d3d5c7;--accent:#16a34a;--accent-dark:#12803a;--accent-soft:#e2f5ec;--danger:#dc2626;--danger-soft:#fbe8e6;--radius:16px;--shadow:0 1px 2px rgba(19,34,28,.04),0 10px 24px -18px rgba(19,34,28,.28);--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color-scheme:light}
 /* ===== base ===== */
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
@@ -3459,21 +3458,6 @@ html[data-theme="wood"] .cal-day.adj .cal-num{color:rgba(38,22,10,.36)}
 html[data-theme="wood"] .cal-year .cal-day,html[data-theme="wood"] .cal-quarter .cal-day{border-color:rgba(38,22,10,.4)}
 html[data-theme="wood"] .cal-year .cal-day.blank,html[data-theme="wood"] .cal-quarter .cal-day.blank{border-color:transparent}
 html[data-theme="wood"] .range-pills,html[data-theme="wood"] .cal-search-wrap,html[data-theme="wood"] .cal-flt{background:rgba(251,245,234,.82);border-color:rgba(154,114,72,.42);backdrop-filter:none;-webkit-backdrop-filter:none}
-/* ===== handwriting optical sizing across all themes ===== */
-body{font-size:15.5px;letter-spacing:.01em}
-.holder-btn{font-size:17px}
-.top-total{font-size:18px;letter-spacing:0}
-.picto-id{font-size:14px;letter-spacing:.01em}
-.picto-bal{font-size:13px;letter-spacing:0}
-.chart-stats{font-size:14.5px}
-.range-pills button{font-size:13.5px}
-.cal-search-wrap input{font-size:13.5px}
-.cal-board-title{font-size:14px}
-.cal-num{font-size:11px;font-style:normal}
-.cal-month-name{font-size:13px;font-style:normal}
-.cal-quarter .cal-num{font-size:10px}
-.cal-year .cal-num{font-size:7.5px}
-.tx-raw{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace}
 /* ===== paper theme (rough handmade rag paper) ===== */
 html[data-theme="paper"]{--bg:#efe9dc;--surface:#f8f4ea;--surface-2:#ece5d5;--ink:#1f1d1a;--muted:#686258;--icon:#4f4a42;--line:#cdc5b4;--line-2:#b5ab98;--accent:#15803d;--accent-dark:#14532d;--danger:#c22525}
 html[data-theme="paper"] body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 0%,#f5f0e5 0%,#efe9dc 60%,#e6dece 100%)}
@@ -3793,14 +3777,20 @@ main.stage,.chart-card,.topbar-inner{min-width:0;max-width:100%}
 <div id="toast" class="toast"></div>
 <script>(function () {
  "use strict";
- const THEME_KEY = "bankOfBreck.theme", THEMES = ["glass", "wood", "paper"];
+ const THEME_KEY = "bankOfBreck.theme", THEMES = ["wood", "glass", "paper"];
  function applyTheme(name, save) {
-  const t = THEMES.includes(name) ? name : "glass";
+  const t = THEMES.includes(name) ? name : "wood";
   document.documentElement.dataset.theme = t;
   if (save) { try { localStorage.setItem(THEME_KEY, t); } catch {} }
   return t;
  }
- applyTheme((() => { try { return localStorage.getItem(THEME_KEY); } catch { return "glass"; } })(), false);
+ function cycleTheme() {
+  const cur = document.documentElement.dataset.theme || "wood";
+  const next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
+  applyTheme(next, true);
+  toast(next[0].toUpperCase() + next.slice(1) + " theme");
+ }
+ applyTheme((() => { try { return localStorage.getItem(THEME_KEY); } catch { return "wood"; } })(), false);
  // ============================================================
  // Bank of Breck — a front-end-only bank.
  // All state is derived by replaying a ScrollSet history file of
@@ -5238,6 +5228,7 @@ main.stage,.chart-card,.topbar-inner{min-width:0;max-width:100%}
   { key: "f", label: "Slips file", hash: "#history" },
   { key: "k", label: "Rank", hash: "#rank" },
   { key: "o", label: "Sort accounts", fn: () => setSortMode(true) },
+  { key: "m", label: "Switch theme", fn: () => cycleTheme() },
   { key: "Shift+N", match: "N", label: "Create new file", fn: () => createNewFile() },
   { key: "Shift+D", match: "D", label: "Create from Demo", fn: () => createFromDemo() },
   { key: "?", label: "Help", hash: "#shortcuts" },
@@ -5628,11 +5619,7 @@ main.stage,.chart-card,.topbar-inner{min-width:0;max-width:100%}
    const mt = e.target;
    if (mt && (mt.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(mt.tagName))) return;
    e.preventDefault();
-   const cur = document.documentElement.dataset.theme || "glass";
-   const next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
-   applyTheme(next, true);
-   toast(next[0].toUpperCase() + next.slice(1) + " theme");
-   return;
+   return cycleTheme();
   }
   if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && view && view.key === "slip" && $("#modal-detail") && $("#modal-detail").classList.contains("open")) {
    const st = e.target;

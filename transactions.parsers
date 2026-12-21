@@ -8,7 +8,7 @@ abstractTxMeasureParser
 txActionParser
  cue action
  extends abstractTxMeasureParser
- description Transaction action: createFile, createAccount, editAccount, closeAccount, addLink, removeLink, addAsset, removeAsset, setName, depositMoney, transferMoney, sendMoney, collectInterest, createCard, cancelCard, applyLoan, loanReceived, loanRejected, payLoan, requestMoney, approveRequest, declineRequest
+ description Transaction action: createFile, createAccount, editAccount, closeAccount, addLink, removeLink, addAsset, removeAsset, addTag, removeTag, setName, depositMoney, transferMoney, sendMoney, collectInterest, createCard, cancelCard, applyLoan, loanReceived, loanRejected, payLoan, requestMoney, approveRequest, declineRequest
  float sortIndex 1
  boolean isMeasureRequired true
  boolean isConceptDelimiter true
@@ -110,6 +110,10 @@ txPublicKeyParser
  float sortIndex 2
 txPrivateKeyPhraseParser
  cue privateKeyPhrase
+ extends abstractTxMeasureParser
+ float sortIndex 2
+txTagParser
+ cue tag
  extends abstractTxMeasureParser
  float sortIndex 2
 inlineTextParser

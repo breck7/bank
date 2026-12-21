@@ -294,10 +294,11 @@ css
  .paper.dark-paper:nth-child(3n)::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cpath d='M3.6 5.6c2.4-.8 4.6.7 7.2-.1 2.8-.9 5.4.8 8.4-.1 1.8-.5 3.6.5 5.4-.1M3.2 10.2c2.8.7 5.6-.8 8.4.1 2.2.6 4.2-.6 6.2.1M15 14.7c2.2-.6 4.6.6 6.8-.2 1.8-.5 3.2.4 4.6-.1' fill='none' stroke='%23fffcf4' stroke-width='1.2' stroke-linecap='round' opacity='.58'/%3E%3C/svg%3E")}
  /* ===== photographed real handwritten slip viewer (#slip/<index>) ===== */
  #modal-detail.slip-mode{overflow:hidden}
- #modal-detail.slip-mode .modal-card{width:min(510px,100%);background:transparent;border:0;box-shadow:none;padding:0;overflow:visible}
+ #modal-detail.slip-mode .modal-card{width:min(640px,100%);background:transparent;border:0;box-shadow:none;padding:0;overflow:visible}
  #modal-detail.slip-mode .modal-head{display:none}
  #modal-detail.slip-mode .modal-body{padding:0;overflow:visible;display:block}
- .hw-stack{position:relative;margin:26px 30px 30px 18px;isolation:isolate}
+ .hw-viewer{display:flex;align-items:center;gap:14px}
+ .hw-stack{position:relative;flex:1 1 auto;min-width:0;margin:26px 22px 30px 12px;isolation:isolate}
  .hw-deck{position:absolute;inset:0;border-radius:4px;pointer-events:none;z-index:0;background:linear-gradient(162deg,#f3eee2,#e6dfcf);box-shadow:1px 1px 0 #d9d1bf,2px 2px 0 #cfc6b2,3px 3px 0 #d9d1bf,4px 4px 0 #cfc6b2,5px 6px 0 #d9d1bf,6px 7px 0 #cfc6b2,7px 8px 0 #d9d1bf,8px 9px 0 #c4bba7,8px 14px 22px rgba(10,8,5,.45)}
  .hw-under{position:absolute;inset:0;border-radius:4px 5px 4px 3px;overflow:hidden;pointer-events:none;padding:22px 26px 20px;transform:translate(var(--dx,0px),var(--dy,0px)) rotate(var(--dr,0deg));box-shadow:0 1px 1px rgba(0,0,0,.14),0 6px 14px -6px rgba(18,15,10,.4);transition:transform .3s cubic-bezier(.22,1,.36,1)}
  .hw-slip{position:relative;z-index:20;border-radius:4px 5px 4px 3px;padding:22px 26px 20px;min-height:210px;transform:rotate(-.65deg);box-shadow:0 1px 1px rgba(0,0,0,.14),0 10px 22px -8px rgba(18,15,10,.36),0 30px 60px -16px rgba(18,15,10,.48);overflow:hidden;color:#1b263b}
@@ -306,15 +307,12 @@ css
  .hw-slip.hw-pull-in{animation:hw-pull-in .34s cubic-bezier(.2,.8,.25,1) both}
  @keyframes hw-pull-in{0%{transform:translateX(125vw) translateY(-24px) rotate(14deg)}82%{transform:translateX(-6px) translateY(2px) rotate(-1.1deg)}100%{transform:translate(0,0) rotate(-.65deg)}}
  .hw-thrown{position:absolute!important;z-index:300!important;margin:0!important;pointer-events:none;animation:hw-throw-right .32s cubic-bezier(.45,.05,.75,.45) forwards!important}
- .hw-thrown .hw-close{display:none}
  @keyframes hw-throw-right{0%{transform:translate(0,0) rotate(-.65deg)}100%{transform:translateX(125vw) translateY(-28px) rotate(16deg)}}
  .hw-slip::before,.hw-under::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 18% 12%,rgba(255,255,255,.32),rgba(255,255,255,0) 58%),radial-gradient(ellipse at 85% 90%,rgba(62,48,28,.09),rgba(62,48,28,0) 62%)}
  .hw-slip.hw-in,.hw-under.hw-in{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23f)' opacity='0.075'/%3E%3C/svg%3E"),linear-gradient(162deg,#ecf7ef 0%,#e0f1e5 55%,#d5ebd9 100%);border:1px solid rgba(52,116,74,.32)}
  .hw-slip.hw-out,.hw-under.hw-out{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23f)' opacity='0.075'/%3E%3C/svg%3E"),linear-gradient(162deg,#fcf0ed 0%,#f7e3de 55%,#f1d6d0 100%);border:1px solid rgba(154,68,60,.3)}
  .hw-slip.hw-neu,.hw-under.hw-neu{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23f)' opacity='0.075'/%3E%3C/svg%3E"),linear-gradient(162deg,#fcf9f2 0%,#f5f0e4 55%,#ede6d6 100%);border:1px solid rgba(118,108,92,.34)}
  .hw-slip.hw-exp,.hw-under.hw-exp{border-style:dashed}
- .hw-close{position:absolute;top:6px;right:7px;z-index:4;width:24px;height:24px;border-radius:999px;display:grid;place-items:center;font-size:18px;line-height:1;color:rgba(60,50,40,.28);cursor:pointer;transition:background .12s,color .12s}
- .hw-close:hover{background:rgba(0,0,0,.06);color:rgba(30,30,30,.7)}
  .hw-scroll-lines{position:relative;z-index:2;display:grid;gap:3px;font-family:"Caveat","Bradley Hand","Segoe Print",cursive}
  .hw-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:2px 0}
  .hw-k{font-family:"Caveat","Bradley Hand","Segoe Print",cursive;font-size:24px;font-weight:500;line-height:1.1;color:#7c4a2d;user-select:all;min-width:74px}
@@ -324,11 +322,12 @@ css
  .hw-row.hw-first .hw-v{font-size:32px;font-weight:700;color:#1d3a6e}
  .hw-row:nth-child(2n) .hw-k{transform:rotate(-.5deg)}
  .hw-row:nth-child(3n) .hw-v{transform:rotate(.4deg)}
- .hw-controls{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:26px;position:relative;z-index:30}
- .hw-nav-btn{width:32px;height:32px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:15px;color:rgba(255,255,255,.85);cursor:pointer;transition:background .12s}
- .hw-nav-btn:hover{background:rgba(255,255,255,.24)}
+ .hw-controls{display:flex;align-items:center;justify-content:center;gap:10px;min-height:0;margin-top:4px;position:relative;z-index:30}
+ .hw-controls:empty{display:none}
+ .hw-nav-btn{flex:none;width:44px;height:44px;border-radius:999px;border:2px solid rgba(255,255,255,.92);background:rgba(17,24,20,.78);display:grid;place-items:center;font-size:22px;font-weight:700;line-height:1;color:#fff;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35),0 8px 20px -6px rgba(0,0,0,.45);transition:background .12s,transform .12s;position:relative;z-index:40}
+ .hw-nav-btn:hover{background:rgba(8,12,10,.92);transform:scale(1.06)}
  .hw-controls .btn.small{font-size:12px;padding:5px 10px}
- @media(max-width:480px){.hw-stack{margin:16px 16px 22px 8px}.hw-slip,.hw-under{padding:16px 16px 15px;min-height:180px}.hw-k{font-size:21px;min-width:62px}.hw-v{font-size:22px}.hw-row.hw-first .hw-v{font-size:28px}}
+ @media(max-width:480px){.hw-viewer{gap:6px}.hw-nav-btn{width:36px;height:36px;font-size:19px}.hw-stack{margin:16px 10px 22px 4px}.hw-slip,.hw-under{padding:16px 16px 15px;min-height:180px}.hw-k{font-size:21px;min-width:62px}.hw-v{font-size:22px}.hw-row.hw-first .hw-v{font-size:28px}}
  .tx-detail{animation:tx-zoom .28s cubic-bezier(0.22, 1, 0.36, 1)}
  @keyframes tx-zoom{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
  .tx-paper-badge{width:54px;height:36px;border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.16),0 6px 12px rgba(0,0,0,.16);transform:rotate(-2deg);flex:none}
@@ -372,11 +371,6 @@ css
  .drag-wire .wire-pill{display:none}
  .drag-wire.locked .wire-pill,.drag-wire.unlinked .wire-pill{display:block}
  @keyframes wire-flow{to{stroke-dashoffset:-14}}
- .tx-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
- .tx-stat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border-radius:10px;background:var(--surface-2);min-width:0}
- .tx-stat b{font-family:var(--mono);font-size:15px;font-weight:700}
- .tx-stat span{font-size:10.5px;font-weight:600;color:var(--muted)}
- #tx-search{width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);font:inherit;font-size:13px}
  .chart-tip .tip-amt{font-family:var(--mono);font-weight:700;text-align:right}
  .chart-tip .tip-amt.pos{color:#4ade80}
  .chart-tip .tip-amt.neg{color:#f87171}
@@ -1437,10 +1431,8 @@ script
    const el = $("#sec-strip");
    if (!el) return;
    const pendingReq = state.requests.filter(r => r.status === "pending").length;
-   const txCount = state.slips.length;
    const items = [
-    { href: "#requests", icon: "request", label: "Requests", badge: pendingReq || "", alert: pendingReq > 0 },
-    { href: "#slips", icon: "activity", label: "Slips", badge: txCount || "", alert: false }
+    { href: "#requests", icon: "request", label: "Requests", badge: pendingReq || "", alert: pendingReq > 0 }
    ];
    el.innerHTML = items.map(it =>
     '<a class="picto-mini" href="' + it.href + '" title="' + it.label + '" aria-label="' + it.label + '">' +
@@ -1522,6 +1514,36 @@ script
    calSlideDir = 0;
    renderChart();
   }
+  // "View slips" on an account: close the account modal, filter the calendar to that account, and zoom to fit all its slips.
+  function showAccountSlips(addr) {
+   const q = String(addr || "").trim();
+   if (!q) return;
+   closeAndClear();
+   calQuery = q;
+   const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
+   const hits = state.slips.filter(t => { const m = txMeta(t); return calFilter[slipCategory(m.sign)] && slipMatchesQuery(t, m, tokens); });
+   if (hits.length) {
+    let lo = hits[0].ts, hi = hits[0].ts;
+    hits.forEach(t => { if (t.ts < lo) lo = t.ts; if (t.ts > hi) hi = t.ts; });
+    const a = new Date(lo), b = new Date(hi);
+    const span = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth());
+    if (span <= 0) { calRange = "1mo"; calYear = a.getFullYear(); calMonth = a.getMonth(); }
+    else if (span <= 2) { const c = new Date(a.getFullYear(), a.getMonth() + 1, 1); calRange = "3mo"; calYear = c.getFullYear(); calMonth = c.getMonth(); }
+    else {
+     calRange = "12mo";
+     const perYear = {};
+     hits.forEach(t => { const y = new Date(t.ts).getFullYear(); perYear[y] = (perYear[y] || 0) + 1; });
+     let best = b.getFullYear();
+     Object.keys(perYear).forEach(y => { if (perYear[y] > (perYear[best] || 0)) best = Number(y); });
+     calYear = best;
+    }
+   } else calRange = "1mo";
+   calZoomAnim = "";
+   calSlideDir = 0;
+   const inp = $("#cal-search");
+   if (inp) inp.value = calQuery;
+   renderChart();
+  }
   function slipCategory(sign) { return sign > 0 ? "in" : sign < 0 ? "out" : "neu"; }
   function slipMatchesQuery(t, m, tokens) {
    if (!tokens.length) return true;
@@ -1578,7 +1600,7 @@ script
   }
   function collectCalSlips(winStart, winEnd) {
    const byDay = {};
-   const tokens = calQuery.trim().toLowerCase().split(/s+/).filter(Boolean);
+   const tokens = calQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
    let inTotal = 0, outTotal = 0, count = 0;
    state.slips.map((t, idx) => ({ t, idx })).sort((a, b) => a.t.ts - b.t.ts).forEach(o => {
     const d = new Date(o.t.ts); d.setHours(0, 0, 0, 0);
@@ -1845,15 +1867,16 @@ script
    if (dir > 0 && modal.classList.contains("slip-mode")) {
     const top = modal.querySelector(".hw-slip.hw-top");
     if (top) {
-     const mr = modal.getBoundingClientRect(), r = top.getBoundingClientRect();
+     let lx = 0, ly = 0, node = top;
+     while (node && node !== modal) { lx += node.offsetLeft; ly += node.offsetTop; node = node.offsetParent; }
      thrown = top.cloneNode(true);
      thrown.classList.remove("hw-top", "hw-enter", "hw-pull-in");
      thrown.classList.add("hw-thrown");
      thrown.setAttribute("aria-hidden", "true");
-     thrown.style.left = (r.left - mr.left + modal.scrollLeft) + "px";
-     thrown.style.top = (r.top - mr.top + modal.scrollTop) + "px";
-     thrown.style.width = r.width + "px";
-     thrown.style.height = r.height + "px";
+     thrown.style.left = (lx + modal.clientLeft) + "px";
+     thrown.style.top = (ly + modal.clientTop) + "px";
+     thrown.style.width = top.offsetWidth + "px";
+     thrown.style.height = top.offsetHeight + "px";
     }
    }
    const expected = t.kind === "bill" || t.kind === "income";
@@ -1868,12 +1891,11 @@ script
    const deck = remain > HW_FAN.length ? '<div class="hw-deck" aria-hidden="true" style="transform:translate(' + (26 + Math.min(6, remain / 40)) + 'px,' + (28 + Math.min(6, remain / 40)) + 'px) rotate(1.2deg)"></div>' : "";
    const topCls = dir < 0 ? " hw-pull-in" : dir > 0 ? "" : " hw-enter";
    $("#detail-title").textContent = "Slip";
-   $("#detail-body").innerHTML = '<div class="hw-stack" data-slip="' + idx + '">' + deck + under +
+   $("#detail-body").innerHTML = '<div class="hw-viewer"><button type="button" class="hw-nav-btn hw-prev" data-action="slip-prev" title="Previous slip (←)" aria-label="Previous slip">←</button><div class="hw-stack" data-slip="' + idx + '">' + deck + under +
     '<div class="hw-slip hw-top ' + slipStock(t) + topCls + '">' +
-    '<button type="button" class="hw-close" data-action="close" aria-label="Close">×</button>' +
     '<div class="hw-scroll-lines">' + slipLinesHtml(t) + "</div></div></div>" +
-    '<div class="hw-controls"><div class="hw-nav"><button type="button" class="hw-nav-btn" data-action="slip-prev" title="Previous slip (←)" aria-label="Previous slip">←</button> <button type="button" class="hw-nav-btn" data-action="slip-next" title="Next slip (→)" aria-label="Next slip">→</button></div>' +
-    (expected ? '<button type="button" class="btn primary small" data-action="settle-slip" data-slip="' + idx + '">' + (t.kind === "bill" ? "Mark paid" : "Mark received") + "</button>" : "") + "</div>";
+    '<button type="button" class="hw-nav-btn hw-next" data-action="slip-next" title="Next slip (→)" aria-label="Next slip">→</button></div>' +
+    (expected ? '<div class="hw-controls"><button type="button" class="btn primary small" data-action="settle-slip" data-slip="' + idx + '">' + (t.kind === "bill" ? "Mark paid" : "Mark received") + "</button></div>" : "");
    openModal("detail", null, { path: "slip", arg: String(idx), key: "slip" });
    modal.classList.add("slip-mode");
    if (thrown) {
@@ -1985,7 +2007,6 @@ script
    "send": { to: "send-to", from: "send-from", amount: "send-amount", note: "send-note" },
    "deposit": { account: "deposit-account", amount: "deposit-amount" },
    "new-request": { name: "request-name", amount: "request-amount", note: "request-note" },
-   "slips": { q: "tx-search" }
   };
   let view = null, viewDefaults = {};
   const snapshot = key => { const out = {}, f = FIELDS[key] || {}; Object.keys(f).forEach(k => { out[k] = val(f[k]); }); return out; };
@@ -2120,8 +2141,8 @@ script
     ).join("") + '</div>' : "") +
     '<form class="detail-inline" data-form="add-asset" data-account="' + esc(addr) + '"><input id="asset-id" data-id-pattern="nospace" type="text" placeholder="breck.lol" aria-label="Asset ID"><input id="asset-value" type="number" min="0" step="0.01" placeholder="Value" aria-label="Asset value"><button type="submit" class="btn small">+ Add</button></form></div>' : "";
    const actionsHtml = own
-    ? '<div class="detail-actions"><a class="btn small" href="#transfer?from=' + enc(addr) + '">Transfer out</a><a class="btn small" href="#deposit?account=' + enc(addr) + '">Add money</a><a class="btn small" href="#slips?q=' + enc(addr) + '">View slips</a><button class="btn ghost small" data-action="close-account" data-account="' + esc(addr) + '">Close account</button></div>'
-    : '<div class="detail-actions"><a class="btn small" href="#send?to=' + enc(addr) + '">Send money</a><a class="btn small" href="#slips?q=' + enc(addr) + '">View slips</a><button class="btn ghost small" data-action="close-account" data-account="' + esc(addr) + '">Close account</button></div>';
+    ? '<div class="detail-actions"><a class="btn small" href="#transfer?from=' + enc(addr) + '">Transfer out</a><a class="btn small" href="#deposit?account=' + enc(addr) + '">Add money</a><button type="button" class="btn small" data-action="view-account-slips" data-account="' + esc(addr) + '">View slips</button><button class="btn ghost small" data-action="close-account" data-account="' + esc(addr) + '">Close account</button></div>'
+    : '<div class="detail-actions"><a class="btn small" href="#send?to=' + enc(addr) + '">Send money</a><button type="button" class="btn small" data-action="view-account-slips" data-account="' + esc(addr) + '">View slips</button><button class="btn ghost small" data-action="close-account" data-account="' + esc(addr) + '">Close account</button></div>';
    $("#detail-body").innerHTML = (iconPickFor === addr ? iconPickHtml(a) : "") + heroHtml + tagsHtml + assetsHtml + actionsHtml +
     '<div class="slide-close" id="slide-close" data-account="' + esc(addr) + '" hidden><span class="slide-fill"></span><span class="slide-label">Slide to confirm</span><span class="slide-thumb">→</span></div>';
    openModal("detail", null, { path: "account", arg: addr, key: "account" });
@@ -2600,40 +2621,6 @@ script
    $("#detail-body").innerHTML = body + '<div class="detail-actions"><a class="btn primary small" href="#new-request">New request</a></div>';
    openModal("detail", null, { path: "requests", arg: "", key: "requests" });
   }
-  function openSlipsModal(q) {
-   q = q || "";
-   $("#detail-title").textContent = "Slips";
-   $("#detail-body").innerHTML = '<input id="tx-search" type="search" placeholder="Filter slips…" value="" autocomplete="off"><div class="tx-stats" id="tx-stats"></div><div id="tx-list" style="display:grid;gap:8px;max-height:55vh;overflow:auto;margin-top:8px"></div>';
-   renderTxList(q);
-   openModal("detail", null, { path: "slips", arg: "", key: "slips" });
-   $("#tx-search").value = q;
-   syncUrl();
-  }
-  const compactUsd = n => { n = Math.abs(Number(n) || 0); const u = [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "K"]]; for (const [v, sfx] of u) { if (n >= v) { const x = n / v; return "$" + (x >= 100 ? Math.round(x) : Math.round(x * 10) / 10) + sfx; } } return "$" + (n >= 100 || Number.isInteger(n) ? Math.round(n) : Math.round(n * 100) / 100); };
-  const localDayNum = ts => { const d = new Date(ts); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); };
-  function renderTxStats(rows) {
-   const el = $("#tx-stats");
-   if (!el) return;
-   const days = rows.length ? Math.max.apply(null, rows.map(t => localDayNum(t.ts))) - Math.min.apply(null, rows.map(t => localDayNum(t.ts))) + 1 : 0;
-   const total = rows.reduce((sum, t) => sum + (isFiat(txCurrency(t)) ? Math.abs(Number(t.amount) || 0) : 0), 0);
-   const stat = (v, label) => '<div class="tx-stat"><b>' + v + '</b><span>' + label + '</span></div>';
-   el.innerHTML = stat(rows.length.toLocaleString("en-US"), "Slips") + stat(days.toLocaleString("en-US"), "Days") + stat(compactUsd(total), "Total");
-  }
-  function renderTxList(q) {
-   const list = $("#tx-list");
-   if (!list) return;
-   q = String(q || "").trim().toLowerCase();
-   const hit = s => { s = String(s || "").toLowerCase(); let i = s.indexOf(q); while (q.startsWith("@") && i >= 0) { const c = s[i + q.length]; if (!c || !/[a-z0-9]/.test(c)) return true; i = s.indexOf(q, i + 1); } return !q.startsWith("@") && i >= 0; };
-   const rows = state.slips.filter(t => !q || [t.from, t.to, t.account, txMeta(t).desc, t.note, t.amount, t.kind, formatHumanTime(t.ts)].some(hit));
-   renderTxStats(rows);
-   list.innerHTML = (q ? '<div class="muted" style="font-size:12px">' + rows.length + " of " + state.slips.length + "</div>" : "") + (rows.length ? rows.map(t => {
-    const m = txMeta(t);
-    const cls = m.sign > 0 ? " pos" : (m.sign < 0 ? " neg" : "");
-    const amt = m.sign === 0 ? "—" : (m.sign > 0 ? "+" : "−") + formatMoney(Math.abs(t.amount), txCurrency(t));
-    const exp = t.kind === "bill" || t.kind === "income";
-    return '<div class="list-item' + (exp ? " expected" : "") + '"><div class="list-item-main"><div class="list-item-title">' + esc(m.desc) + '</div><div class="list-item-sub">' + (exp ? "Expected · " : "") + timeAgo(t.ts) + '</div></div><div class="list-item-amt' + cls + '">' + amt + "</div></div>";
-   }).join("") : empty(state.slips.length ? "No matching slips." : "No slips yet."));
-  }
   function downloadLog() {
    const url = URL.createObjectURL(new Blob([logToText(fullLog())], { type: "text/plain" }));
    const link = document.createElement("a");
@@ -2708,7 +2695,7 @@ script
    const p = r.path === "" ? "dashboard" : r.path;
    if (p === "dashboard" || p === "accounts") { closeModals(); return; }
    if (p === "requests") return openRequestsModal();
-   if (p === "slips") return openSlipsModal(r.params.q);
+   if (p === "slips") { closeModals(); clearHash(); if (r.params.q) showAccountSlips(r.params.q); return; }
    if (p === "slip") return openSlipDetail(r.arg);
    if (p === "links") return openLinksModal();
    if (p === "new-account") return createAccountNow();
@@ -2853,6 +2840,7 @@ script
     if (action === "slip-next") { e.preventDefault(); return stepSlip(1); }
     if (action === "cal-range") { e.preventDefault(); return setCalRange(el.getAttribute("data-range")); }
     if (action === "cal-filter") { e.preventDefault(); return toggleCalFilter(el.getAttribute("data-filter")); }
+    if (action === "view-account-slips") { e.preventDefault(); return showAccountSlips(el.getAttribute("data-account")); }
     if (action === "cal-search-clear") { e.preventDefault(); const si = $("#cal-search"); if (si) { si.value = ""; si.focus(); } setCalQuery(""); return; }
     if (action === "sort-done") { e.preventDefault(); return setSortMode(false); }
     if (action === "toast-undo") { e.preventDefault(); return runUndo(); }
@@ -2925,7 +2913,6 @@ script
    e.preventDefault();
    runShortcut(sc);
   });
-  document.addEventListener("input", e => { if (e.target && e.target.id === "tx-search") { renderTxList(e.target.value); syncUrl(); } });
   // ===== Slide to confirm (close account) =====
   let slide = null;
   const slideMax = el => el.clientWidth - 38;

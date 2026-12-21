@@ -176,7 +176,7 @@ css
  .picto-mini .mini-badge{font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--muted);margin-left:1px}
  .picto-mini .mini-badge.alert{color:var(--danger)}
  @media(max-width:1100px){.sec-strip .mini-lbl{display:none}.picto-mini{padding:0 7px;gap:3px}.topbar-inner{gap:8px}}
- @media(max-width:480px){.topbar .interest-chip{display:none}.sec-strip{gap:3px}.picto-mini{padding:0 6px}.holder-btn{max-width:96px;overflow:hidden;text-overflow:ellipsis}}
+ @media(max-width:480px){.topbar .interest-chip{display:none}.topbar .holder-btn{display:none}.top-actions{gap:3px}.picto-mini{position:relative;padding:0 4px;gap:0}.sec-strip{gap:2px}.topbar .wrap{width:calc(100% - 12px)}.picto-mini .mini-badge{position:absolute;top:-4px;right:-3px;margin:0;font-size:9px;line-height:1;padding:1px 3px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}.rank-btn{width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:0}.rank-btn .rank-lbl{display:none}.rank-btn::before{content:'';width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M8%204h8v5a4%204%200%200%201-8%200V4z%27/%3E%3Cpath%20d%3D%27M8%206H5.5a2.5%202.5%200%200%200%202.5%204M16%206h2.5a2.5%202.5%200%200%201-2.5%204M12%2013v4M9%2020h6%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M8%204h8v5a4%204%200%200%201-8%200V4z%27/%3E%3Cpath%20d%3D%27M8%206H5.5a2.5%202.5%200%200%200%202.5%204M16%206h2.5a2.5%202.5%200%200%201-2.5%204M12%2013v4M9%2020h6%27/%3E%3C/svg%3E") center/contain no-repeat}}
  /* ===== modal & detail ===== */
  .modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(19,34,28,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
  .modal.open{display:flex;animation:fade .15s ease}
@@ -358,8 +358,10 @@ header
    div
     addClass sec-strip
     id sec-strip
-   a Rank
+   a
     class btn small rank-btn
+    span Rank
+     addClass rank-lbl
     id btn-rank
     href #rank
     title Rank (k)
@@ -1435,16 +1437,17 @@ script
    if (!wrap) return;
    const today = new Date(); today.setHours(0, 0, 0, 0);
    const startD = new Date(today); startD.setDate(startD.getDate() - 29);
+   const endD = new Date(today); endD.setDate(endD.getDate() + 10);
    const byDay = {};
    calPapers = [];
    state.slips.map((t, idx) => ({ t, idx })).sort((a, b) => a.t.ts - b.t.ts).forEach(o => {
     const d = new Date(o.t.ts); d.setHours(0, 0, 0, 0);
-    if (d < startD || d > today) return;
+    if (d < startD || d > endD) return;
     const m = txMeta(o.t), amt = Math.abs(Number(o.t.amount) || 0);
     (byDay[dayKey(d.getTime())] = byDay[dayKey(d.getTime())] || []).push({ t: o.t, idx: o.idx, sign: m.sign, amt, desc: m.desc });
    });
    const gridStart = new Date(startD); gridStart.setDate(gridStart.getDate() - gridStart.getDay());
-   const gridEnd = new Date(today); gridEnd.setDate(gridEnd.getDate() + (6 - gridEnd.getDay()));
+   const gridEnd = new Date(endD); gridEnd.setDate(gridEnd.getDate() + (6 - gridEnd.getDay()));
    const GLYPH = {
     S: "M11.5 3.2 C9.5 1.6, 4.6 1.8, 4.2 4.8 C3.9 7.4, 10.8 7.2, 11.2 10.4 C11.6 13.6, 5.4 14.6, 3.4 12.4",
     u: "M4.2 5.6 C4 8.6, 3.8 11.2, 4.6 12.8 C5.6 14.6, 9.2 14.2, 10.4 11.6 L11 5.8 C10.8 8.8, 10.8 11.8, 11.8 13.4 C12.3 14.2, 13.2 14",
@@ -1457,13 +1460,16 @@ script
     h: "M4.4 2.2 C4.2 6.2, 4 10.2, 4.1 13.9 M4.3 8.6 C5.4 5.8, 9.8 5.2, 10.8 7.8 C11.3 9.6, 10.9 11.8, 11.2 13.9",
     F: "M4.2 13.9 C4.2 10, 4.4 6, 4.6 2.8 C7.4 2.4, 10.4 2.6, 12.8 2.9 M4.5 8 C6.6 7.8, 9 7.8, 11 8",
     r: "M4.4 5.8 C4.2 8.6, 4.1 11.4, 4.2 13.9 M4.5 8.6 C5.4 6.2, 8.2 5.2, 10.6 6.2",
+    d: "M11.2 2.2 C11 6.2, 10.8 10.2, 10.9 13.8 M10.8 7.2 C9.6 5.2, 5.6 5.4, 4.4 8.4 C3.4 11.2, 5.4 14.4, 8.2 13.8 C9.8 13.4, 10.6 12.2, 10.9 11",
+    i: "M7.4 6 C7.2 8.6, 7.1 11.4, 7.4 13.9 M7.6 2.8 L7.7 3",
+    t: "M7.8 2.6 C7.6 6.2, 7.4 10.4, 7.8 12.8 C8 14, 9.4 14.2, 10.8 13.4 M4.2 6.2 C6.4 5.9, 9 5.9, 11.4 6",
     a: "M10.6 6.2 C8.6 4.8, 4.8 5.8, 4.2 8.8 C3.6 11.8, 6 14.4, 8.6 13.6 C10.2 13, 10.8 11.4, 10.8 9.8 L11 6 C10.9 8.8, 10.8 11.6, 11.6 13.8"
    };
    const DOW_TILT = [-1.6, 1.2, -0.6, 1.8, -1.1, 0.7, -1.9];
    const cells = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d, di) => {
     let x = 0;
     const paths = d.split("").map(ch => { const g = '<path d="' + GLYPH[ch] + '" transform="translate(' + x + ' 0)"/>'; x += ch === "M" || ch === "W" ? 15 : 13.5; return g; }).join("");
-    return '<div class="cal-dow" role="img" aria-label="' + d + '"><svg viewBox="0 0 ' + x + ' 17" style="rotate:' + DOW_TILT[di] + 'deg" aria-hidden="true">' + paths + "</svg></div>";
+    return '<div class="cal-dow" role="img" aria-label="' + d + '"><svg viewBox="-1 -1 ' + (x + 2) + ' 19" style="rotate:' + DOW_TILT[di] + 'deg" aria-hidden="true">' + paths + "</svg></div>";
    });
    const MARKERS = [
     "M4 6 C 30 3, 66 5, 96 4 C 98 30, 97 64, 98 95 C 66 98, 32 96, 3 97 C 2 66, 4 34, 2 7 C 14 6, 26 5, 38 5",
@@ -1475,7 +1481,7 @@ script
    ];
    let dayIdx = 0;
    for (const d = new Date(gridStart); d <= gridEnd; d.setDate(d.getDate() + 1)) {
-    const inWin = d >= startD && d <= today, k = dayKey(d.getTime()), list = inWin ? (byDay[k] || []) : [];
+    const inWin = d >= startD && d <= endD, k = dayKey(d.getTime()), list = inWin ? (byDay[k] || []) : [];
     const label = inWin && (d.getTime() === startD.getTime() || d.getDate() === 1) ? d.toLocaleDateString("en-US", { month: "short" }) + " " + d.getDate() : String(d.getDate());
     const marker = inWin ? '<svg class="marker" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="' + MARKERS[dayIdx++ % MARKERS.length] + '"/></svg>' : "";
     const papers = list.map((e, i) => {

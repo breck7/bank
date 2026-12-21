@@ -148,6 +148,9 @@ css
  .field label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
  .field input,.field select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);transition:border-color .15s,box-shadow .15s}
  .field input:focus,.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+ .amount-label{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+ .amount-max{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--accent-dark);padding:0 2px;line-height:1}
+ .amount-max:hover{color:var(--accent);text-decoration:underline}
  .modal-actions{display:flex;gap:8px;justify-content:flex-end;padding:0 18px 16px}
  .modal-actions.inline{padding:0;justify-content:flex-start}
  /* ===== rank ===== */
@@ -445,8 +448,16 @@ div
       id transfer-to
     div
      addClass field
-     label Amount
-      for transfer-amount
+     div
+      addClass amount-label
+      label Amount
+       for transfer-amount
+      button Max
+       class amount-max
+       type button
+       data-action amount-max
+       data-amount transfer-amount
+       aria-label Fill maximum amount
      input
       id transfer-amount
       type number
@@ -505,8 +516,16 @@ div
       id send-from
     div
      addClass field
-     label Amount
-      for send-amount
+     div
+      addClass amount-label
+      label Amount
+       for send-amount
+      button Max
+       class amount-max
+       type button
+       data-action amount-max
+       data-amount send-amount
+       aria-label Fill maximum amount
      input
       id send-amount
       type number
@@ -1472,7 +1491,9 @@ script
    const el = $("#holder-name");
    if (!el) return;
    const name = (state.holder || "").trim();
-   el.textContent = name || "Bank of Breck";
+   const bank = !name ? "Bank of Breck" : (/^bank of\s+/i.test(name) ? name : "Bank of " + name);
+   el.textContent = bank;
+   document.title = bank;
   }
   function renderTopIcons() {
    const fh = $("#btn-history"), hh = $("#btn-help");
@@ -1608,8 +1629,29 @@ script
     '<div class="progress"><span style="width:' + pct + '%"></span></div>' +
     (l.status === "paid"
      ? '<div class="paid-note">This loan is paid off. Nice work.</div><div class="modal-actions inline"><button class="btn ghost" data-action="close">Close</button></div>'
-     : '<form data-form="pay-loan"><input type="hidden" id="pay-loan-id" value="' + l.id + '"><div class="field"><label for="pay-account">Pay from</label><select id="pay-account">' + accountOptions() + '</select></div><div class="field"><label for="pay-amount">Payment amount</label><input id="pay-amount" type="number" min="0.01" step="0.01" value="' + monthly.toFixed(2) + '"></div><div class="modal-actions inline"><button class="btn ghost" type="button" data-action="close">Close</button><button class="btn primary" type="submit">Make payment</button></div></form>');
+     : '<form data-form="pay-loan"><input type="hidden" id="pay-loan-id" value="' + l.id + '"><div class="field"><label for="pay-account">Pay from</label><select id="pay-account">' + accountOptions() + '</select></div><div class="field"><div class="amount-label"><label for="pay-amount">Payment amount</label><button class="amount-max" type="button" data-action="amount-max" data-amount="pay-amount" aria-label="Fill maximum amount">Max</button></div><input id="pay-amount" type="number" min="0.01" step="0.01" value="' + monthly.toFixed(2) + '"></div><div class="modal-actions inline"><button class="btn ghost" type="button" data-action="close">Close</button><button class="btn primary" type="submit">Make payment</button></div></form>');
    openModal("detail", params, { path: "loan", arg: l.id, key: "loan" });
+  }
+  // ===== Max amount buttons =====
+  function maxAmountFor(id) {
+   if (id === "transfer-amount" || id === "send-amount") { const a = getAccount(val(id === "transfer-amount" ? "transfer-from" : "send-from")); return a ? a.balance : 0; }
+   if (id === "pay-amount") { const a = getAccount(val("pay-account")), l = getLoan(val("pay-loan-id")); if (!a || !l) return 0; return Math.min(a.balance, l.balance); }
+   return 0;
+  }
+  function amountInputString(n) {
+   const v = round2(n);
+   if (!(v > 0)) return "0";
+   let str = v.toFixed(8);
+   if (str.includes(".")) str = str.replace(/0+$/, "").replace(/\.$/, "");
+   return str;
+  }
+  function fillMaxAmount(btn) {
+   const id = btn.getAttribute("data-amount"), input = document.getElementById(id);
+   if (!input) return;
+   input.value = amountInputString(maxAmountFor(id));
+   input.focus();
+   input.dispatchEvent(new Event("input", { bubbles: true }));
+   input.dispatchEvent(new Event("change", { bubbles: true }));
   }
   // ===== Forms =====
   const val = id => { const el = document.getElementById(id); return el ? el.value : ""; };
@@ -2347,6 +2389,7 @@ script
     if (action === "run-cmd") { e.preventDefault(); return runShortcut(SHORTCUTS[Number(el.getAttribute("data-cmd"))]); }
     if (action === "edit-friend") { e.preventDefault(); e.stopPropagation(); const fid = el.getAttribute("data-friend"); history.pushState(null, "", location.pathname + location.search + "#friend/" + fid); return route(); }
     if (action === "close") { e.preventDefault(); return closeAndClear(); }
+    if (action === "amount-max") { e.preventDefault(); return fillMaxAmount(el); }
    }
    const rb = e.target.closest("[data-range]");
    if (rb) { e.preventDefault(); chartDays = Number(rb.getAttribute("data-range")) || 100; return renderChart(); }

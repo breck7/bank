@@ -322,11 +322,15 @@ css
  .hw-row.hw-first .hw-v{font-size:32px;font-weight:700;color:#1d3a6e}
  .hw-row:nth-child(2n) .hw-k{transform:rotate(-.5deg)}
  .hw-row:nth-child(3n) .hw-v{transform:rotate(.4deg)}
- .hw-controls{display:flex;align-items:center;justify-content:center;gap:10px;min-height:0;margin-top:4px;position:relative;z-index:30}
- .hw-controls:empty{display:none}
  .hw-nav-btn{flex:none;width:44px;height:44px;border-radius:999px;border:2px solid rgba(255,255,255,.92);background:rgba(17,24,20,.78);display:grid;place-items:center;font-size:22px;font-weight:700;line-height:1;color:#fff;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35),0 8px 20px -6px rgba(0,0,0,.45);transition:background .12s,transform .12s;position:relative;z-index:40}
  .hw-nav-btn:hover{background:rgba(8,12,10,.92);transform:scale(1.06)}
- .hw-controls .btn.small{font-size:12px;padding:5px 10px}
+ .hw-row.hw-check-row{margin-top:17px;padding:3px 6px 3px 0;width:max-content;max-width:100%;cursor:pointer;border-radius:4px;outline:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+ .hw-check-row .hw-k,.hw-check-row .hw-v{user-select:none;-webkit-user-select:none}
+ .hw-check-row .hw-box{display:inline-flex;align-items:baseline;white-space:pre}
+ .hw-check-row .hw-mark{display:inline-block;width:1.05em;text-align:center;opacity:0;transform:rotate(-6deg) scale(.8);transition:opacity .14s ease,transform .14s ease}
+ .hw-check-row:hover .hw-mark,.hw-check-row:focus-visible .hw-mark,.hw-check-row.hw-ticked .hw-mark{opacity:1;transform:rotate(-6deg) scale(1)}
+ .hw-check-row:focus-visible{box-shadow:0 0 0 2px rgba(124,74,45,.35)}
+ .hw-check-row.hw-ticked{pointer-events:none}
  @media(max-width:480px){.hw-viewer{gap:6px}.hw-nav-btn{width:36px;height:36px;font-size:19px}.hw-stack{margin:16px 10px 22px 4px}.hw-slip,.hw-under{padding:16px 16px 15px;min-height:180px}.hw-k{font-size:21px;min-width:62px}.hw-v{font-size:22px}.hw-row.hw-first .hw-v{font-size:28px}}
  .tx-detail{animation:tx-zoom .28s cubic-bezier(0.22, 1, 0.36, 1)}
  @keyframes tx-zoom{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
@@ -507,10 +511,7 @@ css
  .list-item-amt.pos{color:var(--accent)}
  .list-item-amt.neg{color:var(--danger)}
  .empty{border:1px dashed var(--line-2);border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-size:13px}
- /* ===== toast & drop overlay ===== */
- .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;z-index:200;background:var(--ink);color:#fff;padding:10px 14px;border-radius:11px;display:flex;align-items:center;gap:14px;box-shadow:0 18px 36px -14px rgba(0,0,0,.55);transition:transform .2s,opacity .2s;max-width:calc(100% - 36px);font-size:13px}
- .toast.show{transform:translateX(-50%) translateY(0);opacity:1;pointer-events:auto}
- .toast button{color:#8fe3bf;font-weight:700;font-size:13px}
+ /* ===== drop overlay ===== */
  .drop-overlay{position:fixed;inset:12px;z-index:200;display:none;place-items:center;border:2.5px dashed var(--accent);border-radius:var(--radius);background:rgba(226,245,236,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--accent-dark);font-weight:700;font-size:17px;pointer-events:none}
  body.drag-over .drop-overlay{display:grid}
  html,body{max-width:100%;overflow-x:hidden}
@@ -901,9 +902,6 @@ div
    addClass modal-body
    id detail-body
 
-div
- addClass toast
- id toast
 
 script
  (function () {
@@ -919,7 +917,6 @@ script
    const cur = document.documentElement.dataset.theme || "wood";
    const next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
    applyTheme(next, true);
-   toast(next[0].toUpperCase() + next.slice(1) + " theme");
   }
   applyTheme((() => { try { return localStorage.getItem(THEME_KEY); } catch { return "wood"; } })(), false);
   // ============================================================
@@ -1335,26 +1332,10 @@ script
   const externalAccounts = () => state.accounts.filter(a => !isOwnAccount(a));
   const getRequest = id => state.requests.find(r => r.id === id);
   const accountName = id => { const a = getAccount(id); return a ? accountAddr(a) : "External"; };
-  // ===== Toast + commit =====
-  let toastTimer = null, pendingUndo = null;
-  function toast(message, undo) {
-   const t = $("#toast");
-   t.innerHTML = "<span>" + esc(message) + "</span>" + (undo ? '<button data-action="toast-undo">' + esc(undo.label || "Undo") + "</button>" : "");
-   pendingUndo = undo || null;
-   t.classList.add("show");
-   clearTimeout(toastTimer);
-   toastTimer = setTimeout(() => { t.classList.remove("show"); pendingUndo = null; }, undo ? 6000 : 2600);
-  }
-  const fail = message => { if (!rawCapture) toast(message); };
   function refresh() { state = replay(fullLog()); render(); persist(); }
   // Append slips to the slips file, then rebuild state from it.
   let rawCapture = null;
   function append() { if (rawCapture) { Array.from(arguments).forEach(t => rawCapture.push(Object.assign({}, t))); return 0; } const now = formatHumanTime(nowSec()); Array.from(arguments).forEach(t => txLog.push(Object.assign({ time: now }, t))); refresh(); return txLog.length; }
-  // Undo = drop the last slip(s) from the end of the log (if still last).
-  const undoLast = len => () => { if (txLog.length === len) { txLog.pop(); refresh(); return true; } return false; };
-  const undoBatch = (prevLen, count) => () => { if (txLog.length === prevLen + count) { txLog.splice(prevLen, count); refresh(); return true; } return false; };
-  function commit(message, undo) { if (rawCapture) return; if (message) toast(message, undo); }
-  function runUndo() { if (pendingUndo) { pendingUndo.fn(); pendingUndo = null; } }
   // ===== Rendering =====
   const empty = text => '<div class="empty">' + esc(text) + "</div>";
   function renderTotals() {
@@ -1857,6 +1838,11 @@ script
     return '<div class="hw-row' + (i === 0 ? " hw-first" : "") + '"><span class="hw-k">' + esc(k) + '</span>' + (v ? '<span class="hw-v">' + esc(v) + "</span>" : "") + "</div>";
    }).join("") : "";
   }
+  // Handwritten settle line at the bottom of an unsettled billDue / incomeExpected slip: "paid [ ]" / "received [ ]".
+  function slipCheckHtml(t, idx) {
+   const word = t.kind === "bill" ? "paid" : "received";
+   return '<div class="hw-row hw-check-row" role="button" tabindex="0" data-action="settle-slip" data-slip="' + idx + '" aria-label="' + word + '"><span class="hw-k">' + word + '</span><span class="hw-v hw-box">[<span class="hw-mark" aria-hidden="true">x</span>]</span></div>';
+  }
   const HW_FAN = [[6, 5, 1.3], [11, 9, -1.7], [16, 13, 2.4], [-4, 17, -2.6], [20, 20, 1.1], [-7, 23, 3.1], [24, 26, -2.1]];
   function openSlipDetail(arg) {
    const idx = parseInt(arg, 10), t = state.slips[idx];
@@ -1893,9 +1879,8 @@ script
    $("#detail-title").textContent = "Slip";
    $("#detail-body").innerHTML = '<div class="hw-viewer"><button type="button" class="hw-nav-btn hw-prev" data-action="slip-prev" title="Previous slip (←)" aria-label="Previous slip">←</button><div class="hw-stack" data-slip="' + idx + '">' + deck + under +
     '<div class="hw-slip hw-top ' + slipStock(t) + topCls + '">' +
-    '<div class="hw-scroll-lines">' + slipLinesHtml(t) + "</div></div></div>" +
-    '<button type="button" class="hw-nav-btn hw-next" data-action="slip-next" title="Next slip (→)" aria-label="Next slip">→</button></div>' +
-    (expected ? '<div class="hw-controls"><button type="button" class="btn primary small" data-action="settle-slip" data-slip="' + idx + '">' + (t.kind === "bill" ? "Mark paid" : "Mark received") + "</button></div>" : "");
+    '<div class="hw-scroll-lines">' + slipLinesHtml(t) + (expected ? slipCheckHtml(t, idx) : "") + "</div></div></div>" +
+    '<button type="button" class="hw-nav-btn hw-next" data-action="slip-next" title="Next slip (→)" aria-label="Next slip">→</button></div>';
    openModal("detail", null, { path: "slip", arg: String(idx), key: "slip" });
    modal.classList.add("slip-mode");
    if (thrown) {
@@ -1905,13 +1890,30 @@ script
     setTimeout(drop, 600);
    }
   }
+  // Tick the handwritten checkbox (brief [x]), then settle.
+  let settleTicking = false;
+  function tickSettle(el) {
+   if (settleTicking) return;
+   const idx = parseInt(el.getAttribute("data-slip"), 10);
+   el.classList.add("hw-ticked");
+   settleTicking = true;
+   setTimeout(() => { settleTicking = false; settleSlip(idx); }, 170);
+  }
+  document.addEventListener("keydown", e => {
+   if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+   const row = e.target && e.target.closest && e.target.closest(".hw-check-row");
+   if (!row) return;
+   e.preventDefault();
+   e.stopPropagation();
+   tickSettle(row);
+  });
   // Settle an expected slip: turn its billDue into a sendMoney (or incomeExpected into a depositMoney) dated now.
   function settleSlip(idx) {
    const t = state.slips[idx];
    if (!t || (t.kind !== "bill" && t.kind !== "income")) return;
    if (t.kind === "bill") {
     const fromAcct = getAccount(t.from);
-    if (!fromAcct || fromAcct.balance < Math.abs(Number(t.amount) || 0)) return toast("Not enough funds in " + (t.from || "account"));
+    if (!fromAcct || fromAcct.balance < Math.abs(Number(t.amount) || 0)) return;
    }
    const li = Number(String(t.id || "").slice(1)) - 1, all = fullLog(), src = all[li];
    if (!src || (src.action !== "billDue" && src.action !== "incomeExpected")) return;
@@ -1919,8 +1921,9 @@ script
    if (overrideSeed || li >= seedLog(seedNow).length) txLog[overrideSeed ? li : li - seedLog(seedNow).length] = settled;
    else { overrideSeed = true; txLog = all; txLog[li] = settled; }
    refresh();
-   toast((t.kind === "bill" ? "Paid " : "Received ") + formatMoney(Math.abs(t.amount), txCurrency(t)) + (t.note ? " · " + t.note : ""));
-   closeAndClear();
+   const sid = t.id, modal = $("#modal-detail");
+   const ni = modal && modal.classList.contains("slip-mode") ? state.slips.findIndex(x => x.id === sid) : -1;
+   if (ni >= 0) { slipFlipDir = 0; openSlipDetail(String(ni)); } else closeAndClear();
   }
   function renderGreeting() {
    const el = $("#holder-name");
@@ -2062,8 +2065,7 @@ script
    const addr = accountAddr({ id });
    closeModals();
    clearHash();
-   const len = append({ action: "createAccount", id, currency: "USD" });
-   toast("Created " + addr, { label: "Undo", fn: undoLast(len) });
+   append({ action: "createAccount", id, currency: "USD" });
   }
   // ===== Account detail: click icon, @owner, or id to edit inline =====
   let iconPickFor = "";
@@ -2091,15 +2093,14 @@ script
     const nv = input.value.trim();
     const curVal = isOwner ? accountOwner(a) : a.id;
     if (nv === curVal) return restore();
-    if (!okRe.test(nv)) { toast("Use letters and numbers only"); input.focus(); return; }
+    if (!okRe.test(nv)) { input.focus(); return; }
     const newAddr = isOwner ? "@" + nv + "/" + a.id : "@" + accountOwner(a) + "/" + nv;
-    if (state.accounts.some(x => x !== a && accountAddr(x).toLowerCase() === newAddr.toLowerCase())) { toast(newAddr + " already exists"); input.focus(); return; }
+    if (state.accounts.some(x => x !== a && accountAddr(x).toLowerCase() === newAddr.toLowerCase())) { input.focus(); return; }
     done = true;
     append(isOwner ? { action: "editAccount", account: addr, owner: nv } : { action: "editAccount", account: addr, id: nv });
     const fresh = getAccount(newAddr);
     if (!fresh) return restore();
     openAccountDetail(accountAddr(fresh));
-    toast("Updated to " + accountAddr(fresh));
    };
    input.addEventListener("keydown", e => {
     if (e.key === "Enter") { e.preventDefault(); save(); }
@@ -2169,9 +2170,8 @@ script
    const a = getAccount(addr), tag = String(raw || "").trim();
    if (!a || !tag) return;
    if ((a.tags || []).some(x => x.toLowerCase() === tag.toLowerCase())) return openAccountDetail(accountAddr(a));
-   const len = append({ action: "addTag", account: accountAddr(a), tag });
+   append({ action: "addTag", account: accountAddr(a), tag });
    openAccountDetail(accountAddr(a));
-   toast("Tagged " + tag, { label: "Undo", fn: undoLast(len) });
   }
   function startAddTag() {
    const btn = $("#tag-plus-btn"), form = $("#tag-add-form"), inp = $("#tag-input");
@@ -2226,28 +2226,25 @@ script
    if (name === "add-asset") {
     const addr = form.getAttribute("data-account"), a = getAccount(addr);
     const id = val("asset-id").trim(), value = round2(parseFloat(val("asset-value")));
-    if (!a) return fail("Account not found");
-    if (!id || /\s/.test(id)) return fail("Enter an asset ID (no spaces)");
-    if (!(value >= 0) || val("asset-value").trim() === "") return fail("Enter a value");
-    const len = append({ action: "addAsset", account: accountAddr(a), id, value });
+    if (!a) return;
+    if (!id || /\s/.test(id)) return;
+    if (!(value >= 0) || val("asset-value").trim() === "") return;
+    append({ action: "addAsset", account: accountAddr(a), id, value });
     openAccountDetail(accountAddr(a));
-    toast("Added " + id, { label: "Undo", fn: undoLast(len) });
     return;
    }
    if (name === "add-tag") return addTagTo(form.getAttribute("data-account"), val("tag-input"));
    if (name === "add-link") {
     const from = val("link-from"), to = val("link-to");
-    if (!from || !to || from === to) return fail("Pick two different accounts");
-    const len = append({ action: "addLink", from, to });
+    if (!from || !to || from === to) return;
+    append({ action: "addLink", from, to });
     openLinksModal();
-    toast("Linked " + from + " ↔ " + to, { label: "Undo", fn: undoLast(len) });
     return;
    }
    if (name === "name") {
     const nm = val("name-input").trim();
-    if (!nm) return fail("Enter your name");
+    if (!nm) return;
     append({ action: "setName", name: nm });
-    commit("Nice to meet you, " + nm);
     return closeAndClear();
    }
    if (name === "transfer" || name === "send") {
@@ -2255,44 +2252,40 @@ script
     let toRaw = val(name + "-to").trim();
     if (name === "send" && toRaw && toRaw[0] !== "@") toRaw = "@" + toRaw;
     const dest = getAccount(toRaw);
-    if (!from) return fail("Choose an account");
-    if (name === "transfer" && !dest) return fail("Choose two accounts");
-    if (name === "send" && !ADDR_RE.test(toRaw)) return fail("Send to an address like @steph/navyfed");
-    if (dest === from) return fail("Pick two different accounts");
-    if (dest && dest.currency !== from.currency) return fail("Accounts must use the same currency");
-    if (!(amount > 0)) return fail("Enter an amount greater than zero");
-    if (from.balance < amount) return fail("Not enough money in " + accountAddr(from));
+    if (!from) return;
+    if (name === "transfer" && !dest) return;
+    if (name === "send" && !ADDR_RE.test(toRaw)) return;
+    if (dest === from) return;
+    if (dest && dest.currency !== from.currency) return;
+    if (!(amount > 0)) return;
+    if (from.balance < amount) return;
     if (dest) {
      const hops = findRoute(accountAddr(from), accountAddr(dest));
-     if (!hops) return fail("No link between these accounts");
+     if (!hops) return;
      const txs = hops.map(h => ({ action: h.kind, from: accountAddr(h.from), to: accountAddr(h.to), amount, note }));
      const prevLen = txLog.length;
      append.apply(null, txs);
      const verb = isOwnAccount(dest) ? "Transferred " : "Sent ";
      const msg = hops.length > 1 ? verb + formatMoney(amount, from.currency) + " in " + hops.length + " steps" : verb + formatMoney(amount, from.currency) + (isOwnAccount(dest) ? "" : " to " + accountAddr(dest));
-     commit(msg, { label: "Undo", fn: undoBatch(prevLen, txs.length) });
      return closeAndClear();
     }
     const prevLen = txLog.length;
     append({ action: "sendMoney", from: accountAddr(from), to: toRaw, amount, note });
-    commit("Sent " + formatMoney(amount, from.currency) + " to " + toRaw, { label: "Undo", fn: undoBatch(prevLen, 1) });
     return closeAndClear();
    }
    if (name === "deposit") {
     const acc = getAccount(val("deposit-account"));
     const amount = round2(parseFloat(val("deposit-amount")));
-    if (!acc) return fail("Choose an account");
-    if (!(amount > 0)) return fail("Enter an amount");
+    if (!acc) return;
+    if (!(amount > 0)) return;
     append({ action: "depositMoney", account: accountAddr(acc), amount });
-    commit("Added " + formatMoney(amount, acc.currency) + " to " + accountAddr(acc));
     return closeAndClear();
    }
    if (name === "new-request") {
     const nm = val("request-name").trim() || "Requester";
     const amount = round2(parseFloat(val("request-amount")));
-    if (!(amount > 0)) return fail("Enter an amount");
+    if (!(amount > 0)) return;
     append({ action: "requestMoney", name: nm, amount, note: val("request-note").trim() });
-    commit(nm + " requested " + money(amount));
     return closeAndClear();
    }
   }
@@ -2300,27 +2293,24 @@ script
   function closeAccount(id) {
    const a = getAccount(id);
    if (!a) return;
-   if (isOwnAccount(a) && a.balance > 0.01) return fail("Move the money out first");
-   if (isOwnAccount(a) && assetsTotal(a) > 0.01) return fail("Remove assets first");
-   const len = append({ action: "closeAccount", account: accountAddr(a) });
+   if (isOwnAccount(a) && a.balance > 0.01) return;
+   if (isOwnAccount(a) && assetsTotal(a) > 0.01) return;
+   append({ action: "closeAccount", account: accountAddr(a) });
    closeAndClear();
-   toast("Closed " + accountAddr(a), { label: "Undo", fn: undoLast(len) });
   }
   function approveRequest(id) {
    const r = getRequest(id);
    if (!r || r.status !== "pending") return;
    const acc = ownAccounts().find(a => a.balance >= r.amount);
-   if (!acc) return fail("Not enough money to approve " + money(r.amount));
-   const len = append({ action: "approveRequest", request: id, from: accountAddr(acc) });
+   if (!acc) return;
+   append({ action: "approveRequest", request: id, from: accountAddr(acc) });
    if (view && view.key === "requests") openRequestsModal();
-   toast("Paid " + money(r.amount) + " to " + r.name, { label: "Undo", fn: undoLast(len) });
   }
   function declineRequest(id) {
    const r = getRequest(id);
    if (!r || r.status !== "pending") return;
-   const len = append({ action: "declineRequest", request: id });
+   append({ action: "declineRequest", request: id });
    if (view && view.key === "requests") openRequestsModal();
-   toast("Declined " + r.name + "'s request", { label: "Undo", fn: undoLast(len) });
   }
   const KEY_WORDS = ["amber","anchor","banyan","beacon","breeze","canyon","cedar","cinder","clover","cobalt","comet","coral","crest","dawn","delta","drift","ember","falcon","fern","fjord","flint","forest","glacier","grove","harbor","haven","horizon","indigo","island","ivory","jade","jasper","lagoon","lantern","laurel","linden","lotus","maple","meadow","mesa","mist","nebula","ochre","olive","onyx","opal","orbit","orchid","pebble","pine","plume","quartz","reef","ridge","river","saffron","sage","sierra","solstice","spruce","summit","timber","vale","zephyr"];
   function derivePublicKey(phrase) {
@@ -2338,13 +2328,12 @@ script
    const raw = prompt("Choose a handle for your new file (e.g. @breckyunits):", state.handle || "@breckyunits");
    if (raw === null) return;
    const handle = normHandle(raw);
-   if (!HANDLE_RE.test(handle)) return toast("Handle must be @ followed by letters, numbers, or _");
+   if (!HANDLE_RE.test(handle)) return;
    const keys = generateFileKeys();
    txLog = [{ action: "createFile", time: formatHumanTime(nowSec()), handle, publicKey: keys.publicKey, privateKeyPhrase: keys.privateKeyPhrase }];
    overrideSeed = true;
    refresh();
    closeAndClear();
-   toast("Created new file");
   }
   function createFromDemo() {
    if (!confirm("Create a new file from Demo? This replaces the current file in your browser.")) return;
@@ -2352,7 +2341,6 @@ script
    overrideSeed = false;
    refresh();
    closeAndClear();
-   toast("Created from Demo");
   }
   // ===== History file view =====
   const EDIT_KEY = "bankOfBreck.historyEditable";
@@ -2443,7 +2431,6 @@ script
    overrideSeed = true;
    refresh();
    if (view && view.key === "history") fillHistoryBody();
-   toast("Loaded " + (labelText || "slips"));
   }
   function importSlipsFile(file) {
    if (!file) return;
@@ -2815,7 +2802,6 @@ script
    txs.forEach(t => txLog.push(t));
    refresh();
    closeAndClear();
-   toast("Saved");
   }
   // ===== Events =====
   document.addEventListener("submit", e => {
@@ -2835,7 +2821,7 @@ script
     if (action === "decline-request") { e.preventDefault(); return declineRequest(el.getAttribute("data-request")); }
     if (action === "close-account") { e.preventDefault(); el.style.display = "none"; const sl = $("#slide-close"); if (sl) sl.hidden = false; return; }
     if (action === "edit-name") { e.preventDefault(); return history.pushState(null, "", location.pathname + location.search + "#name"), route(); }
-    if (action === "settle-slip") { e.preventDefault(); return settleSlip(parseInt(el.getAttribute("data-slip"), 10)); }
+    if (action === "settle-slip") { e.preventDefault(); return tickSettle(el); }
     if (action === "slip-prev") { e.preventDefault(); return stepSlip(-1); }
     if (action === "slip-next") { e.preventDefault(); return stepSlip(1); }
     if (action === "cal-range") { e.preventDefault(); return setCalRange(el.getAttribute("data-range")); }
@@ -2843,7 +2829,6 @@ script
     if (action === "view-account-slips") { e.preventDefault(); return showAccountSlips(el.getAttribute("data-account")); }
     if (action === "cal-search-clear") { e.preventDefault(); const si = $("#cal-search"); if (si) { si.value = ""; si.focus(); } setCalQuery(""); return; }
     if (action === "sort-done") { e.preventDefault(); return setSortMode(false); }
-    if (action === "toast-undo") { e.preventDefault(); return runUndo(); }
     if (action === "create-file") { e.preventDefault(); return createNewFile(); }
     if (action === "create-demo") { e.preventDefault(); return createFromDemo(); }
     if (action === "download-log") { e.preventDefault(); return downloadLog(); }
@@ -2855,12 +2840,12 @@ script
     if (action === "acct-owner") { e.preventDefault(); return startInlineEdit(el, "owner"); }
     if (action === "acct-icon") { e.preventDefault(); const ad = el.getAttribute("data-account"); iconPickFor = iconPickFor === ad ? "" : ad; return openAccountDetail(ad); }
     if (action === "acct-pick-icon") { e.preventDefault(); return pickIcon(el); }
-    if (action === "add-link") { e.preventDefault(); const from = el.getAttribute("data-account"), to = val("link-target"); if (!from || !to) return; const len = append({ action: "addLink", from, to }); openAccountDetail(from); toast("Linked " + to, { label: "Undo", fn: undoLast(len) }); return; }
-    if (action === "remove-link") { e.preventDefault(); const from = el.getAttribute("data-from"), to = el.getAttribute("data-to"); const len = append({ action: "removeLink", from, to }); openLinksModal(); toast("Removed link", { label: "Undo", fn: undoLast(len) }); return; }
-    if (action === "remove-tag") { e.preventDefault(); const ad = el.getAttribute("data-account"), tag = el.getAttribute("data-tag"); const len = append({ action: "removeTag", account: ad, tag }); openAccountDetail(ad); toast("Removed " + tag, { label: "Undo", fn: undoLast(len) }); return; }
+    if (action === "add-link") { e.preventDefault(); const from = el.getAttribute("data-account"), to = val("link-target"); if (!from || !to) return; append({ action: "addLink", from, to }); openAccountDetail(from); return; }
+    if (action === "remove-link") { e.preventDefault(); const from = el.getAttribute("data-from"), to = el.getAttribute("data-to"); append({ action: "removeLink", from, to }); openLinksModal(); return; }
+    if (action === "remove-tag") { e.preventDefault(); const ad = el.getAttribute("data-account"), tag = el.getAttribute("data-tag"); append({ action: "removeTag", account: ad, tag }); openAccountDetail(ad); return; }
     if (action === "start-add-tag") { e.preventDefault(); return startAddTag(); }
-    if (action === "quick-link") { e.preventDefault(); const from = el.getAttribute("data-from"), to = el.getAttribute("data-to"), fk = el.getAttribute("data-form-kind"); const len = append({ action: "addLink", from, to }); updateRoutePreview(fk); toast("Linked accounts", { label: "Undo", fn: undoLast(len) }); return; }
-    if (action === "remove-asset") { e.preventDefault(); const ad = el.getAttribute("data-account"), aid = el.getAttribute("data-asset"); const len = append({ action: "removeAsset", account: ad, id: aid }); openAccountDetail(ad); toast("Removed " + aid, { label: "Undo", fn: undoLast(len) }); return; }
+    if (action === "quick-link") { e.preventDefault(); const from = el.getAttribute("data-from"), to = el.getAttribute("data-to"), fk = el.getAttribute("data-form-kind"); append({ action: "addLink", from, to }); updateRoutePreview(fk); return; }
+    if (action === "remove-asset") { e.preventDefault(); const ad = el.getAttribute("data-account"), aid = el.getAttribute("data-asset"); append({ action: "removeAsset", account: ad, id: aid }); openAccountDetail(ad); return; }
    }
    if (e.target.classList && e.target.classList.contains("modal")) closeAndClear();
   });
@@ -3042,7 +3027,7 @@ script
   });
   document.addEventListener("pointercancel", e => { if (sortDrag && e.pointerId === sortDrag.pid) { const d = sortDrag; endSortDrag(); if (d.active) settleSortTile(d); } endDrag(); });
   window.addEventListener("blur", endDrag);
-  document.addEventListener("click", e => { if (sortMode && e.target.closest && e.target.closest('#accounts-grid a.picto-box:not(.picto-add)')) { e.preventDefault(); e.stopPropagation(); return; } if (sortMode && !suppressClick && e.target.closest && !e.target.closest('.picto-box, button, a, input, select, textarea, .modal, .toast')) return setSortMode(false); if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener("click", e => { if (sortMode && e.target.closest && e.target.closest('#accounts-grid a.picto-box:not(.picto-add)')) { e.preventDefault(); e.stopPropagation(); return; } if (sortMode && !suppressClick && e.target.closest && !e.target.closest('.picto-box, button, a, input, select, textarea, .modal')) return setSortMode(false); if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopPropagation(); } }, true);
   document.addEventListener("dragstart", e => { if (e.target.closest && e.target.closest("[data-drag-kind]")) e.preventDefault(); });
   window.addEventListener("hashchange", route);
   window.addEventListener("popstate", route);
@@ -3077,7 +3062,7 @@ script
      const txs = raw ? patchToLog(raw) : [];
      if (isFull) { overrideSeed = true; txLog = txs; }
      else if (txs.length) txLog = txs;
-    } catch (e) { toast("Could not read the slips in this link"); }
+    } catch (e) { }
    }
    state = replay(fullLog());
    render();

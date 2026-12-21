@@ -7,11 +7,11 @@
  <style>@media print {.doNotPrint {display: none !important;}}</style>
  <link rel="canonical" href="https://bank.breck.lol/">
  <meta name="viewport" content="width=device-width,initial-scale=1">
- <meta name="description" content="Bank of Breck is a front-end-only bank. Open unlimited accounts in any currency and location, transfer money, send to friends, earn interest, apply for and pay off loans, approve money requests, and spin up unlimited virtual cards with nicknames you can cancel in one click. Everything is stored in the URL.">
+ <meta name="description" content="Bank of Breck is a front-end-only bank. Open unlimited accounts in any currency and location, transfer money, send to friends, earn interest, apply for and pay off loans, approve money requests, and spin up unlimited virtual cards with camelCase ids you can cancel in one click. Everything is stored in the URL.">
  <meta name="keywords" content="bank, virtual bank, accounts, currencies, loans, virtual cards, ScrollSet, front-end">
  <meta name="generator" content="Scroll v181.2.0">
  <meta property="og:title" content="Bank of Breck — your friendly virtual bank">
- <meta property="og:description" content="Bank of Breck is a front-end-only bank. Open unlimited accounts in any currency and location, transfer money, send to friends, earn interest, apply for and pay off loans, approve money requests, and spin up unlimited virtual cards with nicknames you can cancel in one click. Everything is stored in the URL.">
+ <meta property="og:description" content="Bank of Breck is a front-end-only bank. Open unlimited accounts in any currency and location, transfer money, send to friends, earn interest, apply for and pay off loans, approve money requests, and spin up unlimited virtual cards with camelCase ids you can cancel in one click. Everything is stored in the URL.">
  <meta property="og:image" content="https://bank.breck.lol/og.png">
  <link rel="icon" href="favicon.svg">
  <link rel="source" type="application/git" title="Source Code Repository" href="readme.scroll">
@@ -209,7 +209,16 @@ main.stage{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) aut
 .chart-tip .tip-row{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:2px 4px;border-radius:4px;opacity:.7}
 .chart-tip .tip-row.hot,.chart-tip .tip-row:only-of-type{opacity:1}
 .chart-tip .tip-row.hot{background:rgba(255,255,255,.12)}
-.chart-tip .tip-desc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chart-tip .tip-desc{overflow-wrap:anywhere}
+.slide-close{position:relative;height:40px;margin-top:10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.slide-close[hidden]{display:none}
+.slide-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(19,34,28,.06)}
+.slide-label{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--muted);pointer-events:none}
+.slide-thumb{position:absolute;top:3px;left:3px;width:32px;height:32px;border-radius:50%;background:var(--surface);border:1px solid var(--line-2);box-shadow:var(--shadow);display:grid;place-items:center;color:var(--ink);cursor:grab;touch-action:none}
+[data-drag-kind]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[data-drag-kind].drop-target{outline:2px solid var(--accent);background:var(--accent-soft)}
+.drag-ghost{position:fixed;pointer-events:none;z-index:180;display:none;padding:5px 10px;border-radius:999px;background:var(--ink);color:#fff;font-size:12px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.18);white-space:nowrap}
+#tx-search{width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);font:inherit;font-size:13px}
 .chart-tip .tip-amt{font-family:var(--mono);font-weight:700;text-align:right}
 .chart-tip .tip-amt.pos{color:#4ade80}
 .chart-tip .tip-amt.neg{color:#f87171}
@@ -430,8 +439,8 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
 <button id="particle2" class="btn primary" type="submit" class="btn primary">Apply</button></div></form></div></div>
 <div id="modal-new-card" data-modal="new-card" class="modal"><div id="particle3" class="modal-card"><div id="particle1" class="modal-head"><h3 id="particle1" >New virtual card</h3>
 <button id="particle2" data-action="close" aria-label="Close" class="icon-btn">×</button></div>
-<form id="particle2" data-form="new-card" ><div id="particle1" class="modal-body"><div id="particle1" class="field"><label id="particle1" for="card-nickname" >Nickname</label>
-<input id="card-nickname" type="text" placeholder="Coffee and subscriptions"  /></div>
+<form id="particle2" data-form="new-card" ><div id="particle1" class="modal-body"><div id="particle1" class="field"><label id="particle1" for="card-id" >ID</label>
+<input id="card-id" type="text" placeholder="onlineShopping"  /></div>
 <div id="particle2" class="field"><label id="particle1" for="card-limit" >Monthly limit</label>
 <input id="card-limit" type="number" min="1" step="1" value="500"  /></div>
 <div id="particle3" class="field"><label id="particle1" for="card-color" >Color</label>
@@ -679,8 +688,8 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
    else if (t.action === "transferMoney") { const to = findAccountIn(s.accounts, t.to, s.handle); if (from && to && from !== to && from.currency === to.currency && amt > 0 && from.balance >= amt) { from.balance = round2(from.balance - amt); to.balance = round2(to.balance + amt); log({ kind: "transfer", amount: amt, from: accountAddr(from, s.handle), to: accountAddr(to, s.handle), note: t.note || accountAddr(to, s.handle) }); } }
    else if (t.action === "sendMoney") { const to = String(t.to || ""), dest = findAccountIn(s.accounts, to, s.handle); if (from && ADDR_RE.test(to) && amt > 0 && from.balance >= amt && (!dest || (dest !== from && dest.currency === from.currency))) { from.balance = round2(from.balance - amt); if (dest) dest.balance = round2(dest.balance + amt); log({ kind: "send", amount: amt, from: accountAddr(from, s.handle), to, note: t.note || "" }); } }
    else if (t.action === "collectInterest") { let total = 0; s.accounts.forEach(x => { if (!isFiat(x.currency)) return; const g = accruedInterest(x, ts); if (g > 0) { x.balance = round2(x.balance + g); total += g; log({ kind: "interest", amount: g, to: accountAddr(x, s.handle), note: "Interest · " + accountAddr(x, s.handle) }); } x.lastAccrued = ts; }); }
-   else if (t.action === "createCard") { const nick = t.nickname || "Virtual card"; const c = { id: "c" + (++n.c), nickname: nick, number: t.number || dg(16), expiry: expiryFrom(ts), cvv: dg(3), limit: round2(t.limit) || 500, status: "active", createdAt: ts, gradient: GRADIENTS[(parseInt(t.color) || 0) % GRADIENTS.length], spent: 0 }; s.cards.push(c); if (!t.quiet) log({ kind: "card", amount: 0, to: c.id, note: 'Created card "' + nick + '"' }); }
-   else if (t.action === "cancelCard") { const c = find(s.cards, t.card); if (c && c.status === "active") { c.status = "canceled"; log({ kind: "card", amount: 0, to: c.id, note: 'Canceled card "' + c.nickname + '"' }); } }
+   else if (t.action === "createCard") { const id = nextCardId(s.cards, t.id); const c = { id, number: t.number || dg(16), expiry: expiryFrom(ts), cvv: dg(3), limit: round2(t.limit) || 500, status: "active", createdAt: ts, gradient: GRADIENTS[(parseInt(t.color) || 0) % GRADIENTS.length], spent: 0 }; s.cards.push(c); if (!t.quiet) log({ kind: "card", amount: 0, to: c.id, note: "Created card " + id }); }
+   else if (t.action === "cancelCard") { const c = find(s.cards, t.card); if (c && c.status === "active") { c.status = "canceled"; log({ kind: "card", amount: 0, to: c.id, note: "Canceled card " + c.id }); } }
    else if (t.action === "applyLoan") { if (amt > 0) log({ kind: "loan-apply", amount: amt, note: t.purpose || "Personal loan" }); }
    else if (t.action === "loanReceived") { if (amt > 0) { const term = parseInt(t.term) || 24, apr = loanApr(amt, term), purpose = t.purpose || "Personal loan"; const usd = s.accounts.filter(x => x.currency === "USD"); const dest = findAccountIn(s.accounts, t.to, s.handle) || usd[usd.length - 1] || s.accounts[s.accounts.length - 1]; const l = { id: "l" + (++n.l), name: purpose, principal: amt, apr, termMonths: term, balance: amt, status: "active", createdAt: ts, payments: [] }; s.loans.push(l); if (dest) dest.balance = round2(dest.balance + amt); log({ kind: "loan", amount: amt, to: dest ? accountAddr(dest, s.handle) : null, note: purpose + " · " + (apr * 100).toFixed(1) + "% APR" }); } }
    else if (t.action === "loanRejected") log({ kind: "loan-rejected", amount: amt > 0 ? amt : 0, note: (t.purpose || "Personal loan") + (t.note ? " · " + t.note : "") });
@@ -688,7 +697,6 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
    else if (t.action === "requestMoney") { if (amt > 0) s.requests.push({ id: "r" + (++n.r), name: t.name || "Requester", amount: amt, note: t.note || "", status: "pending", createdAt: ts }); }
    else if (t.action === "approveRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending" && from && from.balance >= rq.amount) { from.balance = round2(from.balance - rq.amount); rq.status = "paid"; log({ kind: "request", amount: rq.amount, from: accountAddr(from, s.handle), note: "Paid " + rq.name + (rq.note ? " · " + rq.note : "") }); } }
    else if (t.action === "declineRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending") { rq.status = "declined"; log({ kind: "request", amount: 0, note: "Declined " + rq.name }); } }
-   else if (t.action === "clearActivity") s.transactions = [];
    s.transactions = s.transactions.slice(0, 200);
   });
   return s;
@@ -842,6 +850,13 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
  const getFriend = id => state.friends.find(f => f.id === id);
  const getLoan = id => state.loans.find(l => l.id === id);
  const getCard = id => state.cards.find(c => c.id === id);
+ const CARD_ID_RE = /^[a-z][a-zA-Z0-9]*$/;
+ function nextCardId(cards, want) {
+  want = String(want || "").trim();
+  if (CARD_ID_RE.test(want) && !cards.some(c => c.id === want)) return want;
+  let i = 1; while (cards.some(c => c.id === "card" + i)) i++;
+  return "card" + i;
+ }
  const getRequest = id => state.requests.find(r => r.id === id);
  const accountName = id => { const a = getAccount(id); return a ? accountAddr(a) : "External"; };
  function totalAccrued() { const now = Date.now(); return round2(state.accounts.reduce((s, a) => s + accruedInterest(a, now), 0)); }
@@ -891,7 +906,7 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
    const addr = accountAddr(a);
    const ico = locationIcon(a.location, a.currency);
    const tip = addr + (a.location ? " · " + a.location : "") + " · " + a.currency;
-   return '<a class="picto-box" href="#account/' + addr + '" title="' + esc(tip) + '" data-icon="' + ico + '">' +
+   return '<a class="picto-box" href="#account/' + addr + '" title="' + esc(tip) + '" data-icon="' + ico + '" draggable="false" data-drag-kind="account" data-drag-id="' + esc(addr) + '" data-drag-label="' + esc(a.id) + '">' +
     '<span class="picto-ico">' + svgIcon(ico) + '</span>' +
     '<span class="picto-id">' + esc(a.id) + '</span>' +
     '<span class="picto-bal">' + esc(formatMoney(a.balance, a.currency)) + '</span>' +
@@ -906,7 +921,7 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   const tiles = state.friends.map(f => {
    const g = f.gender === "girl" ? "girl" : "boy";
    const lbl = f.name || f.handle || "Friend";
-   return '<a class="picto-mini" href="#send?to=' + enc((f.handle || "") + "/checking") + '" title="Send to ' + esc(lbl) + (f.handle ? " (" + esc(f.handle) + ")" : "") + '" data-friend-icon="' + g + '">' +
+   return '<a class="picto-mini" href="#send?to=' + enc((f.handle || "") + "/checking") + '" title="Send to ' + esc(lbl) + (f.handle ? " (" + esc(f.handle) + ")" : "") + '" data-friend-icon="' + g + '" draggable="false" data-friend="' + esc(f.id) + '" data-drag-kind="friend" data-drag-id="' + esc(f.handle || "") + '" data-drag-name="' + esc(lbl) + '">' +
     '<span class="friend-edit" data-action="edit-friend" data-friend="' + f.id + '" title="Edit">✎</span>' +
     '<span class="mini-ico">' + svgIcon(g) + '</span>' +
     '<span class="mini-lbl">' + esc(lbl) + '</span>' +
@@ -926,7 +941,7 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
    { href: "#cards", icon: "card", label: "Cards", badge: activeCards || "", alert: false },
    { href: "#loans", icon: "loan", label: "Loans", badge: activeLoans || "", alert: false },
    { href: "#requests", icon: "request", label: "Requests", badge: pendingReq || "", alert: pendingReq > 0 },
-   { href: "#activity", icon: "activity", label: "Activity", badge: txCount || "", alert: false }
+   { href: "#transactions", icon: "activity", label: "Transactions", badge: txCount || "", alert: false }
   ];
   el.innerHTML = items.map(it =>
    '<a class="picto-mini" href="' + it.href + '" title="' + it.label + '">' +
@@ -1122,9 +1137,10 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   "send": { to: "send-to", from: "send-from", amount: "send-amount", note: "send-note" },
   "deposit": { account: "deposit-account", amount: "deposit-amount" },
   "apply-loan": { amount: "loan-amount", term: "loan-term", purpose: "loan-purpose" },
-  "new-card": { nickname: "card-nickname", limit: "card-limit", color: "card-color" },
+  "new-card": { id: "card-id", limit: "card-limit", color: "card-color" },
   "new-request": { name: "request-name", amount: "request-amount", note: "request-note" },
-  "loan": { from: "pay-account", amount: "pay-amount" }
+  "loan": { from: "pay-account", amount: "pay-amount" },
+  "transactions": { q: "tx-search" }
  };
  let view = null, viewDefaults = {};
  const snapshot = key => { const out = {}, f = FIELDS[key] || {}; Object.keys(f).forEach(k => { out[k] = val(f[k]); }); return out; };
@@ -1179,15 +1195,16 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   $("#detail-title").textContent = accountAddr(a);
   $("#detail-body").innerHTML =
    '<div class="detail-hero"><span class="k">Balance</span><div class="detail-big">' + formatMoney(a.balance, a.currency) + '</div><div class="muted">' + esc(a.currency) + (a.location ? " · " + esc(a.location) : "") + " · •• " + a.number + (a.rate ? " · " + (a.rate * 100).toFixed(2) + "% APY" : "") + "</div></div>" +
-    '<div class="detail-actions"><a class="btn small" href="#transfer?from=' + enc(accountAddr(a)) + '">Transfer out</a><a class="btn small" href="#deposit?account=' + enc(accountAddr(a)) + '">Add money</a>' + (a.balance < 0.01 ? '<button class="btn danger small" data-action="close-account" data-account="' + esc(accountAddr(a)) + '">Close account</button>' : "") + "</div>";
+    '<div class="detail-actions"><a class="btn small" href="#transfer?from=' + enc(accountAddr(a)) + '">Transfer out</a><a class="btn small" href="#deposit?account=' + enc(accountAddr(a)) + '">Add money</a><a class="btn small" href="#transactions?q=' + enc(accountAddr(a)) + '">View transactions</a><button class="btn ghost small" data-action="close-account" data-account="' + esc(accountAddr(a)) + '">Close account</button></div>' +
+   '<div class="slide-close" id="slide-close" data-account="' + esc(accountAddr(a)) + '" hidden><span class="slide-fill"></span><span class="slide-label">Slide to confirm</span><span class="slide-thumb">→</span></div>';
   openModal("detail", null, { path: "account", arg: accountAddr(a), key: "account" });
  }
  function openCardDetail(id) {
   const c = getCard(id);
   if (!c) return;
-  $("#detail-title").textContent = c.nickname;
+  $("#detail-title").textContent = c.id;
   $("#detail-body").innerHTML =
-   '<div class="bigcard" style="background:' + c.gradient + '"><div class="vc-top"><div><div class="vc-nick">' + esc(c.nickname) + '</div><div class="vc-kind">Virtual card</div></div><span class="vc-chip"></span></div><div class="vc-num">' + maskCard(c.number) + '</div><div class="vc-bottom"><span>EXP ' + c.expiry + '</span><span>CVV ' + c.cvv + '</span><span>Limit ' + money(c.limit) + "/mo</span></div></div>" +
+   '<div class="bigcard" style="background:' + c.gradient + '"><div class="vc-top"><div><div class="vc-nick">' + esc(c.id) + '</div><div class="vc-kind">Virtual card</div></div><span class="vc-chip"></span></div><div class="vc-num">' + maskCard(c.number) + '</div><div class="vc-bottom"><span>EXP ' + c.expiry + '</span><span>CVV ' + c.cvv + '</span><span>Limit ' + money(c.limit) + "/mo</span></div></div>" +
    '<div class="detail-actions">' + (c.status === "active" ? '<button class="btn danger" data-action="cancel-card" data-card="' + c.id + '">Cancel card</button>' : '<span class="pill">Canceled</span>') + '<button class="btn ghost" data-action="close">Close</button></div>';
   openModal("detail", null, { path: "card", arg: c.id, key: "card" });
  }
@@ -1310,10 +1327,13 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
    return closeAndClear();
   }
   if (name === "new-card") {
-   const nick = val("card-nickname").trim() || "Virtual card";
+   const id = val("card-id").trim();
+   if (id && !CARD_ID_RE.test(id)) return fail("ID must be camelCase letters and numbers, like onlineShopping");
+   if (id && getCard(id)) return fail("Card " + id + " already exists");
    const limit = round2(parseFloat(val("card-limit")) || 500);
-   append({ action: "createCard", nickname: nick, limit, color: parseInt(val("card-color")) || 0 });
-   commit('Card "' + nick + '" is ready to use');
+   const cid = nextCardId(state.cards, id);
+   append({ action: "createCard", id: cid, limit, color: parseInt(val("card-color")) || 0 });
+   commit("Card " + cid + " is ready to use");
    return closeAndClear();
   }
   if (name === "new-request") {
@@ -1350,7 +1370,7 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   const len = append({ action: "cancelCard", card: id });
   if ($("#modal-detail").classList.contains("open")) openCardDetail(id);
   const undo = undoLast(len);
-  toast('Canceled "' + c.nickname + '"', { label: "Undo", fn: () => { if (undo()) toast('Restored "' + c.nickname + '"'); } });
+  toast("Canceled " + c.id, { label: "Undo", fn: () => { if (undo()) toast("Restored " + c.id); } });
  }
  function closeAccount(id) {
   const a = getAccount(id);
@@ -1360,7 +1380,6 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   closeAndClear();
   toast("Closed " + accountAddr(a), { label: "Undo", fn: undoLast(len) });
  }
- function clearActivity() { append({ action: "clearActivity" }); if (view && view.key === "activity") openActivityModal(); commit("Activity cleared"); }
  function approveRequest(id) {
   const r = getRequest(id);
   if (!r || r.status !== "pending") return;
@@ -1442,7 +1461,7 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
    return msg;
   }
  }
- const VALID_ACTIONS = new Set(["createFile", "setName", "addFriend", "editFriend", "createAccount", "closeAccount", "depositMoney", "transferMoney", "sendMoney", "collectInterest", "createCard", "cancelCard", "applyLoan", "loanReceived", "loanRejected", "payLoan", "requestMoney", "approveRequest", "declineRequest", "clearActivity"]);
+ const VALID_ACTIONS = new Set(["createFile", "setName", "addFriend", "editFriend", "createAccount", "closeAccount", "depositMoney", "transferMoney", "sendMoney", "collectInterest", "createCard", "cancelCard", "applyLoan", "loanReceived", "loanRejected", "payLoan", "requestMoney", "approveRequest", "declineRequest"]);
  const AMOUNT_ACTIONS = new Set(["depositMoney", "transferMoney", "sendMoney", "applyLoan", "loanReceived", "loanRejected", "payLoan", "requestMoney"]);
  const BINARY_EXT_RE = /\.(mp4|mov|m4v|mkv|avi|webm|wmv|flv|mp3|wav|m4a|flac|ogg|png|jpe?g|gif|webp|heic|svg|bmp|ico|pdf|zip|gz|tar|dmg|pkg|exe|app|docx?|xlsx?|pptx?)$/i;
  const MAX_TX_FILE_BYTES = 5 * 1024 * 1024;
@@ -1577,7 +1596,6 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   { key: "n", label: "Edit name", hash: "#name" },
   { key: "f", label: "Transactions file", hash: "#history" },
   { key: "k", label: "Rank", hash: "#rank" },
-  { key: "x", label: "Clear activity", fn: () => clearActivity() },
   { key: "Shift+N", match: "N", label: "Create new file", fn: () => createNewFile() },
   { key: "Shift+D", match: "D", label: "Create from Demo", fn: () => createFromDemo() },
   { key: "?", label: "Help", hash: "#shortcuts" },
@@ -1672,7 +1690,7 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
  function openCardsModal() {
   $("#detail-title").textContent = "Virtual cards";
   const body = state.cards.length ? state.cards.map(c =>
-   '<a class="list-item" href="#card/' + c.id + '"><div class="list-item-main"><div class="list-item-title">' + esc(c.nickname) + '</div><div class="list-item-sub">' + maskCard(c.number) + " · " + (c.status === "canceled" ? "Canceled" : "Active") + '</div></div><div class="list-item-amt">' + money(c.limit) + "/mo</div></a>"
+   '<a class="list-item" href="#card/' + c.id + '"><div class="list-item-main"><div class="list-item-title">' + esc(c.id) + '</div><div class="list-item-sub">' + maskCard(c.number) + " · " + (c.status === "canceled" ? "Canceled" : "Active") + '</div></div><div class="list-item-amt">' + money(c.limit) + "/mo</div></a>"
   ).join("") : empty("No cards yet.");
   $("#detail-body").innerHTML = body + '<div class="detail-actions"><a class="btn primary small" href="#new-card">Create card</a></div>';
   openModal("detail", null, { path: "cards", arg: "", key: "cards" });
@@ -1696,16 +1714,27 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   $("#detail-body").innerHTML = body + '<div class="detail-actions"><a class="btn primary small" href="#new-request">New request</a></div>';
   openModal("detail", null, { path: "requests", arg: "", key: "requests" });
  }
- function openActivityModal() {
-  $("#detail-title").textContent = "Activity";
-  const body = state.transactions.length ? state.transactions.slice(0, 40).map(t => {
+ function openTransactionsModal(q) {
+  q = q || "";
+  $("#detail-title").textContent = "Transactions";
+  $("#detail-body").innerHTML = '<input id="tx-search" type="search" placeholder="Filter transactions…" value="" autocomplete="off"><div id="tx-list" style="display:grid;gap:8px;max-height:55vh;overflow:auto;margin-top:8px"></div>';
+  renderTxList(q);
+  openModal("detail", null, { path: "transactions", arg: "", key: "transactions" });
+  $("#tx-search").value = q;
+  syncUrl();
+ }
+ function renderTxList(q) {
+  const list = $("#tx-list");
+  if (!list) return;
+  q = String(q || "").trim().toLowerCase();
+  const hit = s => { s = String(s || "").toLowerCase(); let i = s.indexOf(q); while (q.startsWith("@") && i >= 0) { const c = s[i + q.length]; if (!c || !/[a-z0-9]/.test(c)) return true; i = s.indexOf(q, i + 1); } return !q.startsWith("@") && i >= 0; };
+  const rows = state.transactions.filter(t => !q || [t.from, t.to, t.account, txMeta(t).desc, t.note, t.amount, t.kind, formatHumanTime(t.ts)].some(hit));
+  list.innerHTML = (q ? '<div class="muted" style="font-size:12px">' + rows.length + " of " + state.transactions.length + "</div>" : "") + (rows.length ? rows.map(t => {
    const m = txMeta(t);
    const cls = m.sign > 0 ? " pos" : (m.sign < 0 ? " neg" : "");
    const amt = m.sign === 0 ? "—" : (m.sign > 0 ? "+" : "−") + formatMoney(Math.abs(t.amount), txCurrency(t));
    return '<div class="list-item"><div class="list-item-main"><div class="list-item-title">' + esc(m.desc) + '</div><div class="list-item-sub">' + timeAgo(t.ts) + '</div></div><div class="list-item-amt' + cls + '">' + amt + "</div></div>";
-  }).join("") : empty("No activity.");
-  $("#detail-body").innerHTML = '<div style="display:grid;gap:8px;max-height:55vh;overflow:auto">' + body + '</div><div class="detail-actions"><button class="btn ghost small" data-action="clear-activity">Clear activity</button></div>';
-  openModal("detail", null, { path: "activity", arg: "", key: "activity" });
+  }).join("") : empty(state.transactions.length ? "No matching transactions." : "No transactions yet."));
  }
  function downloadLog() {
   const url = URL.createObjectURL(new Blob([logToText(fullLog())], { type: "text/plain" }));
@@ -1783,11 +1812,11 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   if (p === "cards") return openCardsModal();
   if (p === "loans") return openLoansModal();
   if (p === "requests") return openRequestsModal();
-  if (p === "activity") return openActivityModal();
+  if (p === "transactions") return openTransactionsModal(r.params.q);
   if (p === "new-account") return openModal("new-account");
   if (p === "apply-loan") return openModal("apply-loan");
   if (p === "new-card") return openModal("new-card");
-  if (p === "new-request") return openModal("new-request");
+  if (p === "new-request") return openModal("new-request", r.params);
   if (p === "name") return openModal("name");
   if (p === "friend") { editingFriend = r.arg; return openModal("friend", r.params, { path: "friend", arg: r.arg, key: "friend" }); }
   if (p === "transfer") return openModal("transfer", r.params);
@@ -1810,7 +1839,7 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   "send": { sendMoney: { to: "send-to", from: "send-from", amount: "send-amount", note: "send-note" } },
   "deposit": { depositMoney: { account: "deposit-account", amount: "deposit-amount" } },
   "apply-loan": { applyLoan: { amount: "loan-amount", term: "loan-term", purpose: "loan-purpose" }, loanReceived: { amount: "loan-amount", term: "loan-term", purpose: "loan-purpose" }, loanRejected: { amount: "loan-amount", term: "loan-term", purpose: "loan-purpose" } },
-  "new-card": { createCard: { nickname: "card-nickname", limit: "card-limit", color: "card-color" } },
+  "new-card": { createCard: { id: "card-id", limit: "card-limit", color: "card-color" } },
   "new-request": { requestMoney: { name: "request-name", amount: "request-amount", note: "request-note" } },
   "pay-loan": { payLoan: { loan: "pay-loan-id", from: "pay-account", amount: "pay-amount" } }
  };
@@ -1919,7 +1948,7 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
    if (action === "cancel-card") { e.preventDefault(); e.stopPropagation(); return cancelCard(el.getAttribute("data-card")); }
    if (action === "approve-request") { e.preventDefault(); return approveRequest(el.getAttribute("data-request")); }
    if (action === "decline-request") { e.preventDefault(); return declineRequest(el.getAttribute("data-request")); }
-   if (action === "close-account") { e.preventDefault(); return closeAccount(el.getAttribute("data-account")); }
+   if (action === "close-account") { e.preventDefault(); el.hidden = true; const sl = $("#slide-close"); if (sl) sl.hidden = false; return; }
    if (action === "edit-name") { e.preventDefault(); return history.pushState(null, "", location.pathname + location.search + "#name"), route(); }
    if (action === "interest") { e.preventDefault(); return collectInterest(); }
    if (action === "toast-undo") { e.preventDefault(); return runUndo(); }
@@ -1927,7 +1956,6 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
    if (action === "create-demo") { e.preventDefault(); return createFromDemo(); }
    if (action === "download-log") { e.preventDefault(); return downloadLog(); }
    if (action === "upload-log") { e.preventDefault(); const fi = $("#history-file-input"); if (fi) fi.click(); return; }
-   if (action === "clear-activity") { e.preventDefault(); return clearActivity(); }
    if (action === "run-cmd") { e.preventDefault(); return runShortcut(SHORTCUTS[Number(el.getAttribute("data-cmd"))]); }
    if (action === "edit-friend") { e.preventDefault(); e.stopPropagation(); const fid = el.getAttribute("data-friend"); history.pushState(null, "", location.pathname + location.search + "#friend/" + fid); return route(); }
    if (action === "close") { e.preventDefault(); return closeAndClear(); }
@@ -1946,6 +1974,80 @@ main.stage,.chart-card,.bottom-strip,.topbar-inner,footer{min-width:0;max-width:
   e.preventDefault();
   runShortcut(sc);
  });
+ document.addEventListener("input", e => { if (e.target && e.target.id === "tx-search") { renderTxList(e.target.value); syncUrl(); } });
+ // ===== Slide to confirm (close account) =====
+ let slide = null;
+ const slideMax = el => el.clientWidth - 38;
+ function setSlide(el, x) { x = Math.max(0, Math.min(slideMax(el), x)); $(".slide-thumb", el).style.left = (3 + x) + "px"; $(".slide-fill", el).style.width = (x + 19) + "px"; return x; }
+ function resetSlide(el, animate) { [$(".slide-thumb", el), $(".slide-fill", el)].forEach(n => n.style.transition = animate ? "all .18s ease" : "none"); setSlide(el, 0); }
+ document.addEventListener("pointerdown", e => {
+  const thumb = e.target.closest && e.target.closest(".slide-thumb");
+  if (!thumb || (e.button && e.button !== 0)) return;
+  const el = thumb.closest(".slide-close");
+  slide = { el, x0: e.clientX, id: e.pointerId, x: 0 };
+  resetSlide(el, false);
+  try { thumb.setPointerCapture(e.pointerId); } catch (err) {}
+  e.preventDefault();
+ });
+ document.addEventListener("pointermove", e => { if (slide && e.pointerId === slide.id) slide.x = setSlide(slide.el, e.clientX - slide.x0); });
+ const endSlide = e => {
+  if (!slide || e.pointerId !== slide.id) return;
+  const sl = slide; slide = null;
+  if (e.type === "pointerup" && sl.x >= slideMax(sl.el) * 0.85) closeAccount(sl.el.dataset.account);
+  else resetSlide(sl.el, true);
+ };
+ document.addEventListener("pointerup", endSlide);
+ document.addEventListener("pointercancel", endSlide);
+ // ===== Drag an account or friend onto another tile (transfer / send / request) =====
+ const dragGhost = document.createElement("div");
+ dragGhost.className = "drag-ghost";
+ document.body.appendChild(dragGhost);
+ let drag = null, suppressClick = false;
+ const clearDropTargets = () => $$(".drop-target").forEach(n => n.classList.remove("drop-target"));
+ const tileAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest("[data-drag-kind]"); };
+ function dropOk(d, dst) {
+  if (!dst || dst === d.el) return false;
+  const k = dst.dataset.dragKind;
+  return d.kind === "account" ? (k === "friend" || dst.dataset.dragId !== d.id) : k === "account";
+ }
+ function endDrag() { drag = null; dragGhost.style.display = "none"; clearDropTargets(); }
+ document.addEventListener("pointerdown", e => {
+  suppressClick = false;
+  if ((e.button && e.button !== 0) || (e.target.closest && e.target.closest(".friend-edit"))) return;
+  const el = e.target.closest && e.target.closest("[data-drag-kind]");
+  if (!el) return;
+  drag = { el, kind: el.dataset.dragKind, id: el.dataset.dragId, label: el.dataset.dragLabel || el.dataset.dragName || "", name: el.dataset.dragName || "", x: e.clientX, y: e.clientY, pid: e.pointerId, active: false };
+ });
+ document.addEventListener("pointermove", e => {
+  if (!drag || e.pointerId !== drag.pid) return;
+  if (!drag.active) {
+   if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 10) return;
+   drag.active = true; suppressClick = true;
+   try { drag.el.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  e.preventDefault();
+  dragGhost.textContent = drag.label + " → …";
+  dragGhost.style.display = "block";
+  dragGhost.style.left = Math.min(e.clientX + 12, innerWidth - dragGhost.offsetWidth - 4) + "px";
+  dragGhost.style.top = Math.min(e.clientY + 12, innerHeight - dragGhost.offsetHeight - 4) + "px";
+  clearDropTargets();
+  const dst = tileAt(e.clientX, e.clientY);
+  if (dropOk(drag, dst)) dst.classList.add("drop-target");
+ });
+ document.addEventListener("pointerup", e => {
+  if (!drag || e.pointerId !== drag.pid) return;
+  const d = drag; endDrag();
+  if (!d.active) return;
+  const dst = tileAt(e.clientX, e.clientY);
+  if (!dropOk(d, dst)) return;
+  const dk = dst.dataset.dragKind, did = dst.dataset.dragId;
+  if (d.kind === "account" && dk === "account") location.hash = "#transfer?from=" + enc(d.id) + "&to=" + enc(did);
+  else if (d.kind === "account") location.hash = "#send?from=" + enc(d.id) + "&to=" + enc(did.replace(/^@?/, "@") + "/checking");
+  else location.hash = "#new-request?name=" + enc(d.name) + "&note=" + enc(dst.dataset.dragLabel || "");
+ });
+ document.addEventListener("pointercancel", endDrag);
+ document.addEventListener("click", e => { if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopPropagation(); } }, true);
+ document.addEventListener("dragstart", e => { if (e.target.closest && e.target.closest("[data-drag-kind]")) e.preventDefault(); });
  window.addEventListener("hashchange", route);
  window.addEventListener("popstate", route);
  ["input", "change"].forEach(t => document.addEventListener(t, e => { if (view && e.target.closest && e.target.closest(".modal.open")) syncUrl(); }));

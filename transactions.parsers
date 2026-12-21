@@ -8,7 +8,7 @@ abstractTxMeasureParser
 txActionParser
  cue action
  extends abstractTxMeasureParser
- description Transaction action: createFile, createAccount, closeAccount, addFriend, editFriend, setName, depositMoney, transferMoney, sendMoney, collectInterest, createCard, cancelCard, applyLoan, loanReceived, loanRejected, payLoan, requestMoney, approveRequest, declineRequest, clearActivity
+ description Transaction action: createFile, createAccount, closeAccount, addFriend, editFriend, setName, depositMoney, transferMoney, sendMoney, collectInterest, createCard, cancelCard, applyLoan, loanReceived, loanRejected, payLoan, requestMoney, approveRequest, declineRequest
  float sortIndex 1
  boolean isMeasureRequired true
  boolean isConceptDelimiter true

@@ -3847,12 +3847,101 @@ html[data-theme="paper"] #modal-detail.rank-mode .rank-table .lvl{box-shadow:ins
 html[data-theme="paper"] #modal-detail.rank-mode .rank-table tr.me td{background-color:rgba(236,206,128,.42);background-image:radial-gradient(circle,#a08a55 0.7px,transparent 0.9px);box-shadow:inset 0 1px 0 rgba(255,250,236,.5)}
 html[data-theme="paper"] #modal-detail.rank-mode .rank-table tr.me td:first-child{box-shadow:inset 3px 0 0 #8a6a2a,inset 0 1px 0 rgba(255,250,236,.5)}
 html[data-theme="paper"] #modal-detail.rank-mode .rank-you{color:#5a4416;background:#fbf6e6;border:1.2px solid #8a6a2a;border-radius:4px}
-@media(max-width:640px){#modal-detail.rank-mode .modal-body{padding:12px 12px 14px}#modal-detail.rank-mode .modal-head{padding:13px 14px 11px}#modal-detail.rank-mode .rank-net{font-size:28px}#modal-detail.rank-mode .rank-table td:first-child{padding-left:4px}#modal-detail.rank-mode .rank-table td:last-child{padding-right:4px}html[data-theme="wood"] #modal-detail.rank-mode .modal-card{box-shadow:inset 0 2px 0 rgba(255,244,218,.6),inset 0 0 0 4px rgba(120,76,34,.10),inset 0 0 0 5.5px rgba(92,56,22,.34),inset 0 -3px 0 rgba(78,44,16,.3),0 5px 0 #7a4c23,0 24px 36px -16px rgba(44,22,6,.6)}}</style>
+@media(max-width:640px){#modal-detail.rank-mode .modal-body{padding:12px 12px 14px}#modal-detail.rank-mode .modal-head{padding:13px 14px 11px}#modal-detail.rank-mode .rank-net{font-size:28px}#modal-detail.rank-mode .rank-table td:first-child{padding-left:4px}#modal-detail.rank-mode .rank-table td:last-child{padding-right:4px}html[data-theme="wood"] #modal-detail.rank-mode .modal-card{box-shadow:inset 0 2px 0 rgba(255,244,218,.6),inset 0 0 0 4px rgba(120,76,34,.10),inset 0 0 0 5.5px rgba(92,56,22,.34),inset 0 -3px 0 rgba(78,44,16,.3),0 5px 0 #7a4c23,0 24px 36px -16px rgba(44,22,6,.6)}}
+#modal-detail.rank-mode .modal-card{overflow:hidden}
+#modal-detail.rank-mode .modal-body{display:block;overflow:visible}
+#modal-detail.rank-mode .modal-head h3{gap:9px;align-items:baseline;flex-wrap:nowrap;white-space:nowrap}
+#modal-detail.rank-mode .rank-head-sep{opacity:.5;font-weight:400;font-size:18px}
+#modal-detail.rank-mode .rank-head-net{font-size:19px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+#modal-detail.rank-mode .rank-table{margin-top:-2px}
+html[data-theme="wood"] #modal-detail.rank-mode .rank-head-net{color:#2e1c0e;text-shadow:0 1px 0 rgba(255,244,214,.7),0 -1px 0 rgba(70,40,14,.28)}
+html[data-theme="glass"] #modal-detail.rank-mode .rank-head-net{color:#173b38}
+html[data-theme="paper"] #modal-detail.rank-mode .rank-head-net{color:#1f1d1a;font-style:normal}
+@media(max-width:640px){#modal-detail.rank-mode .modal-body{padding:8px 10px 10px}#modal-detail.rank-mode .modal-head{padding:10px 12px 9px}#modal-detail.rank-mode .modal-head h3{font-size:19px;gap:7px}#modal-detail.rank-mode .rank-head-net{font-size:17px}}
+/* ===== all modals follow the active theme (slip viewer .slip-mode excluded) ===== */
+html[data-theme="wood"] .modal:not(.slip-mode) .modal-card{color:#2b1d12;background:repeating-linear-gradient(1.5deg,rgba(76,40,14,.065) 0 2px,rgba(255,235,200,.05) 2px 6px,rgba(58,30,10,.045) 6px 12px,rgba(255,240,210,.035) 12px 17px),linear-gradient(160deg,#e6c795 0%,#dcba85 48%,#cfa869 100%);border:1.5px solid rgba(108,68,32,.66);box-shadow:inset 0 2px 0 rgba(255,244,218,.6),inset 0 0 0 6px rgba(120,76,34,.10),inset 0 0 0 7.5px rgba(92,56,22,.34),inset 0 -3px 0 rgba(78,44,16,.3),0 7px 0 #7a4c23,0 30px 44px -16px rgba(44,22,6,.6),0 10px 16px -8px rgba(44,22,6,.36)}
+html[data-theme="wood"] .modal:not(.slip-mode) .modal-head{background:transparent;border-bottom-color:rgba(92,56,22,.38);box-shadow:0 1px 0 rgba(255,244,218,.42)}
+html[data-theme="wood"] .modal:not(.slip-mode) .modal-head h3{font-family:var(--serif);font-size:19px;color:#3a2412;letter-spacing:.03em;text-shadow:0 1px 0 rgba(255,244,214,.75),0 -1px 0 rgba(70,40,14,.35)}
+#modal-detail.rank-mode .modal-head h3{font-size:21px}
+html[data-theme="wood"] .modal:not(.slip-mode) .icon-btn{color:#3a2412;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6e6c6,#dcbd8c 70%,#c9a470);border:1px solid rgba(108,68,32,.6);box-shadow:inset 0 1px 0 rgba(255,248,230,.7),0 2px 0 rgba(92,56,22,.45)}
+html[data-theme="wood"] .modal:not(.slip-mode) .k,html[data-theme="wood"] .modal:not(.slip-mode) .field label,html[data-theme="wood"] .modal:not(.slip-mode) .muted,html[data-theme="wood"] .modal:not(.slip-mode) .list-item-sub,html[data-theme="wood"] .modal:not(.slip-mode) .detail-item .di-meta{color:#6b4a2a}
+html[data-theme="wood"] .modal:not(.slip-mode) .field input,html[data-theme="wood"] .modal:not(.slip-mode) .field select,html[data-theme="wood"] .modal:not(.slip-mode) .detail-inline input,html[data-theme="wood"] .modal:not(.slip-mode) .detail-inline select,html[data-theme="wood"] .modal:not(.slip-mode) .raw-tx,html[data-theme="wood"] .modal:not(.slip-mode) .acct-name-input,html[data-theme="wood"] .modal:not(.slip-mode) .tag-add,html[data-theme="wood"] .modal:not(.slip-mode) #history-text{color:#2b1d12;background:rgba(255,246,226,.55);border-color:rgba(108,68,32,.5);box-shadow:inset 0 2px 3px rgba(70,40,14,.22),0 1px 0 rgba(255,244,218,.5)}
+html[data-theme="wood"] .modal:not(.slip-mode) .field input:focus,html[data-theme="wood"] .modal:not(.slip-mode) .field select:focus,html[data-theme="wood"] .modal:not(.slip-mode) .raw-tx:focus{border-color:#8a5a24;box-shadow:inset 0 2px 3px rgba(70,40,14,.22),0 0 0 3px rgba(201,150,70,.38)}
+html[data-theme="wood"] .modal:not(.slip-mode) .btn{color:#3a2412;background:linear-gradient(180deg,#f6e8cc,#e3c89a);border-color:rgba(108,68,32,.55);box-shadow:inset 0 1px 0 rgba(255,248,230,.75),0 2px 0 rgba(92,56,22,.42)}
+html[data-theme="wood"] .modal:not(.slip-mode) .btn:hover{background:linear-gradient(180deg,#fbf0da,#ebd3a8);border-color:rgba(92,56,22,.7)}
+html[data-theme="wood"] .modal:not(.slip-mode) .btn.primary{color:#fbeed2;background:linear-gradient(180deg,#6a4526,#4a2d15);border-color:#3a220f;text-shadow:0 1px 0 rgba(0,0,0,.35);box-shadow:inset 0 1px 0 rgba(255,220,170,.28),0 2px 0 #2e1a0b}
+html[data-theme="wood"] .modal:not(.slip-mode) .btn.primary:hover{background:linear-gradient(180deg,#7a512e,#57361b)}
+html[data-theme="wood"] .modal:not(.slip-mode) .btn.ghost{background:transparent;border-color:transparent;box-shadow:none;color:#6b4a2a}
+html[data-theme="wood"] .modal:not(.slip-mode) .btn.ghost:hover{background:rgba(92,56,22,.12);color:#3a2412}
+html[data-theme="wood"] .modal:not(.slip-mode) .btn.danger{background:rgba(160,40,30,.14);color:#8f1d14;border-color:rgba(143,29,20,.35);box-shadow:none}
+html[data-theme="wood"] .modal:not(.slip-mode) .list-item,html[data-theme="wood"] .modal:not(.slip-mode) .detail-item,html[data-theme="wood"] .modal:not(.slip-mode) .help-row,html[data-theme="wood"] .modal:not(.slip-mode) .route-box,html[data-theme="wood"] .modal:not(.slip-mode) .icon-opt,html[data-theme="wood"] .modal:not(.slip-mode) .tag-pill,html[data-theme="wood"] .modal:not(.slip-mode) #detail-body pre{color:#33210f;background:rgba(255,240,212,.26);border-color:rgba(108,68,32,.36);box-shadow:inset 0 1px 0 rgba(255,246,224,.4),inset 0 -1px 0 rgba(92,56,22,.2)}
+html[data-theme="wood"] .modal:not(.slip-mode) .help-row:hover,html[data-theme="wood"] .modal:not(.slip-mode) .icon-opt:hover{background:rgba(255,244,222,.5);border-color:rgba(92,56,22,.55)}
+html[data-theme="wood"] .modal:not(.slip-mode) .help-row kbd{color:#3a2412;background:linear-gradient(180deg,#f8ecd4,#e6cca2);border-color:rgba(108,68,32,.5);box-shadow:0 1.5px 0 rgba(92,56,22,.4)}
+html[data-theme="wood"] .modal:not(.slip-mode) .raw-toggle button{color:#6b4a2a;border-color:rgba(108,68,32,.45)}
+html[data-theme="wood"] .modal:not(.slip-mode) .raw-toggle button.on{color:#4a2c0c;background:linear-gradient(180deg,rgba(250,214,128,.85),rgba(226,176,78,.72));border-color:#a8701a}
+html[data-theme="wood"] .modal:not(.slip-mode) .pill,html[data-theme="wood"] .modal:not(.slip-mode) .detail-item .di-tag{color:#5a3508;background:linear-gradient(180deg,#fbe6b0,#efc878);border:1px solid #a8701a}
+html[data-theme="wood"] .modal:not(.slip-mode) .detail-sec{border-top-color:rgba(92,56,22,.35)}
+html[data-theme="wood"] .modal:not(.slip-mode) .empty{border-color:rgba(108,68,32,.5);color:#6b4a2a}
+html[data-theme="wood"] .modal:not(.slip-mode) .slide-close{background:rgba(70,40,14,.2);border-color:rgba(80,46,16,.42);box-shadow:inset 0 2px 3px rgba(40,20,6,.38)}
+html[data-theme="wood"] .modal:not(.slip-mode) .slide-label{color:#5a3c20}
+html[data-theme="wood"] .modal:not(.slip-mode) .slide-thumb{background:radial-gradient(circle at 35% 30%,#f6e6c6,#dcbd8c 70%,#c9a470);border-color:rgba(108,68,32,.6)}
+html[data-theme="wood"] .modal:not(.slip-mode) .tx-kv .v,html[data-theme="wood"] .modal:not(.slip-mode) .tx-raw{color:#33210f}
+html[data-theme="wood"] .modal:not(.slip-mode) .tx-raw{background:rgba(255,240,212,.26);border-color:rgba(108,68,32,.36)}
+html[data-theme="glass"] .modal:not(.slip-mode){background:rgba(30,58,56,.30)}
+html[data-theme="glass"] .modal:not(.slip-mode) .modal-card{color:#17302e;background:linear-gradient(155deg,rgba(255,255,255,.80),rgba(228,242,240,.60) 55%,rgba(206,230,227,.52));backdrop-filter:blur(22px) saturate(1.25);-webkit-backdrop-filter:blur(22px) saturate(1.25);border:1px solid rgba(255,255,255,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.98),inset 1px 0 0 rgba(255,255,255,.62),inset 0 -1px 0 rgba(120,164,158,.30),inset -1px 0 0 rgba(140,180,174,.18),0 36px 70px -26px rgba(12,44,40,.55),0 4px 12px -6px rgba(12,44,40,.22)}
+html[data-theme="glass"] .modal:not(.slip-mode) .modal-head{background:transparent;border-bottom-color:rgba(134,178,170,.40);box-shadow:0 1px 0 rgba(255,255,255,.55)}
+html[data-theme="glass"] .modal:not(.slip-mode) .modal-head h3{font-family:var(--serif);font-size:19px;color:#143230}
+html[data-theme="glass"] .modal:not(.slip-mode) .icon-btn{color:#1d4441;border-radius:50%;background:linear-gradient(160deg,rgba(255,255,255,.86),rgba(222,238,236,.52));border:1px solid rgba(154,186,182,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 2px 5px -3px rgba(12,44,40,.3)}
+html[data-theme="glass"] .modal:not(.slip-mode) .k,html[data-theme="glass"] .modal:not(.slip-mode) .field label,html[data-theme="glass"] .modal:not(.slip-mode) .muted,html[data-theme="glass"] .modal:not(.slip-mode) .list-item-sub,html[data-theme="glass"] .modal:not(.slip-mode) .detail-item .di-meta{color:#4d7470}
+html[data-theme="glass"] .modal:not(.slip-mode) .field input,html[data-theme="glass"] .modal:not(.slip-mode) .field select,html[data-theme="glass"] .modal:not(.slip-mode) .detail-inline input,html[data-theme="glass"] .modal:not(.slip-mode) .detail-inline select,html[data-theme="glass"] .modal:not(.slip-mode) .raw-tx,html[data-theme="glass"] .modal:not(.slip-mode) .acct-name-input,html[data-theme="glass"] .modal:not(.slip-mode) .tag-add,html[data-theme="glass"] .modal:not(.slip-mode) #history-text{color:#17302e;background:rgba(255,255,255,.46);border-color:rgba(140,178,172,.55);box-shadow:inset 0 1px 2px rgba(20,60,56,.10),inset 0 1px 0 rgba(255,255,255,.7)}
+html[data-theme="glass"] .modal:not(.slip-mode) .field input:focus,html[data-theme="glass"] .modal:not(.slip-mode) .field select:focus,html[data-theme="glass"] .modal:not(.slip-mode) .raw-tx:focus{border-color:#2a9a8c;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 0 3px rgba(70,200,176,.28)}
+html[data-theme="glass"] .modal:not(.slip-mode) .btn{color:#1b4542;background:linear-gradient(160deg,rgba(255,255,255,.86),rgba(222,238,236,.55));border-color:rgba(140,178,172,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 2px 5px -3px rgba(12,44,40,.28)}
+html[data-theme="glass"] .modal:not(.slip-mode) .btn:hover{background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(226,242,240,.75));border-color:rgba(110,160,154,.7)}
+html[data-theme="glass"] .modal:not(.slip-mode) .btn.primary{color:#f2fffc;background:linear-gradient(160deg,#2a7d74,#175650);border-color:rgba(20,80,74,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 8px -4px rgba(12,60,56,.5)}
+html[data-theme="glass"] .modal:not(.slip-mode) .btn.primary:hover{background:linear-gradient(160deg,#318c82,#1b615a)}
+html[data-theme="glass"] .modal:not(.slip-mode) .btn.ghost{background:transparent;border-color:transparent;box-shadow:none;color:#4d7470}
+html[data-theme="glass"] .modal:not(.slip-mode) .btn.ghost:hover{background:rgba(255,255,255,.45);color:#17302e}
+html[data-theme="glass"] .modal:not(.slip-mode) .list-item,html[data-theme="glass"] .modal:not(.slip-mode) .detail-item,html[data-theme="glass"] .modal:not(.slip-mode) .help-row,html[data-theme="glass"] .modal:not(.slip-mode) .route-box,html[data-theme="glass"] .modal:not(.slip-mode) .icon-opt,html[data-theme="glass"] .modal:not(.slip-mode) .tag-pill,html[data-theme="glass"] .modal:not(.slip-mode) #detail-body pre{color:#173330;background:rgba(255,255,255,.36);border-color:rgba(150,186,180,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.66)}
+html[data-theme="glass"] .modal:not(.slip-mode) .help-row:hover,html[data-theme="glass"] .modal:not(.slip-mode) .icon-opt:hover{background:rgba(255,255,255,.62);border-color:rgba(110,160,154,.6)}
+html[data-theme="glass"] .modal:not(.slip-mode) .help-row kbd{color:#173330;background:rgba(255,255,255,.75);border-color:rgba(140,178,172,.55);box-shadow:inset 0 1px 0 #fff}
+html[data-theme="glass"] .modal:not(.slip-mode) .raw-toggle button{color:#4d7470;border-color:rgba(140,178,172,.5)}
+html[data-theme="glass"] .modal:not(.slip-mode) .raw-toggle button.on{color:#0f5f56;background:rgba(150,232,214,.55);border-color:rgba(31,154,138,.6)}
+html[data-theme="glass"] .modal:not(.slip-mode) .pill,html[data-theme="glass"] .modal:not(.slip-mode) .detail-item .di-tag{color:#0f5f56;background:rgba(255,255,255,.72);border:1px solid rgba(31,154,138,.55)}
+html[data-theme="glass"] .modal:not(.slip-mode) .detail-sec{border-top-color:rgba(134,178,170,.4)}
+html[data-theme="glass"] .modal:not(.slip-mode) .empty{border-color:rgba(134,178,170,.6);color:#4d7470}
+html[data-theme="glass"] .modal:not(.slip-mode) .slide-close{background:rgba(255,255,255,.4);border-color:rgba(140,178,172,.5)}
+html[data-theme="glass"] .modal:not(.slip-mode) .slide-label{color:#4d7470}
+html[data-theme="glass"] .modal:not(.slip-mode) .slide-thumb{background:linear-gradient(160deg,#fff,rgba(222,238,236,.9));border-color:rgba(140,178,172,.6)}
+html[data-theme="glass"] .modal:not(.slip-mode) .tx-raw{background:rgba(255,255,255,.36);border-color:rgba(150,186,180,.45)}
+html[data-theme="paper"] .modal:not(.slip-mode) .modal-card{color:#1f1d1a;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E"),linear-gradient(165deg,#fcf9f1 0%,#f5f0e4 58%,#ece4d3 100%);border:1.5px solid #b5ab98;border-radius:9px 13px 10px 11px;box-shadow:inset 0 1px 0 rgba(255,254,250,.92),inset 0 -1px 0 rgba(140,130,112,.28),3px 3px 0 #e3dac6,4.5px 4.5px 0 #cfc6b3,0 26px 40px -20px rgba(36,30,22,.45)}
+html[data-theme="paper"] .modal:not(.slip-mode) .modal-head{background:transparent;border-bottom:1.5px solid #bdb4a2;box-shadow:0 3px 0 -2px rgba(189,180,162,.55)}
+html[data-theme="paper"] .modal:not(.slip-mode) .modal-head h3{font-family:var(--serif);font-size:19px;font-style:italic;color:#1f1d1a}
+html[data-theme="paper"] .modal:not(.slip-mode) .icon-btn{color:#2b2823;border-radius:6px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E"),#f9f6ee;border:1.3px solid #bdb4a2;box-shadow:0 1px 0 rgba(130,120,104,.28)}
+html[data-theme="paper"] .modal:not(.slip-mode) .field input,html[data-theme="paper"] .modal:not(.slip-mode) .field select,html[data-theme="paper"] .modal:not(.slip-mode) .detail-inline input,html[data-theme="paper"] .modal:not(.slip-mode) .detail-inline select,html[data-theme="paper"] .modal:not(.slip-mode) .raw-tx,html[data-theme="paper"] .modal:not(.slip-mode) .acct-name-input,html[data-theme="paper"] .modal:not(.slip-mode) .tag-add,html[data-theme="paper"] .modal:not(.slip-mode) #history-text{color:#1f1d1a;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E"),#fbf8f0;border:1.2px solid #b5ab98;border-radius:6px;box-shadow:inset 0 1px 2px rgba(60,52,40,.08)}
+html[data-theme="paper"] .modal:not(.slip-mode) .field input:focus,html[data-theme="paper"] .modal:not(.slip-mode) .field select:focus,html[data-theme="paper"] .modal:not(.slip-mode) .raw-tx:focus{border-color:#6f675a;box-shadow:0 0 0 3px rgba(120,110,92,.18)}
+html[data-theme="paper"] .modal:not(.slip-mode) .btn{color:#2b2823;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E"),#f9f6ee;border:1.3px solid #bdb4a2;border-radius:6px;box-shadow:0 1.5px 0 rgba(130,120,104,.3)}
+html[data-theme="paper"] .modal:not(.slip-mode) .btn:hover{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E"),#fffdf8;border-color:#8d8372}
+html[data-theme="paper"] .modal:not(.slip-mode) .btn.primary{color:#fbf8f0;background:#2b2823;border-color:#1f1d1a;box-shadow:0 1.5px 0 rgba(60,52,40,.45)}
+html[data-theme="paper"] .modal:not(.slip-mode) .btn.primary:hover{background:#3a3630}
+html[data-theme="paper"] .modal:not(.slip-mode) .btn.ghost{background:transparent;border-color:transparent;box-shadow:none;color:#686258}
+html[data-theme="paper"] .modal:not(.slip-mode) .btn.ghost:hover{background:rgba(120,110,92,.12);color:#1f1d1a}
+html[data-theme="paper"] .modal:not(.slip-mode) .list-item,html[data-theme="paper"] .modal:not(.slip-mode) .detail-item,html[data-theme="paper"] .modal:not(.slip-mode) .help-row,html[data-theme="paper"] .modal:not(.slip-mode) .route-box,html[data-theme="paper"] .modal:not(.slip-mode) .icon-opt,html[data-theme="paper"] .modal:not(.slip-mode) .tag-pill,html[data-theme="paper"] .modal:not(.slip-mode) #detail-body pre{background-color:rgba(255,253,247,.55);border-color:#c4bba9;border-radius:6px;box-shadow:inset 0 1px 0 rgba(255,254,250,.8)}
+html[data-theme="paper"] .modal:not(.slip-mode) .help-row:hover,html[data-theme="paper"] .modal:not(.slip-mode) .icon-opt:hover{background-color:#fffdf8;border-color:#8d8372}
+html[data-theme="paper"] .modal:not(.slip-mode) .help-row kbd{color:#1f1d1a;background:#fbf8f0;border-color:#b5ab98;border-radius:4px;box-shadow:0 1px 0 rgba(130,120,104,.3)}
+html[data-theme="paper"] .modal:not(.slip-mode) .raw-toggle button{color:#686258;border-color:#bdb4a2;border-radius:4px}
+html[data-theme="paper"] .modal:not(.slip-mode) .raw-toggle button.on{color:#5a4416;background:rgba(236,206,128,.45);border-color:#8a6a2a}
+html[data-theme="paper"] .modal:not(.slip-mode) .pill,html[data-theme="paper"] .modal:not(.slip-mode) .detail-item .di-tag{color:#5a4416;background:#fbf6e6;border:1.2px solid #b5ab98;border-radius:4px}
+html[data-theme="paper"] .modal:not(.slip-mode) .detail-sec{border-top:1px dashed #b5ab98}
+html[data-theme="paper"] .modal:not(.slip-mode) .empty{border-color:#a89f8d;color:#686258;border-radius:6px}
+html[data-theme="paper"] .modal:not(.slip-mode) .slide-close{background:#ece5d5;border-color:#b5ab98}
+html[data-theme="paper"] .modal:not(.slip-mode) .slide-thumb{background:#fbf8f0;border-color:#a89f8c}
+html[data-theme="paper"] .modal:not(.slip-mode) .tx-raw{background:rgba(255,253,247,.55);border-color:#c4bba9}
+@media(max-width:640px){html[data-theme="wood"] .modal:not(.slip-mode) .modal-card{box-shadow:inset 0 2px 0 rgba(255,244,218,.6),inset 0 0 0 4px rgba(120,76,34,.10),inset 0 0 0 5.5px rgba(92,56,22,.34),inset 0 -3px 0 rgba(78,44,16,.3),0 5px 0 #7a4c23,0 24px 36px -16px rgba(44,22,6,.6)}}</style>
 <header id="particle43" class="topbar"><div id="particle1" class="topbar-inner wrap" class="topbar-inner wrap"><a id="particle1" href="#/" class="brand"><span id="particle2" class="brand-mark">B</span></a>
 <button id="holder-name" data-action="edit-name" title="Edit name (n)" class="holder-btn">Bank of Breck</button>
 <span id="total-balance" class="top-total">$0.00</span>
 <div id="particle4" class="top-actions"><div id="sec-strip" class="sec-strip"></div>
-<a class="btn small rank-btn" id="btn-rank" href="#rank" title="Rank (k)" aria-label="Rank" class="btn small rank-btn"><span id="particle1" class="rank-lbl">Rank</span></a>
+<a class="btn small rank-btn" id="btn-rank" href="#rank" title="Level (k)" aria-label="Level" class="btn small rank-btn"><span id="particle1" class="rank-lbl">Level</span></a>
 <button class="btn small sort-done" id="sort-done" data-action="sort-done" class="btn small sort-done">Done</button>
 <a id="btn-history" href="#history" title="Slips file (f)" aria-label="Slips file" class="ico-btn"></a>
 <a id="btn-links" href="#links" title="Links" aria-label="Links" class="ico-btn"></a>
@@ -4952,7 +5041,17 @@ html[data-theme="paper"] #modal-detail.rank-mode .rank-you{color:#5a4416;backgro
   if (lh && !lh.innerHTML) lh.innerHTML = svgIcon("link");
   if (hh && !hh.innerHTML) hh.innerHTML = svgIcon("help");
  }
- function render() { renderTopIcons(); renderGreeting(); renderTotals(); renderAccounts(); renderChart(); renderSecondary(); }
+ function renderLevelButton() {
+  const b = $("#btn-rank");
+  if (!b || typeof netWorth !== "function") return;
+  const nw = netWorth();
+  const cur = nw < 0 ? WEALTH_LEVELS[0] : WEALTH_LEVELS.filter(l => l.threshold >= 0 && nw >= l.threshold).pop();
+  const lbl = $(".rank-lbl", b), text = "Level " + cur.level;
+  if (lbl && lbl.textContent !== text) lbl.textContent = text;
+  b.title = text + " (k)";
+  b.setAttribute("aria-label", text);
+ }
+ function render() { renderTopIcons(); renderGreeting(); renderLevelButton(); renderTotals(); renderAccounts(); renderChart(); renderSecondary(); }
  // ===== Selects + prefill =====
  function accountOptions(selected, list) {
   const accs = list || ownAccounts();
@@ -5516,7 +5615,7 @@ html[data-theme="paper"] #modal-detail.rank-mode .rank-you{color:#5a4416;backgro
   { key: "r", label: "Request money", hash: "#new-request" },
   { key: "n", label: "Edit name", hash: "#name" },
   { key: "f", label: "Slips file", hash: "#history" },
-  { key: "k", label: "Rank", hash: "#rank" },
+  { key: "k", label: "Level", hash: "#rank" },
   { key: "o", label: "Sort accounts", fn: () => setSortMode(true) },
   { key: "m", label: "Switch theme", fn: () => cycleTheme() },
   { key: "Shift+N", match: "N", label: "Create new file", fn: () => createNewFile() },
@@ -5584,15 +5683,9 @@ html[data-theme="paper"] #modal-detail.rank-mode .rank-you{color:#5a4416;backgro
  function openRank() {
   const nw = netWorth();
   const cur = nw < 0 ? WEALTH_LEVELS[0] : WEALTH_LEVELS.filter(l => l.threshold >= 0 && nw >= l.threshold).pop();
-  const nx = WEALTH_LEVELS.find(l => l.level === cur.level + 1);
-  const base = Math.max(0, cur.threshold);
-  const prog = nx ? Math.max(0, Math.min(100, (nw - base) / (nx.threshold - base) * 100)) : 100;
   const rows = wealthRows(), maxPop = Math.max(...rows.map(r => r.level.count));
-  $("#detail-title").textContent = "Rank";
+  $("#detail-title").innerHTML = '<span class="rank-head-lvl">Level ' + cur.level + '</span><span class="rank-head-sep" aria-hidden="true">·</span><span class="rank-head-net">' + money(nw) + "</span>";
   $("#detail-body").innerHTML =
-   '<div class="rank-hero"><div><div class="k">Net worth</div><div class="rank-net">' + money(nw) + '</div></div><div class="rank-lvl">Level ' + cur.level + " · " + esc(cur.label) + "</div></div>" +
-   '<div class="rank-prog"><span style="width:' + prog.toFixed(1) + '%"></span></div>' +
-   '<div class="rank-next">' + (nx ? money(Math.max(0, nx.threshold - nw)) + " to Level " + nx.level + " (" + esc(nx.label) + ")" : "Top level") + "</div>" +
    '<table class="rank-table"><thead><tr><th>Level</th><th>Tier</th><th>People</th><th>Rarity</th><th>Total</th><th>Share</th><th>Percentile</th></tr></thead><tbody>' +
    rows.map(r => { const me = r.level === cur;
     return '<tr class="' + (me ? "me" : "") + '" style="--lc:' + r.level.color + '"><td><span class="lvl" style="background:' + r.level.color + '">' + r.level.level + "</span></td>" +
@@ -5707,7 +5800,7 @@ html[data-theme="paper"] #modal-detail.rank-mode .rank-you{color:#5a4416;backgro
   if (p === "account" && r.arg) return openAccountDetail(r.arg);
   if (p === "history") return openHistory();
   if (p === "shortcuts") return openShortcuts();
-  if (p === "rank") return openRank();
+  if (p === "rank" || p === "level") return openRank();
   closeModals();
  }
  // ===== Form / Raw toggle: every action form can flip to the raw slip block(s) it will append =====

@@ -116,6 +116,26 @@ css
  .field input:focus,.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
  .modal-actions{display:flex;gap:8px;justify-content:flex-end;padding:0 18px 16px}
  .modal-actions.inline{padding:0;justify-content:flex-start}
+ /* ===== rank ===== */
+ .rank-btn{padding:6px 11px;border-radius:10px;font-size:12.5px}
+ #modal-detail.wide .modal-card{width:min(760px,100%)}
+ .rank-hero{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+ .rank-net{font-family:var(--serif);font-size:30px;line-height:1;letter-spacing:-.03em}
+ .rank-lvl{font-weight:700;font-size:13px}
+ .rank-prog{height:6px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;margin:6px 0 4px}
+ .rank-prog span{display:block;height:100%;background:var(--accent)}
+ .rank-next{font-size:11.5px;color:var(--muted);margin-bottom:10px}
+ .rank-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px}
+ .rank-table th{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:right;padding:4px 5px;border-bottom:1px solid var(--line)}
+ .rank-table td{padding:4px 5px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+ .rank-table th:nth-child(-n+2),.rank-table td:nth-child(-n+2){text-align:left}
+ .rank-table td.tier b{display:block;font-family:var(--sans)}
+ .rank-table td.tier span{color:var(--muted);font-size:10px}
+ .rank-table .lvl{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;color:#fff;font-weight:700}
+ .rank-table .bar{display:inline-block;height:6px;border-radius:3px;background:var(--lc);vertical-align:middle;margin-right:4px;min-width:1px}
+ .rank-table tr.me td{background:var(--accent-soft);font-weight:700}
+ .rank-table tr.me td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+ .rank-you{display:inline-block;margin-left:5px;font-family:var(--sans);font-size:9.5px;font-weight:700;color:var(--accent-dark);background:#fff;border:1px solid var(--accent);border-radius:999px;padding:0 5px}
  /* ===== help / commands grid ===== */
  .help-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
  .help-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);font-size:12.5px;font-weight:500;text-align:left;transition:border-color .12s,background .12s}
@@ -173,8 +193,21 @@ css
   .bottom-strip{gap:8px}
   .sec-strip{min-width:0;overflow-x:auto}
   footer{gap:6px;white-space:nowrap}
-  .modal{padding:10px}}
- @media(max-width:360px){.topbar-inner{gap:6px}.holder-btn{padding:4px 2px}.accounts-grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}.top-total{font-size:13px}.range-pills button{padding:2px 5px;font-size:11px}}
+  .modal{padding:10px}
+  .rank-table{font-size:9.5px}
+  .rank-table th,.rank-table td{padding:3px 2px}
+  .rank-table .bar{display:none}
+  .rank-table td.tier span{font-size:8.5px;white-space:normal}
+  .rank-you{margin-left:2px;padding:0 3px}}
+ @media(max-width:480px){.topbar-inner{gap:6px}.top-actions{gap:4px}.top-actions .ico-btn{width:30px;height:30px}.rank-btn{padding:5px 7px;font-size:12px}
+  .rank-table{table-layout:fixed;font-size:8.5px}
+  .rank-table th,.rank-table td{white-space:normal;overflow-wrap:anywhere;padding:3px 2px}
+  .rank-table th:nth-child(1),.rank-table td:nth-child(1){width:9%}
+  .rank-table th:nth-child(2),.rank-table td:nth-child(2){width:27%}
+  .rank-table th:nth-child(3),.rank-table td:nth-child(3){width:19%}
+  .rank-table .lvl{width:17px;height:17px;border-radius:5px}
+  #modal-detail.wide .modal-body{padding:12px 10px}}
+ @media(max-width:360px){.holder-btn{display:none}.topbar-inner{gap:6px}.holder-btn{padding:4px 2px}.accounts-grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}.top-total{font-size:13px}.range-pills button{padding:2px 5px;font-size:11px}.bottom-strip{flex-wrap:wrap}.sec-strip{flex-wrap:wrap;justify-content:flex-end}}
 
 header
  addClass topbar
@@ -200,6 +233,12 @@ header
    title Collect interest (i)
   div
    addClass top-actions
+   a Rank
+    class btn small rank-btn
+    id btn-rank
+    href #rank
+    title Rank (k)
+    aria-label Rank
    a
     addClass ico-btn
     id btn-history
@@ -296,6 +335,17 @@ div
     addClass modal-body
     div
      addClass field
+     label Opening deposit
+      for account-opening
+     input
+      id account-opening
+      type number
+      min 0
+      step 0.00000001
+      value 0
+      placeholder 0.00
+    div
+     addClass field
      label Account ID
       for account-id
      input
@@ -320,17 +370,6 @@ div
       id account-location
       type text
       placeholder Bank of America, Coinbase, Fun Factory…
-    div
-     addClass field
-     label Opening deposit
-      for account-opening
-     input
-      id account-opening
-      type number
-      min 0
-      step 0.00000001
-      value 0
-      placeholder 0.00
    div
     addClass modal-actions
     button Cancel
@@ -1428,6 +1467,7 @@ script
   }
   function openModal(name, opts, v) {
    closeModals();
+   $("#modal-detail").classList.remove("wide");
    const el = document.getElementById("modal-" + name);
    if (!el) return;
    v = v || { path: name, arg: "", key: name };
@@ -1516,10 +1556,12 @@ script
    }
    if (name === "new-account") {
     const currency = val("account-currency").trim() || "USD", location = val("account-location").trim();
-    const id = val("account-id").trim();
+    let id = val("account-id").trim();
     const opening = round2(parseFloat(val("account-opening")) || 0);
+    const taken = x => state.accounts.some(a => a.id.toLowerCase() === x.toLowerCase());
+    if (!id) { id = "untitled"; for (let k = 2; taken(id); k++) id = "untitled" + k; }
     if (!ID_RE.test(id)) return fail("Account ID must be letters and numbers only, no spaces");
-    if (state.accounts.some(a => a.id === id)) return fail(id + " already exists");
+    if (taken(id)) return fail(id + " already exists");
     const addr = accountAddr({ id });
     const txs = [{ action: "createAccount", id, currency, location }];
     if (opening > 0) txs.push({ action: "depositMoney", account: addr, amount: opening, note: "Opening deposit · " + addr });
@@ -1847,6 +1889,7 @@ script
    { key: "i", label: "Collect interest", fn: () => collectInterest() },
    { key: "n", label: "Edit name", hash: "#name" },
    { key: "f", label: "Transactions file", hash: "#history" },
+   { key: "k", label: "Rank", hash: "#rank" },
    { key: "x", label: "Clear activity", fn: () => clearActivity() },
    { key: "Shift+N", match: "N", label: "Create new file", fn: () => createNewFile() },
    { key: "Shift+D", match: "D", label: "Create from Demo", fn: () => createFromDemo() },
@@ -1861,6 +1904,76 @@ script
     return;
    }
    if (sc.fn) { closeAndClear(); sc.fn(); }
+  }
+  // ===== Rank: wealth levels, same columns + data as wealthLevels src/data/wealthLevels.js + src/ui/overview.js =====
+  const WEALTH_LEVELS = [
+   { level: 1, label: "<$0", threshold: -1, count: 350000000, color: "#6c7380" },
+   { level: 2, label: "$0+", threshold: 0, count: 3269668004, color: "#7da0a4" },
+   { level: 3, label: "$1K+", threshold: 1000, count: 1400000000, color: "#76b58a" },
+   { level: 4, label: "$10K+", threshold: 10000, count: 2300000000, color: "#a8bd5b" },
+   { level: 5, label: "$100K+", threshold: 100000, count: 600000000, color: "#d6b74e" },
+   { level: 6, label: "$1M+", threshold: 1000000, count: 78000000, color: "#e69b45" },
+   { level: 7, label: "$10M+", threshold: 10000000, count: 2300000, color: "#df765b" },
+   { level: 8, label: "$100M+", threshold: 100000000, count: 29000, color: "#d95f8d" },
+   { level: 9, label: "$1B+", threshold: 1000000000, count: 2800, color: "#b765c8" },
+   { level: 10, label: "$10B+", threshold: 10000000000, count: 180, color: "#7f73dc" },
+   { level: 11, label: "$100B+", threshold: 100000000000, count: 15, color: "#4c92e0" },
+   { level: 12, label: "$1T+", threshold: 1000000000000, count: 1, color: "#35b8d4" }
+  ];
+  const WORLD_POPULATION = 8000000000;
+  const wlPop = count => count >= 1e9 ? (Number.isInteger(count / 1e9) ? count / 1e9 : (count / 1e9).toFixed(1)) + "B" : count >= 1e6 ? (Number.isInteger(count / 1e6) ? count / 1e6 : (count / 1e6).toFixed(1)) + "M" : count >= 1e3 ? (Number.isInteger(count / 1e3) ? count / 1e3 : (count / 1e3).toFixed(1)) + "K" : String(count);
+  const wlMoney = v => v < 0 ? "Below $0" : "$" + Math.round(v).toLocaleString("en-US");
+  const wlTier = (l, nx) => l.level === 1 ? "Below $0" : !nx ? wlMoney(l.threshold) + "+" : wlMoney(l.threshold) + " to " + wlMoney(nx.threshold);
+  const wlOneIn = count => { const n = WORLD_POPULATION / count; return "1 in " + (n >= 1e9 ? Math.round(n / 1e9) + "B" : n >= 1e6 ? Math.round(n / 1e6) + "M" : n >= 1e3 ? Math.round(n / 1e3) + "K" : Math.round(n)); };
+  const wlAvg = (l, nx) => l.threshold < 0 ? 0 : !nx ? l.threshold : l.threshold === 0 ? nx.threshold / 2 : Math.sqrt(l.threshold * nx.threshold);
+  const wlCap = v => v >= 1e18 ? "$" + Math.round(v / 1e18) + "Q" : v >= 1e15 ? "$" + Math.round(v / 1e15) + "q" : v >= 1e12 ? "$" + Math.round(v / 1e12) + "T" : v >= 1e9 ? "$" + Math.round(v / 1e9) + "B" : v >= 1e6 ? "$" + Math.round(v / 1e6) + "M" : v >= 1e3 ? "$" + Math.round(v / 1e3) + "K" : "$" + Math.round(v);
+  const wlShare = v => v === 0 ? "0%" : v < 0.1 ? "<0.1%" : v < 10 ? v.toFixed(1).replace(".0", "") + "%" : Math.round(v) + "%";
+  function wlPct(v) {
+   if (v >= 90) return Math.floor(v / 5) * 5 + "%";
+   if (v >= 5) return Math.ceil(v / 5) * 5 + "%";
+   if (v >= 1.5) return Math.ceil(v) + "%";
+   if (v >= 1) return Math.round(v) + "%";
+   if (v >= 0.01) return v.toPrecision(1) + "%";
+   const c = v.toPrecision(1);
+   if (!c.includes("e-")) return c + "%";
+   const [m, e] = c.split("e-");
+   return "0." + "0".repeat(Number(e) - 1) + m.replace(".", "") + "%";
+  }
+  function wealthRows() {
+   let cum = 0;
+   const rows = WEALTH_LEVELS.slice().reverse().map(level => {
+    const nextLevel = WEALTH_LEVELS.find(x => x.level === level.level + 1);
+    cum += level.count;
+    const share = level.count / WORLD_POPULATION * 100, topShare = cum / WORLD_POPULATION * 100;
+    const bottomShare = WEALTH_LEVELS.filter(x => x.level <= level.level).reduce((a, x) => a + x.count, 0) / WORLD_POPULATION * 100;
+    return { level, nextLevel, share, capitalTotal: wlAvg(level, nextLevel) * level.count, rank: level.level === 1 ? "Bottom " + wlPct(bottomShare) : "Top " + wlPct(topShare) };
+   });
+   const total = rows.reduce((a, r) => a + r.capitalTotal, 0);
+   rows.forEach(r => r.capitalShare = total > 0 ? r.capitalTotal / total * 100 : 0);
+   return rows;
+  }
+  const netWorth = () => round2(state.accounts.reduce((s, a) => s + (isFiat(a.currency) ? a.balance : 0), 0) - state.loans.reduce((s, l) => s + (l.status !== "paid" ? l.balance : 0), 0));
+  function openRank() {
+   const nw = netWorth();
+   const cur = nw < 0 ? WEALTH_LEVELS[0] : WEALTH_LEVELS.filter(l => l.threshold >= 0 && nw >= l.threshold).pop();
+   const nx = WEALTH_LEVELS.find(l => l.level === cur.level + 1);
+   const base = Math.max(0, cur.threshold);
+   const prog = nx ? Math.max(0, Math.min(100, (nw - base) / (nx.threshold - base) * 100)) : 100;
+   const rows = wealthRows(), maxPop = Math.max(...rows.map(r => r.level.count));
+   $("#detail-title").textContent = "Rank";
+   $("#detail-body").innerHTML =
+    '<div class="rank-hero"><div><div class="k">Net worth</div><div class="rank-net">' + money(nw) + '</div></div><div class="rank-lvl">Level ' + cur.level + " · " + esc(cur.label) + "</div></div>" +
+    '<div class="rank-prog"><span style="width:' + prog.toFixed(1) + '%"></span></div>' +
+    '<div class="rank-next">' + (nx ? money(Math.max(0, nx.threshold - nw)) + " to Level " + nx.level + " (" + esc(nx.label) + ")" : "Top level") + "</div>" +
+    '<table class="rank-table"><thead><tr><th>Level</th><th>Tier</th><th>People</th><th>Rarity</th><th>Total</th><th>Share</th><th>Percentile</th></tr></thead><tbody>' +
+    rows.map(r => { const me = r.level === cur;
+     return '<tr class="' + (me ? "me" : "") + '" style="--lc:' + r.level.color + '"><td><span class="lvl" style="background:' + r.level.color + '">' + r.level.level + "</span></td>" +
+      '<td class="tier"><b>' + esc(r.level.label) + (me ? '<span class="rank-you">You are here</span>' : "") + "</b><span>" + esc(wlTier(r.level, r.nextLevel)) + "</span></td>" +
+      '<td><span class="bar" style="width:' + (Math.log10(r.level.count + 1) / Math.log10(maxPop + 1) * 46).toFixed(1) + 'px"></span>' + Math.round(r.level.count).toLocaleString("en-US").replace(/,/g, ",<wbr>") + "</td>" +
+      "<td>" + wlOneIn(r.level.count).replace("1 in ", "1 in <wbr>") + "</td><td>" + wlCap(r.capitalTotal) + "</td><td>" + wlShare(r.capitalShare) + "</td><td>" + esc(r.rank).replace(" ", " <wbr>") + "</td></tr>"; }).join("") +
+    "</tbody></table>";
+   openModal("detail", null, { path: "rank", arg: "", key: "rank" });
+   $("#modal-detail").classList.add("wide");
   }
   function openShortcuts() {
    $("#detail-title").textContent = "Commands";
@@ -1998,6 +2111,7 @@ script
    if (p === "loan" && r.arg) return openLoanDetail(r.arg, r.params);
    if (p === "history") return openHistory();
    if (p === "shortcuts") return openShortcuts();
+   if (p === "rank") return openRank();
    closeModals();
   }
   // ===== Form / Raw toggle: every action form can flip to the raw transaction block(s) it will append =====

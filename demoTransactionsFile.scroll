@@ -1,34 +1,119 @@
 action createFile
 time -140d
+handle @breckyunits
 publicKey pk_7c8f4a2e9b1d6053c8a1f4e2d9b76305
 privateKeyPhrase amber cedar harbor lantern orbit meadow
 
 action createAccount
-time -42d
-name Everyday Checking
+time -130d
+id cash
+currency Cash
+location Cash
+
+action createAccount
+time -128d
+id boh
 currency USD
-location Bank of Breck
+location Bank of Hawaii
+
+action createAccount
+time -126d
+id cashapp
+currency USD
+location Cash App
+
+action createAccount
+time -124d
+id xmoney
+currency USD
+location X Money
 
 action addFriend
-time -140d
+time -120d
 name Breck Yunits
 handle @breckyunits
-color #3d6fd6
+gender boy
+
+action addFriend
+time -118d
+name Bill Murray
+handle @billmurray
+gender boy
 
 action depositMoney
-time -42d
-account a1
-amount 740000.00
-note Opening deposit
+time -95d
+account @breckyunits/boh
+amount 4200.00
+note Paycheck
 
-action requestMoney
+action depositMoney
+time -70d
+account @breckyunits/cash
+amount 180.00
+note ATM withdrawal
+
+action transferMoney
+time -55d
+from @breckyunits/boh
+to @breckyunits/cashapp
+amount 300.00
+note Move to Cash App
+
+action depositMoney
+time -40d
+account @breckyunits/xmoney
+amount 250.00
+note Creator payout
+
+action sendMoney
+time -25d
+from @breckyunits/cashapp
+to @billmurray/checking
+amount 40.00
+note Dinner
+
+action depositMoney
+time -12d
+account @breckyunits/boh
+amount 4200.00
+note Paycheck
+
+action sendMoney
+time -8d
+from @breckyunits/boh
+to @billmurray/checking
+amount 120.00
+note Golf
+
+action depositMoney
+time -4d
+account @breckyunits/cashapp
+amount 65.00
+note Refund
+
+action sendMoney
 time -2d
-name X Premium
-amount 8.00
-note Monthly subscription
+from @breckyunits/xmoney
+to @billmurray/checking
+amount 30.00
+note Lunch
 
 action requestMoney
 time -1d
 name Cap.so
 amount 12.00
 note Pro plan
+
+action depositMoney
+time -6h
+account @breckyunits/xmoney
+amount 90.00
+note Tip received
+
+action sendMoney
+time -3h
+from @breckyunits/cashapp
+to @billmurray/checking
+amount 12.00
+note Coffee
+

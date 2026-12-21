@@ -365,6 +365,12 @@ header
     aria-label Slips file
    a
     addClass ico-btn
+    id btn-links
+    href #links
+    title Links
+    aria-label Links
+   a
+    addClass ico-btn
     id btn-help
     href #shortcuts
     title Commands (?)
@@ -1193,8 +1199,7 @@ script
    const txCount = state.slips.length;
    const items = [
     { href: "#requests", icon: "request", label: "Requests", badge: pendingReq || "", alert: pendingReq > 0 },
-    { href: "#slips", icon: "activity", label: "Slips", badge: txCount || "", alert: false },
-    { href: "#links", icon: "link", label: "Links", badge: state.links.length || "", alert: false }
+    { href: "#slips", icon: "activity", label: "Slips", badge: txCount || "", alert: false }
    ];
    el.innerHTML = items.map(it =>
     '<a class="picto-mini" href="' + it.href + '" title="' + it.label + '" aria-label="' + it.label + '">' +
@@ -1342,8 +1347,9 @@ script
    document.title = bank;
   }
   function renderTopIcons() {
-   const fh = $("#btn-history"), hh = $("#btn-help");
+   const fh = $("#btn-history"), lh = $("#btn-links"), hh = $("#btn-help");
    if (fh && !fh.innerHTML) fh.innerHTML = svgIcon("file");
+   if (lh && !lh.innerHTML) lh.innerHTML = svgIcon("link");
    if (hh && !hh.innerHTML) hh.innerHTML = svgIcon("help");
   }
   function render() { renderTopIcons(); renderGreeting(); renderTotals(); renderAccounts(); renderChart(); renderSecondary(); }

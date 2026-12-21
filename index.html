@@ -487,6 +487,7 @@ main.stage,.chart-card,.topbar-inner{min-width:0;max-width:100%}
 <a class="btn small rank-btn" id="btn-rank" href="#rank" title="Rank (k)" aria-label="Rank" class="btn small rank-btn"><span id="particle1" class="rank-lbl">Rank</span></a>
 <button class="btn small sort-done" id="sort-done" data-action="sort-done" class="btn small sort-done">Done</button>
 <a id="btn-history" href="#history" title="Slips file (f)" aria-label="Slips file" class="ico-btn"></a>
+<a id="btn-links" href="#links" title="Links" aria-label="Links" class="ico-btn"></a>
 <a id="btn-help" href="#shortcuts" title="Commands (?)" aria-label="Commands" class="ico-btn"></a></div></div></header>
 <main id="particle45" class="stage wrap" class="stage wrap"><div id="accounts-grid" class="accounts-grid"></div>
 <section id="sec-chart" class="chart-card"><div id="chart-wrap" ></div></section></main>
@@ -1060,8 +1061,7 @@ main.stage,.chart-card,.topbar-inner{min-width:0;max-width:100%}
   const txCount = state.slips.length;
   const items = [
    { href: "#requests", icon: "request", label: "Requests", badge: pendingReq || "", alert: pendingReq > 0 },
-   { href: "#slips", icon: "activity", label: "Slips", badge: txCount || "", alert: false },
-   { href: "#links", icon: "link", label: "Links", badge: state.links.length || "", alert: false }
+   { href: "#slips", icon: "activity", label: "Slips", badge: txCount || "", alert: false }
   ];
   el.innerHTML = items.map(it =>
    '<a class="picto-mini" href="' + it.href + '" title="' + it.label + '" aria-label="' + it.label + '">' +
@@ -1209,8 +1209,9 @@ main.stage,.chart-card,.topbar-inner{min-width:0;max-width:100%}
   document.title = bank;
  }
  function renderTopIcons() {
-  const fh = $("#btn-history"), hh = $("#btn-help");
+  const fh = $("#btn-history"), lh = $("#btn-links"), hh = $("#btn-help");
   if (fh && !fh.innerHTML) fh.innerHTML = svgIcon("file");
+  if (lh && !lh.innerHTML) lh.innerHTML = svgIcon("link");
   if (hh && !hh.innerHTML) hh.innerHTML = svgIcon("help");
  }
  function render() { renderTopIcons(); renderGreeting(); renderTotals(); renderAccounts(); renderChart(); renderSecondary(); }

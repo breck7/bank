@@ -10,6 +10,8 @@ favicon favicon.svg
 keywords bank, virtual bank, money of a people, accounts, currencies, ScrollSet, front-end
 metaTags
 
+businesses.scroll
+
 // ===== Demo slips file =====
 // The demo bank is built by replaying demoSlipsFile.scroll (a plain slips file, same format
 // as a downloaded slips.scroll), then any slips in the URL. It is inlined below at build time.
@@ -1288,39 +1290,11 @@ script
   }
   // ===== Muted monochrome SVG pictograph library (24 locations + UI) =====
   // Account icons come from the account location/type for every account, own or other.
-  const ALL_LOCATIONS = ["X Money","Square","Stripe","Bank of America","Bank of Hawaii","Central Pacific Bank","PayPal","Venmo","Coinbase","near.com","pump.fun","bags.fm","Cash App","First Hawaiian Bank","Cash","Coins","Fun Factory","Dave & Buster's","Target","Walmart","Starbucks","Navy Federal","USAA","Chase","Money of a People"];
+  // Business names, domains, aliases, locations, and icons live in businesses.scroll.
+  const ALL_LOCATIONS = BUSINESS_LOCATIONS;
   const ICONS = {
-   xmoney: '<path d="M4 4l6.5 8L4 20h2.5l5-6.2L16.5 20H20l-6.8-8.4L19.5 4H17l-4.6 5.7L7.8 4H4z" fill="currentColor" stroke="none"/>',
-   square: '<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor" stroke="none"/>',
-   stripe: '<path d="M16.5 7.5c0-1.7-2-2.5-4.5-2.5s-4.5.9-4.5 2.6c0 3.2 9 2.4 9 6.8 0 2-2 3.1-4.8 3.1-2.5 0-4.4-.9-4.7-2.4" stroke-width="2.4"/>',
-   bofa: '<path d="M3 16c4-2 8-2 12-4M5 12c4-2 8-2 12-4M7 19c4-2 8-2 13-4" stroke-width="2.2"/>',
-   boh: '<path d="M3 16c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0M3 20c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/><path d="M7 12a5 5 0 0 1 10 0"/>',
-   cpb: '<circle cx="12" cy="12" r="8"/><path d="M6.5 14.5a6.5 6.5 0 0 1 11 0M9 17a3.5 3.5 0 0 1 6 0"/><circle cx="12" cy="8.5" r="1.5" fill="currentColor" stroke="none"/>',
-   paypal: '<path d="M7 19l2-13h5a3.5 3.5 0 0 1 0 7H9.5"/><path d="M10.5 20l1.5-9.5h4a3 3 0 0 1 0 6h-3.5" opacity=".7"/>',
-   venmo: '<path d="M6.5 5l3 14h3.2L18.5 5" stroke-width="2.4"/>',
-   coinbase: '<path d="M17.2 8.2a6.5 6.5 0 1 0 0 7.6" stroke-width="3"/>',
-   near: '<path d="M6 18V6l12 12V6" stroke-width="2.2"/>',
-   pump: '<g transform="rotate(-45 12 12)"><rect x="5" y="8" width="14" height="8" rx="4"/><path d="M12 8v8"/></g>',
-   bags: '<path d="M6 9h12l-1 11H7L6 9z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/>',
-   cashapp: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 7v10M14.5 9.5c0-1-1.1-1.5-2.5-1.5s-2.5.6-2.5 1.7c0 2.1 5 1.4 5 3.8 0 1.2-1.1 2-2.5 2s-2.5-.7-2.5-1.8"/>',
-   fhb: '<path d="M5 5h14v8c0 4.5-7 7-7 7s-7-2.5-7-7V5z"/><path d="M10.5 9.5L12 8v7M10.5 15h3"/>',
-   cash: '<rect x="3" y="6.5" width="18" height="11" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 10v4M17.5 10v4"/>',
-   coins: '<ellipse cx="10" cy="7" rx="6" ry="2.5"/><path d="M4 7v5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V7"/><path d="M4 12v5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-5"/>',
-   funfactory: '<path d="M3 8a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2.5a1.5 1.5 0 0 0 0 3V16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2.5a1.5 1.5 0 0 0 0-3V8z"/><path d="M12 9.5l.8 1.7 1.8.2-1.3 1.2.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.2 1.8-.2z" fill="currentColor" stroke="none"/>',
-   davebusters: '<rect x="3" y="8" width="18" height="9" rx="4.5"/><path d="M8 10.5v4M6 12.5h4"/><circle cx="15.5" cy="11.5" r=".8" fill="currentColor"/><circle cx="17.5" cy="13.5" r=".8" fill="currentColor"/>',
-   target: '<circle cx="12" cy="12" r="8.5" stroke-width="2.2"/><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/>',
-   walmart: '<path d="M12 3.5v4M12 16.5v4M4.6 7.8l3.5 2M15.9 14.2l3.5 2M4.6 16.2l3.5-2M15.9 9.8l3.5-2" stroke-width="2.4"/>',
-   starbucks: '<path d="M6 8h12l-1.5 12h-9L6 8zM5 8h14M8 5h8l1 3H7l1-3z"/><circle cx="12" cy="14" r="1.8" fill="currentColor" stroke="none"/>',
-   navyfederal: '<path d="M12 3v3M10.5 4.5h3"/><circle cx="12" cy="7.5" r="1.5"/><path d="M12 9v11M7 13h10M4.5 15.5a7.5 7.5 0 0 0 15 0M4.5 15.5l-1.5 1M19.5 15.5l1.5 1"/>',
-   usaa: '<path d="M5 4.5h14V12c0 4.5-7 7.5-7 7.5S5 16.5 5 12V4.5z"/><path d="M12 7.5l1.2 2.5 2.7.3-2 1.9.5 2.7L12 13.6l-2.4 1.3.5-2.7-2-1.9 2.7-.3z" fill="currentColor" stroke="none"/>',
-   chase: '<path d="M8 3.5h8v5H8zM15.5 8h5v8h-5zM8 15.5h8v5H8zM3.5 8h5v8h-5z" fill="currentColor" stroke="none"/>',
+   ...BUSINESS_ICONS,
    default: '<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 18h18M2 20h20"/>',
-   bank: '<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 18h18M2 20h20"/>',
-   card: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 9.5h18M6.5 14.5h4"/>',
-   wallet: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M16 13.5h2"/>',
-   crypto: '<circle cx="12" cy="12" r="8.5"/><path d="M9.5 7.5h4a2.2 2.2 0 0 1 0 4.5h-4 4.5a2.2 2.2 0 0 1 0 4.5h-4.5M9.5 7.5v9M11 6v1.5M11 16.5V18M13 6v1.5M13 16.5V18"/>',
-   brokerage: '<path d="M4 19h16"/><path d="M6 15l4-5 3.5 3L19 6"/><path d="M15.5 6H19v3.5"/>',
-   store: '<path d="M4 9l1.2-4.5h13.6L20 9"/><path d="M4 9a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M5.5 11v9h13v-9M10 20v-5h4v5"/>',
    external: '<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
    man: '<circle cx="12" cy="8.5" r="3.8"/><path d="M8.4 7.5c.8-2 2.2-3 3.6-3 1.8 0 3 1 3.6 2.8"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/>',
    woman: '<circle cx="12" cy="8.5" r="3.6"/><path d="M8.4 8.5c-.5 2.4-.9 4-1.4 5M15.6 8.5c.5 2.4.9 4 1.4 5"/><path d="M6 20l2.4-6h7.2L18 20H6z"/>',
@@ -1333,11 +1307,10 @@ script
    activity: '<path d="M4 12h3l2.5-5 4 10 2.5-5H20"/>',
    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'
   };
-  const LOC_MAP = { xmoney:"xmoney", x:"xmoney", square:"square", stripe:"stripe", bankofamerica:"bofa", bofa:"bofa", bankofhawaii:"boh", boh:"boh", centralpacificbank:"cpb", cpb:"cpb", paypal:"paypal", venmo:"venmo", coinbase:"coinbase", nearcom:"near", near:"near", pumpfun:"pump", pump:"pump", bagsfm:"bags", bags:"bags", cashapp:"cashapp", firsthawaiianbank:"fhb", firstahwaiianabnk:"fhb", fhb:"fhb", cash:"cash", coins:"coins", funfactory:"funfactory", daveandbusters:"davebusters", davebusters:"davebusters", db:"davebusters", target:"target", walmart:"walmart", starbucks:"starbucks", navyfederal:"navyfederal", navyfederalcreditunion:"navyfederal", nfcu:"navyfederal", usaa:"usaa", chase:"chase", chasebank:"chase", man:"man", boy:"man", woman:"woman", girl:"woman" };
+  const LOC_MAP = Object.assign({ man:"man", boy:"man", woman:"woman", girl:"woman" }, BUSINESS_LOC_MAP);
   function svgIcon(name) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.default) + "</svg>"; }
-  const GENERIC_STEMS = ["cash"]; // cash.app must not capture plain "Cash" accounts
-  // ===== Provider directory: domain|name|icon|extra alias keys (stem of the domain is always a key) =====
-  const PROVIDERS = "chase.com|Chase|chase|chasebank;bankofamerica.com|Bank of America|bofa|bofa;wellsfargo.com|Wells Fargo|bank|wells;citi.com|Citi|bank|citibank;usbank.com|U.S. Bank|bank;pnc.com|PNC|bank;truist.com|Truist|bank;capitalone.com|Capital One|card;td.com|TD Bank|bank|tdbank;53.com|Fifth Third Bank|bank|fifththird,fifththirdbank;citizensbank.com|Citizens Bank|bank|citizens;key.com|KeyBank|bank|keybank;regions.com|Regions Bank|bank|regionsbank;mtb.com|M&T Bank|bank|mtbank;huntington.com|Huntington Bank|bank;bmo.com|BMO|bank;firstcitizens.com|First Citizens Bank|bank;comerica.com|Comerica|bank;zionsbank.com|Zions Bank|bank|zions;frostbank.com|Frost Bank|bank|frost;websterbank.com|Webster Bank|bank|webster;eastwestbank.com|East West Bank|bank|eastwest;synchronybank.com|Synchrony Bank|bank;ally.com|Ally Bank|bank;marcus.com|Marcus|bank;discover.com|Discover|card;sofi.com|SoFi|bank;chime.com|Chime|bank;varomoney.com|Varo|bank|varo;current.com|Current|wallet;mercury.com|Mercury|bank;relayfi.com|Relay|bank|relay;brex.com|Brex|card;ramp.com|Ramp|card;boh.com|Bank of Hawaii|boh|bankofhawaii;fhb.com|First Hawaiian Bank|fhb|firsthawaiian,firsthawaiianbank;cpb.bank|Central Pacific Bank|cpb|centralpacific,centralpacificbank;asbhawaii.com|American Savings Bank|bank|asb,americansavingsbank;navyfederal.org|Navy Federal|navyfederal|navyfed,nfcu;usaa.com|USAA|usaa;penfed.org|PenFed|bank;becu.org|BECU|bank;schoolsfirstfcu.org|SchoolsFirst FCU|bank|schoolsfirst;golden1.com|Golden 1|bank;alliantcreditunion.org|Alliant Credit Union|bank|alliant;firsttechfed.com|First Tech FCU|bank|firsttech;americafirst.com|America First CU|bank;patelco.org|Patelco|bank;macu.com|Mountain America CU|bank|mountainamerica;ssfcu.org|Security Service FCU|bank;fourleaffcu.com|FourLeaf FCU|bank|fourleaf;ncsecu.org|SECU|bank|secu;suncoastcreditunion.com|Suncoast Credit Union|bank|suncoast;rbfcu.org|RBFCU|bank;paypal.com|PayPal|paypal;venmo.com|Venmo|venmo;cash.app|Cash App|cashapp|cashapp;zellepay.com|Zelle|wallet|zelle;apple.com/apple-pay|Apple Pay|wallet|applepay;pay.google.com|Google Pay|wallet|googlepay,gpay;x.com/i/money|X Money|xmoney|xmoney;squareup.com|Square|square|square;stripe.com|Stripe|stripe;wise.com|Wise|wallet;revolut.com|Revolut|wallet;payoneer.com|Payoneer|wallet;remitly.com|Remitly|wallet;westernunion.com|Western Union|wallet;moneygram.com|MoneyGram|wallet;klarna.com|Klarna|card;affirm.com|Affirm|card;afterpay.com|Afterpay|card;sezzle.com|Sezzle|card;splitwise.com|Splitwise|wallet;privacy.com|Privacy|card;patreon.com|Patreon|wallet;substack.com|Substack|wallet;ko-fi.com|Ko-fi|wallet;gofundme.com|GoFundMe|wallet;gusto.com|Gusto|bank;rippling.com|Rippling|bank;bill.com|BILL|bank|billcom;quickbooks.intuit.com|QuickBooks|bank;expensify.com|Expensify|card;americanexpress.com|American Express|card|amex;synchrony.com|Synchrony|card;barclaysus.com|Barclays|card|barclays;fidelity.com|Fidelity|brokerage;schwab.com|Charles Schwab|brokerage|charlesschwab;vanguard.com|Vanguard|brokerage;robinhood.com|Robinhood|brokerage;etrade.com|E*TRADE|brokerage;ml.com|Merrill|brokerage|merrill;morganstanley.com|Morgan Stanley|brokerage;edwardjones.com|Edward Jones|brokerage;interactivebrokers.com|Interactive Brokers|brokerage|ibkr;webull.com|Webull|brokerage;public.com|Public|brokerage;betterment.com|Betterment|brokerage;wealthfront.com|Wealthfront|brokerage;acorns.com|Acorns|brokerage;stash.com|Stash|brokerage;m1.com|M1 Finance|brokerage|m1finance;empower.com|Empower|brokerage;tiaa.org|TIAA|brokerage;principal.com|Principal|brokerage;tsp.gov|TSP|brokerage;healthequity.com|HealthEquity|brokerage;optumbank.com|Optum Bank|bank|optum;treasurydirect.gov|TreasuryDirect|brokerage;coinbase.com|Coinbase|coinbase|cb;kraken.com|Kraken|crypto;gemini.com|Gemini|crypto;binance.us|Binance.US|crypto|binanceus;crypto.com|Crypto.com|crypto|cryptocom;strike.me|Strike|crypto;river.com|River|crypto;swanbitcoin.com|Swan Bitcoin|crypto|swan;phantom.app|Phantom|wallet;metamask.io|MetaMask|wallet;rainbow.me|Rainbow|wallet;ledger.com|Ledger|crypto;trezor.io|Trezor|crypto;uniswap.org|Uniswap|crypto;pump.fun|Pump.fun|pump|pumpfun;bags.fm|Bags|bags|bagsfm;near.com|NEAR|near;polymarket.com|Polymarket|crypto;kalshi.com|Kalshi|brokerage;hyperliquid.xyz|Hyperliquid|crypto;walmart.com|Walmart|walmart;amazon.com|Amazon|store;costco.com|Costco|store;target.com|Target|target;homedepot.com|The Home Depot|store;kroger.com|Kroger|store;cvs.com|CVS|store;walgreens.com|Walgreens|store;lowes.com|Lowe's|store;albertsons.com|Albertsons|store;safeway.com|Safeway|store;publix.com|Publix|store;bestbuy.com|Best Buy|store;samsclub.com|Sam's Club|store;traderjoes.com|Trader Joe's|store;wholefoodsmarket.com|Whole Foods|store|wholefoods;aldi.us|Aldi|store;dollargeneral.com|Dollar General|store;dollartree.com|Dollar Tree|store;tjmaxx.com|TJ Maxx|store;macys.com|Macy's|store;nordstrom.com|Nordstrom|store;ikea.com|IKEA|store;nike.com|Nike|store;starbucks.com|Starbucks|starbucks;mcdonalds.com|McDonald's|store;chick-fil-a.com|Chick-fil-A|store;uber.com|Uber|store|ubereats;doordash.com|DoorDash|store;instacart.com|Instacart|store;netflix.com|Netflix|store;spotify.com|Spotify|store;chevron.com|Chevron|store;shell.us|Shell|store".split(";").map(row => { const f = row.split("|"), host = f[0].split("/")[0]; return { domain: f[0], name: f[1], icon: f[2], keys: [host.split(".")[0].toLowerCase().replace(/[^a-z0-9]/g, "")].filter(k => !GENERIC_STEMS.includes(k)).concat(f[3] ? f[3].split(",") : []) }; });
+  // ===== Provider directory (data in businesses.scroll): domain|name|icon|extra alias keys (stem of the domain is always a key) =====
+  const PROVIDERS = BUSINESSES;
   const PROVIDER_KEYS = (() => { const m = {}; PROVIDERS.forEach(p => p.keys.forEach(k => { if (!m[k]) m[k] = p; })); return m; })();
   const providerKey = v => String(v || "").toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[^a-z0-9]/g, "");
   const domainOf = v => { const mm = String(v || "").trim().match(/^(?:https?:\/\/)?(?:www\.)?([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})(\/[^\s]*)?$/i); return mm ? (mm[1] + (mm[2] || "")).replace(/\/$/, "") : ""; };

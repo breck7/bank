@@ -557,6 +557,13 @@ css
  .acct-owner-btn{color:var(--muted)}
  .acct-owner-btn:hover,.acct-name-btn:hover{background:var(--surface-2);color:var(--ink)}
  .acct-slash{color:var(--muted);font-weight:600;padding:0 1px}
+ .acct-home-btn{flex:none;display:inline-block;max-width:150px;margin-left:6px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);font-size:11px;font-weight:600;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none;cursor:pointer;transition:background .12s,color .12s,border-color .12s}
+ .acct-home-btn:hover{color:var(--accent);border-color:var(--accent);text-decoration:none}
+ html[data-theme="wood"] .acct-home-btn{background:rgba(247,236,216,.7);border-color:rgba(138,96,54,.45);color:#765c44}
+ html[data-theme="wood"] .acct-home-btn:hover{color:#14532d;border-color:rgba(110,72,36,.7)}
+ html[data-theme="glass"] .acct-home-btn{background:rgba(255,255,255,.55);border-color:rgba(134,174,168,.5);color:#4f6f6a}
+ html[data-theme="glass"] .acct-home-btn:hover{color:#0f766e;border-color:rgba(120,168,160,.8)}
+ @media(max-width:480px){.acct-home-btn{max-width:104px;font-size:10.5px;padding:2px 7px;margin-left:4px}}
  .acct-name-input{font:inherit;font-weight:700;width:12ch;max-width:40vw;padding:2px 6px;border-radius:7px;border:1px solid var(--accent);background:var(--surface);outline:none}
  .icon-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
  .icon-opt{display:grid;place-items:center;gap:2px;padding:7px 2px 5px;border-radius:10px;border:1px solid var(--line);color:var(--ink)}
@@ -1256,6 +1263,13 @@ script
    usaa: '<path d="M5 4.5h14V12c0 4.5-7 7.5-7 7.5S5 16.5 5 12V4.5z"/><path d="M12 7.5l1.2 2.5 2.7.3-2 1.9.5 2.7L12 13.6l-2.4 1.3.5-2.7-2-1.9 2.7-.3z" fill="currentColor" stroke="none"/>',
    chase: '<path d="M8 3.5h8v5H8zM15.5 8h5v8h-5zM8 15.5h8v5H8zM3.5 8h5v8h-5z" fill="currentColor" stroke="none"/>',
    default: '<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 18h18M2 20h20"/>',
+   bank: '<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 18h18M2 20h20"/>',
+   card: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 9.5h18M6.5 14.5h4"/>',
+   wallet: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M16 13.5h2"/>',
+   crypto: '<circle cx="12" cy="12" r="8.5"/><path d="M9.5 7.5h4a2.2 2.2 0 0 1 0 4.5h-4 4.5a2.2 2.2 0 0 1 0 4.5h-4.5M9.5 7.5v9M11 6v1.5M11 16.5V18M13 6v1.5M13 16.5V18"/>',
+   brokerage: '<path d="M4 19h16"/><path d="M6 15l4-5 3.5 3L19 6"/><path d="M15.5 6H19v3.5"/>',
+   store: '<path d="M4 9l1.2-4.5h13.6L20 9"/><path d="M4 9a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M5.5 11v9h13v-9M10 20v-5h4v5"/>',
+   external: '<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
    man: '<circle cx="12" cy="8.5" r="3.8"/><path d="M8.4 7.5c.8-2 2.2-3 3.6-3 1.8 0 3 1 3.6 2.8"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/>',
    woman: '<circle cx="12" cy="8.5" r="3.6"/><path d="M8.4 8.5c-.5 2.4-.9 4-1.4 5M15.6 8.5c.5 2.4.9 4 1.4 5"/><path d="M6 20l2.4-6h7.2L18 20H6z"/>',
    plus: '<path d="M12 5v14M5 12h14"/>',
@@ -1269,6 +1283,38 @@ script
   };
   const LOC_MAP = { xmoney:"xmoney", x:"xmoney", square:"square", stripe:"stripe", bankofamerica:"bofa", bofa:"bofa", bankofhawaii:"boh", boh:"boh", centralpacificbank:"cpb", cpb:"cpb", paypal:"paypal", venmo:"venmo", coinbase:"coinbase", nearcom:"near", near:"near", pumpfun:"pump", pump:"pump", bagsfm:"bags", bags:"bags", cashapp:"cashapp", firsthawaiianbank:"fhb", firstahwaiianabnk:"fhb", fhb:"fhb", cash:"cash", coins:"coins", funfactory:"funfactory", daveandbusters:"davebusters", davebusters:"davebusters", db:"davebusters", target:"target", walmart:"walmart", starbucks:"starbucks", navyfederal:"navyfederal", navyfederalcreditunion:"navyfederal", nfcu:"navyfederal", usaa:"usaa", chase:"chase", chasebank:"chase", man:"man", boy:"man", woman:"woman", girl:"woman" };
   function svgIcon(name) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.default) + "</svg>"; }
+  const GENERIC_STEMS = ["cash"]; // cash.app must not capture plain "Cash" accounts
+  // ===== Provider directory: domain|name|icon|extra alias keys (stem of the domain is always a key) =====
+  const PROVIDERS = "chase.com|Chase|chase|chasebank;bankofamerica.com|Bank of America|bofa|bofa;wellsfargo.com|Wells Fargo|bank|wells;citi.com|Citi|bank|citibank;usbank.com|U.S. Bank|bank;pnc.com|PNC|bank;truist.com|Truist|bank;capitalone.com|Capital One|card;td.com|TD Bank|bank|tdbank;53.com|Fifth Third Bank|bank|fifththird,fifththirdbank;citizensbank.com|Citizens Bank|bank|citizens;key.com|KeyBank|bank|keybank;regions.com|Regions Bank|bank|regionsbank;mtb.com|M&T Bank|bank|mtbank;huntington.com|Huntington Bank|bank;bmo.com|BMO|bank;firstcitizens.com|First Citizens Bank|bank;comerica.com|Comerica|bank;zionsbank.com|Zions Bank|bank|zions;frostbank.com|Frost Bank|bank|frost;websterbank.com|Webster Bank|bank|webster;eastwestbank.com|East West Bank|bank|eastwest;synchronybank.com|Synchrony Bank|bank;ally.com|Ally Bank|bank;marcus.com|Marcus|bank;discover.com|Discover|card;sofi.com|SoFi|bank;chime.com|Chime|bank;varomoney.com|Varo|bank|varo;current.com|Current|wallet;mercury.com|Mercury|bank;relayfi.com|Relay|bank|relay;brex.com|Brex|card;ramp.com|Ramp|card;boh.com|Bank of Hawaii|boh|bankofhawaii;fhb.com|First Hawaiian Bank|fhb|firsthawaiian,firsthawaiianbank;cpb.bank|Central Pacific Bank|cpb|centralpacific,centralpacificbank;asbhawaii.com|American Savings Bank|bank|asb,americansavingsbank;navyfederal.org|Navy Federal|navyfederal|navyfed,nfcu;usaa.com|USAA|usaa;penfed.org|PenFed|bank;becu.org|BECU|bank;schoolsfirstfcu.org|SchoolsFirst FCU|bank|schoolsfirst;golden1.com|Golden 1|bank;alliantcreditunion.org|Alliant Credit Union|bank|alliant;firsttechfed.com|First Tech FCU|bank|firsttech;americafirst.com|America First CU|bank;patelco.org|Patelco|bank;macu.com|Mountain America CU|bank|mountainamerica;ssfcu.org|Security Service FCU|bank;fourleaffcu.com|FourLeaf FCU|bank|fourleaf;ncsecu.org|SECU|bank|secu;suncoastcreditunion.com|Suncoast Credit Union|bank|suncoast;rbfcu.org|RBFCU|bank;paypal.com|PayPal|paypal;venmo.com|Venmo|venmo;cash.app|Cash App|cashapp|cashapp;zellepay.com|Zelle|wallet|zelle;apple.com/apple-pay|Apple Pay|wallet|applepay;pay.google.com|Google Pay|wallet|googlepay,gpay;x.com/i/money|X Money|xmoney|xmoney;squareup.com|Square|square|square;stripe.com|Stripe|stripe;wise.com|Wise|wallet;revolut.com|Revolut|wallet;payoneer.com|Payoneer|wallet;remitly.com|Remitly|wallet;westernunion.com|Western Union|wallet;moneygram.com|MoneyGram|wallet;klarna.com|Klarna|card;affirm.com|Affirm|card;afterpay.com|Afterpay|card;sezzle.com|Sezzle|card;splitwise.com|Splitwise|wallet;privacy.com|Privacy|card;patreon.com|Patreon|wallet;substack.com|Substack|wallet;ko-fi.com|Ko-fi|wallet;gofundme.com|GoFundMe|wallet;gusto.com|Gusto|bank;rippling.com|Rippling|bank;bill.com|BILL|bank|billcom;quickbooks.intuit.com|QuickBooks|bank;expensify.com|Expensify|card;americanexpress.com|American Express|card|amex;synchrony.com|Synchrony|card;barclaysus.com|Barclays|card|barclays;fidelity.com|Fidelity|brokerage;schwab.com|Charles Schwab|brokerage|charlesschwab;vanguard.com|Vanguard|brokerage;robinhood.com|Robinhood|brokerage;etrade.com|E*TRADE|brokerage;ml.com|Merrill|brokerage|merrill;morganstanley.com|Morgan Stanley|brokerage;edwardjones.com|Edward Jones|brokerage;interactivebrokers.com|Interactive Brokers|brokerage|ibkr;webull.com|Webull|brokerage;public.com|Public|brokerage;betterment.com|Betterment|brokerage;wealthfront.com|Wealthfront|brokerage;acorns.com|Acorns|brokerage;stash.com|Stash|brokerage;m1.com|M1 Finance|brokerage|m1finance;empower.com|Empower|brokerage;tiaa.org|TIAA|brokerage;principal.com|Principal|brokerage;tsp.gov|TSP|brokerage;healthequity.com|HealthEquity|brokerage;optumbank.com|Optum Bank|bank|optum;treasurydirect.gov|TreasuryDirect|brokerage;coinbase.com|Coinbase|coinbase|cb;kraken.com|Kraken|crypto;gemini.com|Gemini|crypto;binance.us|Binance.US|crypto|binanceus;crypto.com|Crypto.com|crypto|cryptocom;strike.me|Strike|crypto;river.com|River|crypto;swanbitcoin.com|Swan Bitcoin|crypto|swan;phantom.app|Phantom|wallet;metamask.io|MetaMask|wallet;rainbow.me|Rainbow|wallet;ledger.com|Ledger|crypto;trezor.io|Trezor|crypto;uniswap.org|Uniswap|crypto;pump.fun|Pump.fun|pump|pumpfun;bags.fm|Bags|bags|bagsfm;near.com|NEAR|near;polymarket.com|Polymarket|crypto;kalshi.com|Kalshi|brokerage;hyperliquid.xyz|Hyperliquid|crypto;walmart.com|Walmart|walmart;amazon.com|Amazon|store;costco.com|Costco|store;target.com|Target|target;homedepot.com|The Home Depot|store;kroger.com|Kroger|store;cvs.com|CVS|store;walgreens.com|Walgreens|store;lowes.com|Lowe's|store;albertsons.com|Albertsons|store;safeway.com|Safeway|store;publix.com|Publix|store;bestbuy.com|Best Buy|store;samsclub.com|Sam's Club|store;traderjoes.com|Trader Joe's|store;wholefoodsmarket.com|Whole Foods|store|wholefoods;aldi.us|Aldi|store;dollargeneral.com|Dollar General|store;dollartree.com|Dollar Tree|store;tjmaxx.com|TJ Maxx|store;macys.com|Macy's|store;nordstrom.com|Nordstrom|store;ikea.com|IKEA|store;nike.com|Nike|store;starbucks.com|Starbucks|starbucks;mcdonalds.com|McDonald's|store;chick-fil-a.com|Chick-fil-A|store;uber.com|Uber|store|ubereats;doordash.com|DoorDash|store;instacart.com|Instacart|store;netflix.com|Netflix|store;spotify.com|Spotify|store;chevron.com|Chevron|store;shell.us|Shell|store".split(";").map(row => { const f = row.split("|"), host = f[0].split("/")[0]; return { domain: f[0], name: f[1], icon: f[2], keys: [host.split(".")[0].toLowerCase().replace(/[^a-z0-9]/g, "")].filter(k => !GENERIC_STEMS.includes(k)).concat(f[3] ? f[3].split(",") : []) }; });
+  const PROVIDER_KEYS = (() => { const m = {}; PROVIDERS.forEach(p => p.keys.forEach(k => { if (!m[k]) m[k] = p; })); return m; })();
+  const providerKey = v => String(v || "").toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[^a-z0-9]/g, "");
+  const domainOf = v => { const mm = String(v || "").trim().match(/^(?:https?:\/\/)?(?:www\.)?([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})(\/[^\s]*)?$/i); return mm ? (mm[1] + (mm[2] || "")).replace(/\/$/, "") : ""; };
+  // Resolve an account to a provider: explicit domain/provider location first, then the account id, then the owner name.
+  function matchProvider(a) {
+   if (!a) return null;
+   const loc = String(a.location || "").trim();
+   const byDomain = d => PROVIDERS.find(p => p.domain.toLowerCase() === d.toLowerCase() || p.domain.split("/")[0].toLowerCase() === d.split("/")[0].toLowerCase());
+   if (loc) {
+    const dom = domainOf(loc);
+    if (dom) { const p = byDomain(dom); return p ? { provider: p, url: "https://" + p.domain, label: p.domain } : { provider: null, url: "https://" + dom, label: dom }; }
+    const p = PROVIDER_KEYS[providerKey(loc)];
+    if (p) return { provider: p, url: "https://" + p.domain, label: p.domain };
+   }
+   for (const cand of [a.id, accountOwner(a)]) {
+    const p = PROVIDER_KEYS[providerKey(cand)];
+    if (p) return { provider: p, url: "https://" + p.domain, label: p.domain };
+   }
+   return null;
+  }
+  // Icon: an explicit icon choice (location) wins; otherwise the matched provider's icon, then currency fallbacks.
+  function accountIcon(a) {
+   const k = String(a.location || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+   if (LOC_MAP[k]) return LOC_MAP[k];
+   const m = matchProvider(a);
+   if (m && m.provider) return m.provider.icon;
+   return locationIcon("", a.currency);
+  }
+  const homepageLinkHtml = a => { const m = matchProvider(a); return m ? '<a class="acct-home-btn" href="' + esc(m.url) + '" target="_blank" rel="noopener noreferrer" title="Open ' + esc(m.label) + '" aria-label="Open ' + esc(m.label) + '">' + esc(m.label) + "</a>" : ""; };
   function locationIcon(loc, cur) {
    const k = String(loc || "").toLowerCase().replace(/[^a-z0-9]/g, "");
    if (LOC_MAP[k]) return LOC_MAP[k];
@@ -1712,7 +1758,7 @@ script
    const grid = $("#accounts-grid");
    if (!grid) return;
    const boxes = orderedAccounts().map(a => {
-    const own = isOwnAccount(a), addr = accountAddr(a), ico = locationIcon(a.location, a.currency);
+    const own = isOwnAccount(a), addr = accountAddr(a), ico = accountIcon(a);
     const tip = addr + (a.location ? " · " + a.location : "") + " · " + a.currency;
     return '<a class="picto-box' + (own ? "" : " picto-ext") + '" href="#account/' + addr + '" title="' + esc(tip) + '" data-icon="' + ico + '" draggable="false" data-drag-kind="account" data-drag-own="' + (own ? "1" : "0") + '" data-drag-id="' + esc(addr) + '" data-drag-label="' + esc(own ? a.id : addr) + '">' +
      '<span class="picto-ico">' + svgIcon(ico) + '</span>' +
@@ -2607,7 +2653,7 @@ script
   // ===== Account detail: click icon, owner, or id to edit inline =====
   let iconPickFor = "";
   function iconPickHtml(a) {
-   const cur = locationIcon(a.location, a.currency), addr = accountAddr(a);
+   const cur = accountIcon(a), addr = accountAddr(a);
    const opt = (loc, ico, label) => '<button type="button" class="icon-opt' + (ico === cur && (loc === "none" ? !a.location : a.location === loc) ? " on" : "") + '" data-action="acct-pick-icon" data-account="' + esc(addr) + '" data-location="' + esc(loc) + '" title="' + esc(label) + '" aria-label="' + esc(label) + '">' + svgIcon(ico) + '<span>' + esc(label) + '</span></button>';
    return '<div class="icon-pick">' + opt("none", "default", "Default") + ALL_LOCATIONS.map(loc => opt(loc, locationIcon(loc, ""), loc)).join("") + opt("Man", "man", "Man") + opt("Woman", "woman", "Woman") + '</div>';
   }
@@ -2659,11 +2705,11 @@ script
   function openAccountDetail(id) {
    const a = getAccount(id);
    if (!a) return;
-   const addr = accountAddr(a), ico = locationIcon(a.location, a.currency), own = isOwnAccount(a);
+   const addr = accountAddr(a), ico = accountIcon(a), own = isOwnAccount(a);
    const aTot = assetsTotal(a), tot = accountTotal(a);
    $("#detail-title").innerHTML =
     '<button type="button" class="acct-ico-btn' + (iconPickFor === addr ? " on" : "") + '" data-action="acct-icon" data-account="' + esc(addr) + '" title="' + esc(a.location || "Change icon") + '" aria-label="Change icon">' + svgIcon(ico) + '</button>' +
-    '<span class="acct-addr"><button type="button" class="acct-owner-btn" data-action="acct-owner" data-account="' + esc(addr) + '" title="Change owner">' + esc(accountOwner(a)) + '</button><span class="acct-slash">.</span><button type="button" class="acct-name-btn" data-action="acct-rename" data-account="' + esc(addr) + '" title="Rename">' + esc(a.id) + '</button></span>';
+    '<span class="acct-addr"><button type="button" class="acct-owner-btn" data-action="acct-owner" data-account="' + esc(addr) + '" title="Change owner">' + esc(accountOwner(a)) + '</button><span class="acct-slash">.</span><button type="button" class="acct-name-btn" data-action="acct-rename" data-account="' + esc(addr) + '" title="Rename">' + esc(a.id) + '</button></span>' + homepageLinkHtml(a);
    const heroHtml = own
     ? '<div class="detail-hero"><span class="k">Balance</span><div class="detail-big">' + formatMoney(tot, a.currency) + '</div><div class="muted">' + (aTot > 0 ? "Cash " + formatMoney(a.balance, a.currency) + " · Assets " + formatMoney(aTot, a.currency) + " · " : "") + esc(a.currency) + (a.location ? " · " + esc(a.location) : "") + " · •• " + a.number + "</div></div>"
     : '<div class="detail-hero"><span class="k">External account</span><div class="muted">' + esc(a.currency) + (a.location ? " · " + esc(a.location) : "") + "</div></div>";

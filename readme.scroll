@@ -869,6 +869,10 @@ css
   .imp-stat b{font-size:12.5px}
   .imp-preview{font-size:10px;max-height:170px}
  }
+ /* ===== subtle mousedown press feedback ===== */
+ button:not(:disabled):active,a.btn:active,.ico-btn:active,.icon-btn:active,.rank-btn:active,.sec-pill:active,.picto-mini:active,.brand:active,.help-row:active,.icon-opt:active,.acct-home-btn:active,.slide-thumb:active,.today-peg[role="button"]:active,.hw-row[role="button"]:active{scale:.97}
+ a.picto-box:active,.picto-box:active{scale:.985}
+ button.paper:active{scale:.96}
 
 header
  addClass topbar

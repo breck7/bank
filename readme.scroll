@@ -913,21 +913,6 @@ div
     addClass modal-body
     div
      addClass field
-     label From
-      for transfer-from
-     select
-      id transfer-from
-    div
-     addClass field
-     label To
-      for transfer-to
-     select
-      id transfer-to
-    div
-     addClass route-box
-     id transfer-route
-    div
-     addClass field
      div
       addClass amount-label
       label Amount
@@ -944,6 +929,21 @@ div
       min 0
       step 0.00000001
       placeholder 0.00
+    div
+     addClass field
+     label From
+      for transfer-from
+     select
+      id transfer-from
+    div
+     addClass field
+     label To
+      for transfer-to
+     select
+      id transfer-to
+    div
+     addClass route-box
+     id transfer-route
     div
      addClass field
      label Note
@@ -982,25 +982,6 @@ div
     addClass modal-body
     div
      addClass field
-     label To
-      for send-to
-     input
-      id send-to
-      data-id-pattern addr
-      type text
-      placeholder maya.checking
-      list send-to-list
-    div
-     addClass field
-     label From
-      for send-from
-     select
-      id send-from
-    div
-     addClass route-box
-     id send-route
-    div
-     addClass field
      div
       addClass amount-label
       label Amount
@@ -1017,6 +998,25 @@ div
       min 0
       step 0.00000001
       placeholder 0.00
+    div
+     addClass field
+     label From
+      for send-from
+     select
+      id send-from
+    div
+     addClass field
+     label To
+      for send-to
+     input
+      id send-to
+      data-id-pattern addr
+      type text
+      placeholder maya.checking
+      list send-to-list
+    div
+     addClass route-box
+     id send-route
     div
      addClass field
      label Note
@@ -1055,12 +1055,6 @@ div
     addClass modal-body
     div
      addClass field
-     label Into
-      for deposit-account
-     select
-      id deposit-account
-    div
-     addClass field
      label Amount
       for deposit-amount
      input
@@ -1069,6 +1063,12 @@ div
       min 0
       step 0.00000001
       placeholder 0.00
+    div
+     addClass field
+     label Into
+      for deposit-account
+     select
+      id deposit-account
     p Demo funds. Nothing real moves.
      addClass muted
    div
@@ -1100,14 +1100,6 @@ div
     addClass modal-body
     div
      addClass field
-     label From
-      for request-name
-     input
-      id request-name
-      type text
-      placeholder e.g. X or Cap.so
-    div
-     addClass field
      label Amount
       for request-amount
      input
@@ -1116,6 +1108,14 @@ div
       min 0.01
       step 0.01
       placeholder 0.00
+    div
+     addClass field
+     label From
+      for request-name
+     input
+      id request-name
+      type text
+      placeholder e.g. X or Cap.so
     div
      addClass field
      label For
@@ -1289,7 +1289,9 @@ script
     line = line.replace(/\s+$/, "");
     if (!line) return;
     const i = line.indexOf(" ");
-    o[i < 0 ? line : line.slice(0, i)] = i < 0 ? "" : line.slice(i + 1);
+    let k = i < 0 ? line : line.slice(0, i);
+    if (k === "date") k = "time"; // "date" is the written name; legacy "time" still parses
+    o[k] = i < 0 ? "" : line.slice(i + 1);
    });
    return o;
   }
@@ -1356,7 +1358,10 @@ script
    if (!isNaN(parsed)) return parsed;
    return fallback || 0;
   }
-  const serializeTx = t => ["action", "time"].concat(Object.keys(t).filter(k => k !== "action" && k !== "time")).filter(k => t[k] !== undefined && t[k] !== null && t[k] !== "").map(k => k + " " + txValue(t[k]).replace(/[\r\n]+/g, " ")).join("\n");
+  // Slip field order: verb, amount, from, to (account on deposits), date, then any other fields.
+  const SLIP_FIELD_ORDER = ["action", "amount", "from", "to", "account", "time"];
+  const slipFieldName = k => k === "time" ? "date" : k;
+  const serializeTx = t => SLIP_FIELD_ORDER.concat(Object.keys(t).filter(k => !SLIP_FIELD_ORDER.includes(k) && k !== "date")).filter((k, i, arr) => arr.indexOf(k) === i && t[k] !== undefined && t[k] !== null && t[k] !== "").map(k => slipFieldName(k) + " " + txValue(t[k]).replace(/[\r\n]+/g, " ")).join("\n");
   const txValue = v => typeof v === "number" ? v.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: 20 }) : String(v);
   const logToText = txs => txs.map(serializeTx).join("\n\n") + "\n";
   function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
@@ -1609,7 +1614,7 @@ script
    let prev = 0;
    return new Patch(String(str || "").replace(/^\?/, "")).array.filter(r => r[0]).map(r => {
     const t = { action: r[0] };
-    for (let i = 1; i + 1 < r.length; i += 2) { if (r[i] === "at") prev = Number(r[i + 1]) * 1000; else t[r[i]] = r[i + 1]; }
+    for (let i = 1; i + 1 < r.length; i += 2) { if (r[i] === "at") prev = Number(r[i + 1]) * 1000; else t[r[i] === "date" ? "time" : r[i]] = r[i + 1]; }
     t.time = formatHumanTime(prev);
     return t;
    });
@@ -2877,7 +2882,7 @@ script
     (detail ? '<p class="muted" style="font-size:13px;margin:0 0 12px">' + esc(detail) + "</p>" : "") +
     (showExample
      ? '<p class="muted" style="font-size:12.5px;margin:0 0 6px">A slips file is plain text with blocks separated by blank lines, each starting with <code>action</code>:</p>' +
-       '<pre style="font-size:12px;line-height:1.45;background:var(--surface-2);padding:10px 12px;border-radius:10px;margin:0 0 14px;font-family:var(--mono);overflow:auto">action createFile\ntime 12/20/26 5:27am Hawaii\nowner breckyunits\n\naction createAccount\nid checking\ncurrency USD\nlocation Bank of Breck</pre>'
+       '<pre style="font-size:12px;line-height:1.45;background:var(--surface-2);padding:10px 12px;border-radius:10px;margin:0 0 14px;font-family:var(--mono);overflow:auto">action createFile\ndate 12/20/26 5:27am Hawaii\nowner breckyunits\n\naction createAccount\nid checking\ncurrency USD\nlocation Bank of Breck</pre>'
      : "") +
     '<div class="detail-actions"><button class="btn small" data-action="close">Close</button></div>';
    openModal("detail");

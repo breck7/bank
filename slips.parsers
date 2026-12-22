@@ -12,6 +12,10 @@ txActionParser
  float sortIndex 1
  boolean isMeasureRequired true
  boolean isConceptDelimiter true
+txDateParser
+ cue date
+ extends abstractTxMeasureParser
+ float sortIndex 2
 txTimeParser
  cue time
  extends abstractTxMeasureParser

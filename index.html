@@ -14698,7 +14698,6 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
    '<div class="history-search-wrap"><input id="history-search" class="history-search" type="search" placeholder="Search blocks…" autocomplete="off" spellcheck="false" value="' + esc(historyQuery) + '"><span id="history-count" class="history-count">' + esc(part.count) + "</span></div>" +
    '<p id="history-error" style="display:none;color:var(--danger);font-size:13px;margin:8px 0 0"></p>' +
    '<div id="history-log">' + part.html + "</div>" +
-   '<p class="muted" style="font-size:12.5px;margin:0 0 10px">Or drag and drop or paste a slips file, or a CSV, TSV, or JSON export to turn into slips.</p>' +
    '<div class="detail-actions"><button class="btn small" data-action="download-log">Download slips.scroll</button><button class="btn small" data-action="import-slips">Import slips</button><input type="file" id="history-file-input" accept=".scroll,.csv,.tsv,.json,.ndjson,.jsonl,.txt,text/csv,text/tab-separated-values,application/json,text/plain" style="display:none"></div>';
   const bindTextarea = () => {
    const ta = $("#history-text");

@@ -1,12 +1,13 @@
 import slips.parsers
 permalink index.html
 buildHtml
-title Bank of Breck — your friendly virtual bank
-description Bank of Breck is a front-end-only bank. Open unlimited accounts in any currency and location, link accounts across networks, transfer and send money in multi-hop routes, track assets, and approve money requests. Everything is stored in the URL.
-canonicalUrl https://bank.breck.lol/
-openGraphImage https://bank.breck.lol/og.png
+title Money of a People — your friendly virtual bank
+description Money of a People is a front-end-only bank. Open unlimited accounts in any currency and location, link accounts across networks, transfer and send money in multi-hop routes, track assets, and approve money requests. Everything is stored in the URL.
+canonicalUrl https://money.breck.lol/
+openGraphImage https://money.breck.lol/og.png
+editUrl https://github.com/breck7/money/blob/main/readme.scroll
 favicon favicon.svg
-keywords bank, virtual bank, accounts, currencies, ScrollSet, front-end
+keywords bank, virtual bank, money of a people, accounts, currencies, ScrollSet, front-end
 metaTags
 
 // ===== Demo slips file =====
@@ -854,9 +855,9 @@ header
   a
    addClass brand
    href #/
-   span B
+   span M
     addClass brand-mark
-  button Bank of Breck
+  button Money of a People
    addClass holder-btn
    id holder-name
    data-action edit-name
@@ -1205,7 +1206,7 @@ div
 script
  (function () {
   "use strict";
-  const THEME_KEY = "bankOfBreck.theme", THEMES = ["wood", "glass"];
+  const THEME_KEY = "moneyOfAPeople.theme", THEMES = ["wood", "glass"];
   function applyTheme(name, save) {
    const t = THEMES.includes(name) ? name : "wood";
    document.documentElement.dataset.theme = t;
@@ -1219,7 +1220,7 @@ script
   }
   applyTheme((() => { try { return localStorage.getItem(THEME_KEY); } catch { return "wood"; } })(), false);
   // ============================================================
-  // Bank of Breck — a front-end-only bank.
+  // Money of a People — a front-end-only bank.
   // All state is derived by replaying a ScrollSet history file of
   // slips. The file is stored in localStorage; an incoming URL with a log or deep link is read once on load.
   // To add a backend later, sync the history file instead of the state.
@@ -1242,7 +1243,7 @@ script
   }
   // ===== Muted monochrome SVG pictograph library (24 locations + UI) =====
   // Account icons come from the account location/type for every account, own or other.
-  const ALL_LOCATIONS = ["X Money","Square","Stripe","Bank of America","Bank of Hawaii","Central Pacific Bank","PayPal","Venmo","Coinbase","near.com","pump.fun","bags.fm","Cash App","First Hawaiian Bank","Cash","Coins","Fun Factory","Dave & Buster's","Target","Walmart","Starbucks","Navy Federal","USAA","Chase","Bank of Breck"];
+  const ALL_LOCATIONS = ["X Money","Square","Stripe","Bank of America","Bank of Hawaii","Central Pacific Bank","PayPal","Venmo","Coinbase","near.com","pump.fun","bags.fm","Cash App","First Hawaiian Bank","Cash","Coins","Fun Factory","Dave & Buster's","Target","Walmart","Starbucks","Navy Federal","USAA","Chase","Money of a People"];
   const ICONS = {
    xmoney: '<path d="M4 4l6.5 8L4 20h2.5l5-6.2L16.5 20H20l-6.8-8.4L19.5 4H17l-4.6 5.7L7.8 4H4z" fill="currentColor" stroke="none"/>',
    square: '<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor" stroke="none"/>',
@@ -1680,7 +1681,7 @@ script
    });
   }
   const nowSec = () => Math.floor(Date.now() / 1000) * 1000; // times are whole seconds so URLs replay exactly
-  const LAST_KEY = "bankOfBreck.lastLog"; // remembers the full slips log in localStorage
+  const LAST_KEY = "moneyOfAPeople.lastLog"; // remembers the full slips log in localStorage
   // The slips log is persisted in localStorage, never in the URL.
   const seedNow = nowSec();
   let state = null;
@@ -1713,7 +1714,7 @@ script
    if (el) el.textContent = money(cash);
   }
   // ===== Account order + sort mode: custom grid order lives in localStorage, not in the slips file =====
-  const ORDER_KEY = "bankOfBreck.accountOrder";
+  const ORDER_KEY = "moneyOfAPeople.accountOrder";
   let sortMode = false, sortDrag = null;
   const orderKeys = a => [accountAddr(a)].concat(a.aliases || []).map(x => x.toLowerCase());
   function loadOrder() { try { const v = JSON.parse(localStorage.getItem(ORDER_KEY) || "[]"); return Array.isArray(v) ? v.map(x => String(x).toLowerCase()) : []; } catch (e) { return []; } }
@@ -2438,7 +2439,7 @@ script
    const el = $("#holder-name");
    if (!el) return;
    const name = (state.holder || "").trim();
-   const bank = !name ? "Bank of Breck" : (/^bank of\s+/i.test(name) ? name : "Bank of " + name);
+   const bank = !name ? "Money of a People" : (/^money of\s+/i.test(name) ? name : "Money of " + name);
    el.textContent = bank;
    document.title = bank;
   }
@@ -3007,7 +3008,7 @@ script
    return { publicKey: derivePublicKey(privateKeyPhrase), privateKeyPhrase };
   }
   function createNewFile() {
-   if (!confirm("Create a new Bank of Breck file? This replaces the current file in your browser.")) return;
+   if (!confirm("Create a new Money of a People file? This replaces the current file in your browser.")) return;
    const raw = prompt("Choose an owner for your new file (e.g. dave):", state.owner || "breckyunits");
    if (raw === null) return;
    const owner = normOwnerName(raw);
@@ -3026,7 +3027,7 @@ script
    closeAndClear();
   }
   // ===== History file view =====
-  const EDIT_KEY = "bankOfBreck.historyEditable";
+  const EDIT_KEY = "moneyOfAPeople.historyEditable";
   const isHistoryEditable = () => { try { return localStorage.getItem(EDIT_KEY) === "1"; } catch (e) { return false; } };
   const setHistoryEditable = on => { try { if (on) localStorage.setItem(EDIT_KEY, "1"); else localStorage.removeItem(EDIT_KEY); } catch (e) {} };
   let historyNewestFirst = true;
@@ -3069,7 +3070,7 @@ script
     (detail ? '<p class="muted" style="font-size:13px;margin:0 0 12px">' + esc(detail) + "</p>" : "") +
     (showExample
      ? '<p class="muted" style="font-size:12.5px;margin:0 0 6px">A slips file is plain text with blocks separated by blank lines, each starting with <code>action</code>:</p>' +
-       '<pre style="font-size:12px;line-height:1.45;background:var(--surface-2);padding:10px 12px;border-radius:10px;margin:0 0 14px;font-family:var(--mono);overflow:auto">action createFile\ndate 12/20/26 5:27am Hawaii\nowner breckyunits\n\naction createAccount\nid checking\ncurrency USD\nlocation Bank of Breck</pre>'
+       '<pre style="font-size:12px;line-height:1.45;background:var(--surface-2);padding:10px 12px;border-radius:10px;margin:0 0 14px;font-family:var(--mono);overflow:auto">action createFile\ndate 12/20/26 5:27am Hawaii\nowner breckyunits\n\naction createAccount\nid checking\ncurrency USD\nlocation Money of a People</pre>'
      : "") +
     '<div class="detail-actions"><button class="btn small" data-action="close">Close</button></div>';
    openModal("detail");
@@ -4342,7 +4343,7 @@ script
   }
   boot();
   // Expose a tiny API so a backend can be added later without touching the UI.
-  window.BankOfBreck = { get state() { return state; }, get log() { return logToText(fullLog()); }, parseLog, replay, render };
+  window.MoneyOfAPeople = { get state() { return state; }, get log() { return logToText(fullLog()); }, parseLog, replay, render };
  })();
 
 // ===== Skills =====

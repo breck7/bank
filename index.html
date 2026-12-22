@@ -2,19 +2,19 @@
 <html lang="en">
 <head>
  <meta charset="utf-8">
- <title>Bank of Breck — your friendly virtual bank</title>
+ <title>Money of a People — your friendly virtual bank</title>
  <script>/* This HTML was generated from readme.scroll by 📜 Scroll v181.2.0. https://scroll.surf */</script>
  <style>@media print {.doNotPrint {display: none !important;}}</style>
- <link rel="canonical" href="https://bank.breck.lol/">
+ <link rel="canonical" href="https://money.breck.lol/">
  <meta name="viewport" content="width=device-width,initial-scale=1">
- <meta name="description" content="Bank of Breck is a front-end-only bank. Open unlimited accounts in any currency and location, link accounts across networks, transfer and send money in multi-hop routes, track assets, and approve money requests. Everything is stored in the URL.">
- <meta name="keywords" content="bank, virtual bank, accounts, currencies, ScrollSet, front-end">
+ <meta name="description" content="Money of a People is a front-end-only bank. Open unlimited accounts in any currency and location, link accounts across networks, transfer and send money in multi-hop routes, track assets, and approve money requests. Everything is stored in the URL.">
+ <meta name="keywords" content="bank, virtual bank, money of a people, accounts, currencies, ScrollSet, front-end">
  <meta name="generator" content="Scroll v181.2.0">
- <meta property="og:title" content="Bank of Breck — your friendly virtual bank">
- <meta property="og:description" content="Bank of Breck is a front-end-only bank. Open unlimited accounts in any currency and location, link accounts across networks, transfer and send money in multi-hop routes, track assets, and approve money requests. Everything is stored in the URL.">
- <meta property="og:image" content="https://bank.breck.lol/og.png">
+ <meta property="og:title" content="Money of a People — your friendly virtual bank">
+ <meta property="og:description" content="Money of a People is a front-end-only bank. Open unlimited accounts in any currency and location, link accounts across networks, transfer and send money in multi-hop routes, track assets, and approve money requests. Everything is stored in the URL.">
+ <meta property="og:image" content="https://money.breck.lol/og.png">
  <link rel="icon" href="favicon.svg">
- <link rel="source" type="application/git" title="Source Code Repository" href="readme.scroll">
+ <link rel="source" type="application/git" title="Source Code Repository" href="https://github.com/breck7/money">
  
  <meta name="twitter:card" content="summary_large_image">
  
@@ -4078,15 +4078,15 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
  .imp-stat b{font-size:12.5px}
  .imp-preview{font-size:10px;max-height:170px}
 }</style>
-<header id="particle46" class="topbar"><div id="particle1" class="topbar-inner wrap" class="topbar-inner wrap"><a id="particle1" href="#/" class="brand"><span id="particle2" class="brand-mark">B</span></a>
-<button id="holder-name" data-action="edit-name" title="Edit name (n)" class="holder-btn">Bank of Breck</button>
+<header id="particle47" class="topbar"><div id="particle1" class="topbar-inner wrap" class="topbar-inner wrap"><a id="particle1" href="#/" class="brand"><span id="particle2" class="brand-mark">M</span></a>
+<button id="holder-name" data-action="edit-name" title="Edit name (n)" class="holder-btn">Money of a People</button>
 <span id="total-balance" class="top-total">$0.00</span>
 <div id="particle4" class="top-actions"><div id="sec-strip" class="sec-strip"></div>
 <a class="btn small rank-btn" id="btn-rank" href="#rank" title="Level (k)" aria-label="Level" class="btn small rank-btn"><span id="particle1" class="rank-lbl">Level</span></a>
 <button class="btn small sort-done" id="sort-done" data-action="sort-done" class="btn small sort-done">Done</button>
 <a id="btn-history" href="#history" title="Slips file (f)" aria-label="Slips file" aria-label="Links" class="ico-btn"></a>
 <a id="btn-help" href="#shortcuts" title="Commands (?)" aria-label="Commands" class="ico-btn"></a></div></div></header>
-<main id="particle48" class="stage wrap" class="stage wrap"><div id="accounts-grid" class="accounts-grid"></div>
+<main id="particle49" class="stage wrap" class="stage wrap"><div id="accounts-grid" class="accounts-grid"></div>
 <section id="sec-chart" class="chart-card"><div id="chart-wrap" ></div></section></main>
 <div id="modal-transfer" data-modal="transfer" class="modal"><div id="particle3" class="modal-card"><div id="particle1" class="modal-head"><h3 id="particle1" >Transfer money</h3>
 <button id="particle2" data-action="close" aria-label="Close" class="icon-btn">×</button></div>
@@ -4147,7 +4147,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
 <div id="detail-body" class="modal-body"></div></div></div>
 <script>(function () {
  "use strict";
- const THEME_KEY = "bankOfBreck.theme", THEMES = ["wood", "glass"];
+ const THEME_KEY = "moneyOfAPeople.theme", THEMES = ["wood", "glass"];
  function applyTheme(name, save) {
   const t = THEMES.includes(name) ? name : "wood";
   document.documentElement.dataset.theme = t;
@@ -4161,7 +4161,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
  }
  applyTheme((() => { try { return localStorage.getItem(THEME_KEY); } catch { return "wood"; } })(), false);
  // ============================================================
- // Bank of Breck — a front-end-only bank.
+ // Money of a People — a front-end-only bank.
  // All state is derived by replaying a ScrollSet history file of
  // slips. The file is stored in localStorage; an incoming URL with a log or deep link is read once on load.
  // To add a backend later, sync the history file instead of the state.
@@ -4184,7 +4184,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
  }
  // ===== Muted monochrome SVG pictograph library (24 locations + UI) =====
  // Account icons come from the account location/type for every account, own or other.
- const ALL_LOCATIONS = ["X Money","Square","Stripe","Bank of America","Bank of Hawaii","Central Pacific Bank","PayPal","Venmo","Coinbase","near.com","pump.fun","bags.fm","Cash App","First Hawaiian Bank","Cash","Coins","Fun Factory","Dave & Buster's","Target","Walmart","Starbucks","Navy Federal","USAA","Chase","Bank of Breck"];
+ const ALL_LOCATIONS = ["X Money","Square","Stripe","Bank of America","Bank of Hawaii","Central Pacific Bank","PayPal","Venmo","Coinbase","near.com","pump.fun","bags.fm","Cash App","First Hawaiian Bank","Cash","Coins","Fun Factory","Dave & Buster's","Target","Walmart","Starbucks","Navy Federal","USAA","Chase","Money of a People"];
  const ICONS = {
   xmoney: '<path d="M4 4l6.5 8L4 20h2.5l5-6.2L16.5 20H20l-6.8-8.4L19.5 4H17l-4.6 5.7L7.8 4H4z" fill="currentColor" stroke="none"/>',
   square: '<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor" stroke="none"/>',
@@ -4622,7 +4622,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
   });
  }
  const nowSec = () => Math.floor(Date.now() / 1000) * 1000; // times are whole seconds so URLs replay exactly
- const LAST_KEY = "bankOfBreck.lastLog"; // remembers the full slips log in localStorage
+ const LAST_KEY = "moneyOfAPeople.lastLog"; // remembers the full slips log in localStorage
  // The slips log is persisted in localStorage, never in the URL.
  const seedNow = nowSec();
  let state = null;
@@ -4655,7 +4655,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
   if (el) el.textContent = money(cash);
  }
  // ===== Account order + sort mode: custom grid order lives in localStorage, not in the slips file =====
- const ORDER_KEY = "bankOfBreck.accountOrder";
+ const ORDER_KEY = "moneyOfAPeople.accountOrder";
  let sortMode = false, sortDrag = null;
  const orderKeys = a => [accountAddr(a)].concat(a.aliases || []).map(x => x.toLowerCase());
  function loadOrder() { try { const v = JSON.parse(localStorage.getItem(ORDER_KEY) || "[]"); return Array.isArray(v) ? v.map(x => String(x).toLowerCase()) : []; } catch (e) { return []; } }
@@ -5380,7 +5380,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
   const el = $("#holder-name");
   if (!el) return;
   const name = (state.holder || "").trim();
-  const bank = !name ? "Bank of Breck" : (/^bank of\s+/i.test(name) ? name : "Bank of " + name);
+  const bank = !name ? "Money of a People" : (/^money of\s+/i.test(name) ? name : "Money of " + name);
   el.textContent = bank;
   document.title = bank;
  }
@@ -5949,7 +5949,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
   return { publicKey: derivePublicKey(privateKeyPhrase), privateKeyPhrase };
  }
  function createNewFile() {
-  if (!confirm("Create a new Bank of Breck file? This replaces the current file in your browser.")) return;
+  if (!confirm("Create a new Money of a People file? This replaces the current file in your browser.")) return;
   const raw = prompt("Choose an owner for your new file (e.g. dave):", state.owner || "breckyunits");
   if (raw === null) return;
   const owner = normOwnerName(raw);
@@ -5968,7 +5968,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
   closeAndClear();
  }
  // ===== History file view =====
- const EDIT_KEY = "bankOfBreck.historyEditable";
+ const EDIT_KEY = "moneyOfAPeople.historyEditable";
  const isHistoryEditable = () => { try { return localStorage.getItem(EDIT_KEY) === "1"; } catch (e) { return false; } };
  const setHistoryEditable = on => { try { if (on) localStorage.setItem(EDIT_KEY, "1"); else localStorage.removeItem(EDIT_KEY); } catch (e) {} };
  let historyNewestFirst = true;
@@ -6011,7 +6011,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
    (detail ? '<p class="muted" style="font-size:13px;margin:0 0 12px">' + esc(detail) + "</p>" : "") +
    (showExample
     ? '<p class="muted" style="font-size:12.5px;margin:0 0 6px">A slips file is plain text with blocks separated by blank lines, each starting with <code>action</code>:</p>' +
-      '<pre style="font-size:12px;line-height:1.45;background:var(--surface-2);padding:10px 12px;border-radius:10px;margin:0 0 14px;font-family:var(--mono);overflow:auto">action createFile\ndate 12/20/26 5:27am Hawaii\nowner breckyunits\n\naction createAccount\nid checking\ncurrency USD\nlocation Bank of Breck</pre>'
+      '<pre style="font-size:12px;line-height:1.45;background:var(--surface-2);padding:10px 12px;border-radius:10px;margin:0 0 14px;font-family:var(--mono);overflow:auto">action createFile\ndate 12/20/26 5:27am Hawaii\nowner breckyunits\n\naction createAccount\nid checking\ncurrency USD\nlocation Money of a People</pre>'
     : "") +
    '<div class="detail-actions"><button class="btn small" data-action="close">Close</button></div>';
   openModal("detail");
@@ -7284,7 +7284,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
  }
  boot();
  // Expose a tiny API so a backend can be added later without touching the UI.
- window.BankOfBreck = { get state() { return state; }, get log() { return logToText(fullLog()); }, parseLog, replay, render };
+ window.MoneyOfAPeople = { get state() { return state; }, get log() { return logToText(fullLog()); }, parseLog, replay, render };
 })();</script>
 </body>
 </html>

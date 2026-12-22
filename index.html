@@ -14682,11 +14682,11 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
   const displayLog = historyNewestFirst ? fullLog().slice().reverse() : fullLog();
   const terms = historyQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const shown = terms.length ? displayLog.filter(t => { const text = serializeTx(t).toLowerCase(); return terms.every(term => text.includes(term)); }) : displayLog;
-  const box = "max-height:50vh;overflow:auto;font-size:12px;line-height:1.45;white-space:pre-wrap;background:var(--surface-2);padding:12px;border-radius:11px;margin:12px 0;width:100%;box-sizing:border-box;font-family:var(--mono)";
+  const box = "height:50vh;max-height:50vh;overflow:auto;font-size:12px;line-height:1.45;white-space:pre-wrap;background:var(--surface-2);padding:12px;border-radius:11px;margin:12px 0;width:100%;box-sizing:border-box;font-family:var(--mono)";
   const count = (terms.length ? shown.length + " of " + displayLog.length : displayLog.length) + " block" + (displayLog.length === 1 ? "" : "s");
   let html;
-  if (editable && !terms.length) html = '<textarea id="history-text" spellcheck="false" style="' + box + ';border:1px solid var(--line-2);min-height:240px;resize:vertical">' + esc(logToText(displayLog)) + "</textarea>";
-  else if (!shown.length) html = '<p class="muted" style="font-size:12.5px;margin:12px 0 0">No blocks match that search.</p>';
+  if (editable && !terms.length) html = '<textarea id="history-text" spellcheck="false" style="' + box + ';border:1px solid var(--line-2);resize:none">' + esc(logToText(displayLog)) + "</textarea>";
+  else if (!shown.length) html = '<pre style="' + box + '">No blocks match that search.</pre>' + (editable ? '<p class="muted" style="font-size:12px;margin:-6px 0 0">Clear the search to edit blocks.</p>' : "");
   else html = '<pre style="' + box + '">' + esc(logToText(shown)) + "</pre>" + (editable ? '<p class="muted" style="font-size:12px;margin:-6px 0 0">Clear the search to edit blocks.</p>' : "");
   return { html, count };
  }

@@ -988,7 +988,7 @@ div
       id send-to
       data-id-pattern addr
       type text
-      placeholder @maya/checking
+      placeholder maya.checking
       list send-to-list
     div
      addClass field
@@ -1361,12 +1361,28 @@ script
   const logToText = txs => txs.map(serializeTx).join("\n\n") + "\n";
   function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-  const HANDLE_RE = /^@[A-Za-z0-9_]+$/, OWNER_RE = /^[A-Za-z0-9_]+$/, ID_RE = /^[A-Za-z0-9]+$/, ADDR_RE = /^@[A-Za-z0-9_]+\/[A-Za-z0-9]+$/;
-  const normHandle = h => { h = String(h || "").replace(/\s+/g, "").replace(/^@*/, ""); return h ? "@" + h : ""; };
+  const OWNER_NAME_RE = /^[A-Za-z0-9_]+$/, OWNER_RE = /^[A-Za-z0-9_]+$/, ID_RE = /^[A-Za-z0-9]+$/, ADDR_RE = /^[A-Za-z0-9_]+\.[A-Za-z0-9]+$/;
+  // Owners are plain names (no "@"); account addresses are owner.account. Legacy "@owner/account" and "owner/account" forms are accepted and normalized.
+  const legacyOwnerName = o => o.toLowerCase() === "davesdoors" ? "dave" : o;
+  const normOwnerName = h => legacyOwnerName(String(h || "").replace(/\s+/g, "").replace(/^@*/, ""));
+  const normAddr = ref => { let v = String(ref == null ? "" : ref).trim().replace(/^@+/, ""); const mm = v.match(/^([A-Za-z0-9_]+)[\/.]([A-Za-z0-9]+)$/); return mm ? legacyOwnerName(mm[1]) + "." + mm[2] : v; };
+  const isAddr = ref => /^@?[A-Za-z0-9_]+[\/.][A-Za-z0-9]+$/.test(String(ref || "").trim());
+  const addrOwnerOf = ref => { const mm = String(ref || "").trim().match(/^@?([A-Za-z0-9_]+)[\/.]/); return mm ? legacyOwnerName(mm[1]).toLowerCase() : ""; };
+  const addrIdOf = ref => String(ref || "").trim().replace(/^@?[A-Za-z0-9_]+[\/.]/, "");
+  const normAddrText = s => String(s).replace(/(^|[^A-Za-z0-9_.@\/])@?([A-Za-z][A-Za-z0-9_]*)\/([A-Za-z0-9]+)/g, (all, pre, o, id) => pre + legacyOwnerName(o) + "." + id).replace(/(^|[^A-Za-z0-9_.])@([A-Za-z0-9_]+)/g, (all, pre, o) => pre + legacyOwnerName(o));
+  function normalizeSlip(t) {
+   const o = Object.assign({}, t);
+   if (o.action === "createFile") { const raw = o.owner || o.handle; delete o.handle; if (raw) o.owner = normOwnerName(raw); return o; }
+   ["account", "from", "to"].forEach(k => { if (typeof o[k] === "string") o[k] = normAddr(o[k]); });
+   if (typeof o.owner === "string") o.owner = normOwnerName(o.owner);
+   if (typeof o.note === "string") o.note = normAddrText(o.note);
+   return o;
+  }
+  const normalizeSlips = list => (list || []).map(normalizeSlip);
   const cleanOwner = v => String(v || "").replace(/[^A-Za-z0-9_]/g, "");
-  const accountOwner = (a, h) => cleanOwner(a && a.owner) || cleanOwner(h || (state && state.handle) || "breckyunits");
-  const accountAddr = (a, h) => "@" + accountOwner(a, h) + "/" + a.id;
-  const isOwnAccount = (a, h) => !!a && accountOwner(a, h).toLowerCase() === cleanOwner(h || (state && state.handle) || "breckyunits").toLowerCase();
+  const accountOwner = (a, h) => cleanOwner(a && a.owner) || cleanOwner(h || (state && state.owner) || "breckyunits");
+  const accountAddr = (a, h) => accountOwner(a, h) + "." + a.id;
+  const isOwnAccount = (a, h) => !!a && accountOwner(a, h).toLowerCase() === cleanOwner(h || (state && state.owner) || "breckyunits").toLowerCase();
   const assetsTotal = a => round2(((a && a.assets) || []).reduce((sum, x) => sum + (Number(x.value) || 0), 0));
   const accountTotal = a => round2((Number(a && a.balance) || 0) + assetsTotal(a));
   const sameNetwork = (a, b) => !!(a && b && a !== b && a.location && b.location && a.location.trim().toLowerCase() === b.location.trim().toLowerCase());
@@ -1374,12 +1390,12 @@ script
   function findAccountIn(list, ref, h) {
    ref = String(ref || "").trim();
    if (!ref) return null;
-   if (ref.includes("/")) {
-    const r = (ref[0] === "@" ? ref : "@" + ref).toLowerCase();
-    return list.find(a => accountAddr(a, h).toLowerCase() === r) || list.find(a => (a.aliases || []).some(al => al.toLowerCase() === r));
+   if (isAddr(ref)) {
+    const r = normAddr(ref).toLowerCase();
+    return list.find(a => accountAddr(a, h).toLowerCase() === r) || list.find(a => (a.aliases || []).some(al => normAddr(al).toLowerCase() === r));
    }
-   const rl = ref.toLowerCase();
-   return list.find(a => isOwnAccount(a, h) && a.id.toLowerCase() === rl) || list.find(a => a.id.toLowerCase() === rl) || list.find(a => isOwnAccount(a, h) && (a.aliases || []).some(al => al.toLowerCase() === rl || al.toLowerCase().endsWith("/" + rl)));
+   const rl = ref.replace(/^@+/, "").toLowerCase();
+   return list.find(a => isOwnAccount(a, h) && a.id.toLowerCase() === rl) || list.find(a => a.id.toLowerCase() === rl) || list.find(a => isOwnAccount(a, h) && (a.aliases || []).some(al => al.toLowerCase() === rl || normAddr(al).toLowerCase().endsWith("." + rl)));
   }
   function hasExplicitLink(aAddr, bAddr, links) {
    return (links || (state && state.links) || []).some(l => linkMatch(l, aAddr, bAddr));
@@ -1387,7 +1403,7 @@ script
   function areLinked(a, b, s) {
    s = s || state;
    if (!a || !b || a === b) return false;
-   return sameNetwork(a, b) || hasExplicitLink(accountAddr(a, s.handle), accountAddr(b, s.handle), s.links);
+   return sameNetwork(a, b) || hasExplicitLink(accountAddr(a, s.owner), accountAddr(b, s.owner), s.links);
   }
   function accountLinks(a, s) {
    s = s || state;
@@ -1396,19 +1412,19 @@ script
   }
   function findRoute(fromRef, toRef, s) {
    s = s || state;
-   const src = findAccountIn(s.accounts, fromRef, s.handle), dst = findAccountIn(s.accounts, toRef, s.handle);
-   if (!src || !dst || src === dst || !isOwnAccount(src, s.handle) || src.currency !== dst.currency) return null;
-   const queue = [[src]], visited = new Set([accountAddr(src, s.handle).toLowerCase()]);
+   const src = findAccountIn(s.accounts, fromRef, s.owner), dst = findAccountIn(s.accounts, toRef, s.owner);
+   if (!src || !dst || src === dst || !isOwnAccount(src, s.owner) || src.currency !== dst.currency) return null;
+   const queue = [[src]], visited = new Set([accountAddr(src, s.owner).toLowerCase()]);
    while (queue.length) {
     const path = queue.shift(), cur = path[path.length - 1];
     for (let i = 0; i < s.accounts.length; i++) {
      const next = s.accounts[i];
      if (next === cur || next.currency !== src.currency || !areLinked(cur, next, s)) continue;
-     const key = accountAddr(next, s.handle).toLowerCase();
+     const key = accountAddr(next, s.owner).toLowerCase();
      if (visited.has(key)) continue;
      const nextPath = path.concat([next]);
-     if (next === dst) return nextPath.slice(0, -1).map((f, idx) => { const t = nextPath[idx + 1]; return { from: f, to: t, kind: isOwnAccount(t, s.handle) ? "transferMoney" : "sendMoney" }; });
-     if (isOwnAccount(next, s.handle)) { visited.add(key); queue.push(nextPath); }
+     if (next === dst) return nextPath.slice(0, -1).map((f, idx) => { const t = nextPath[idx + 1]; return { from: f, to: t, kind: isOwnAccount(t, s.owner) ? "transferMoney" : "sendMoney" }; });
+     if (isOwnAccount(next, s.owner)) { visited.add(key); queue.push(nextPath); }
     }
    }
    return null;
@@ -1417,7 +1433,7 @@ script
   // randomness is seeded from each slip, so replay is identical everywhere.
   // Invalid slips (e.g. overdrafts) are skipped.
   function replay(txs) {
-   const s = { version: 2, handle: "@breckyunits", file: { publicKey: "", privateKeyPhrase: "" }, holder: "", accounts: [], links: [], requests: [], slips: [], settings: {} };
+   const s = { version: 2, owner: "breckyunits", file: { publicKey: "", privateKeyPhrase: "" }, holder: "", accounts: [], links: [], requests: [], slips: [], settings: {} };
    const n = { r: 0 };
    const find = (list, id) => list.find(x => x.id === id);
    txs.forEach((t, i) => {
@@ -1425,25 +1441,25 @@ script
     const dg = k => Array.from({ length: k }, () => Math.floor(r() * 10)).join("");
     const ts = parseTime(t.time, 0), amt = round2(t.amount);
     const log = o => s.slips.unshift(Object.assign({ id: "t" + (i + 1), ts }, o));
-    const a = findAccountIn(s.accounts, t.account, s.handle), from = findAccountIn(s.accounts, t.from, s.handle);
-    if (t.action === "createFile") { if (t.handle) s.handle = normHandle(t.handle); s.file = { publicKey: t.publicKey || "", privateKeyPhrase: t.privateKeyPhrase || "" }; }
+    const a = findAccountIn(s.accounts, t.account, s.owner), from = findAccountIn(s.accounts, t.from, s.owner);
+    if (t.action === "createFile") { if (t.owner || t.handle) s.owner = normOwnerName(t.owner || t.handle); s.file = { publicKey: t.publicKey || "", privateKeyPhrase: t.privateKeyPhrase || "" }; }
     else if (t.action === "setName") s.holder = t.name || "";
     else if (t.action === "createAccount") {
      const currency = t.currency || "USD", id = String(t.id || ""), owner = cleanOwner(t.owner);
-     const effOwner = owner && owner.toLowerCase() !== cleanOwner(s.handle).toLowerCase() ? owner : "";
+     const effOwner = owner && owner.toLowerCase() !== cleanOwner(s.owner).toLowerCase() ? owner : "";
      const cand = { id, owner: effOwner };
-     const addr = accountAddr(cand, s.handle).toLowerCase();
-     if (ID_RE.test(id) && !s.accounts.some(x => accountAddr(x, s.handle).toLowerCase() === addr)) s.accounts.push({ id, owner: effOwner, currency, location: t.location || "", number: t.number || dg(4), balance: 0, assets: [], tags: [], createdAt: ts });
+     const addr = accountAddr(cand, s.owner).toLowerCase();
+     if (ID_RE.test(id) && !s.accounts.some(x => accountAddr(x, s.owner).toLowerCase() === addr)) s.accounts.push({ id, owner: effOwner, currency, location: t.location || "", number: t.number || dg(4), balance: 0, assets: [], tags: [], createdAt: ts });
     }
     else if (t.action === "editAccount") { if (a) {
      if (t.location != null) a.location = t.location === "none" ? "" : t.location;
      if (t.currency) a.currency = t.currency;
-     const oldAddr = accountAddr(a, s.handle);
+     const oldAddr = accountAddr(a, s.owner);
      const nid = t.id != null ? String(t.id).trim() : a.id;
      const rawOwner = t.owner != null ? cleanOwner(t.owner) : a.owner;
-     const nowOwner = rawOwner && rawOwner.toLowerCase() !== cleanOwner(s.handle).toLowerCase() ? rawOwner : "";
-     const newAddr = accountAddr({ id: nid, owner: nowOwner }, s.handle);
-     if (ID_RE.test(nid) && newAddr.toLowerCase() !== oldAddr.toLowerCase() && !s.accounts.some(x => x !== a && accountAddr(x, s.handle).toLowerCase() === newAddr.toLowerCase())) {
+     const nowOwner = rawOwner && rawOwner.toLowerCase() !== cleanOwner(s.owner).toLowerCase() ? rawOwner : "";
+     const newAddr = accountAddr({ id: nid, owner: nowOwner }, s.owner);
+     if (ID_RE.test(nid) && newAddr.toLowerCase() !== oldAddr.toLowerCase() && !s.accounts.some(x => x !== a && accountAddr(x, s.owner).toLowerCase() === newAddr.toLowerCase())) {
       a.aliases = (a.aliases || []).concat([oldAddr]);
       a.id = nid;
       a.owner = nowOwner;
@@ -1451,20 +1467,20 @@ script
       s.links.forEach(l => { if (l.from.toLowerCase() === oldAddr.toLowerCase()) l.from = newAddr; if (l.to.toLowerCase() === oldAddr.toLowerCase()) l.to = newAddr; });
      }
     } }
-    else if (t.action === "closeAccount") { if (a && (!isOwnAccount(a, s.handle) || (a.balance <= 0.01 && assetsTotal(a) <= 0.01))) { const ad = accountAddr(a, s.handle).toLowerCase(); s.accounts.splice(s.accounts.indexOf(a), 1); s.links = s.links.filter(l => l.from.toLowerCase() !== ad && l.to.toLowerCase() !== ad); } }
-    else if (t.action === "addLink") { const fa = findAccountIn(s.accounts, t.from, s.handle), fb = findAccountIn(s.accounts, t.to, s.handle); const ca = fa ? accountAddr(fa, s.handle) : String(t.from || "").trim(), cb = fb ? accountAddr(fb, s.handle) : String(t.to || "").trim(); if (ADDR_RE.test(ca) && ADDR_RE.test(cb) && ca.toLowerCase() !== cb.toLowerCase() && !s.links.some(l => linkMatch(l, ca, cb))) s.links.push({ from: ca, to: cb }); }
-    else if (t.action === "removeLink") { const fa = findAccountIn(s.accounts, t.from, s.handle), fb = findAccountIn(s.accounts, t.to, s.handle); const ca = fa ? accountAddr(fa, s.handle) : String(t.from || "").trim(), cb = fb ? accountAddr(fb, s.handle) : String(t.to || "").trim(); s.links = s.links.filter(l => !linkMatch(l, ca, cb)); }
+    else if (t.action === "closeAccount") { if (a && (!isOwnAccount(a, s.owner) || (a.balance <= 0.01 && assetsTotal(a) <= 0.01))) { const ad = accountAddr(a, s.owner).toLowerCase(); s.accounts.splice(s.accounts.indexOf(a), 1); s.links = s.links.filter(l => l.from.toLowerCase() !== ad && l.to.toLowerCase() !== ad); } }
+    else if (t.action === "addLink") { const fa = findAccountIn(s.accounts, t.from, s.owner), fb = findAccountIn(s.accounts, t.to, s.owner); const ca = fa ? accountAddr(fa, s.owner) : String(t.from || "").trim(), cb = fb ? accountAddr(fb, s.owner) : String(t.to || "").trim(); if (ADDR_RE.test(ca) && ADDR_RE.test(cb) && ca.toLowerCase() !== cb.toLowerCase() && !s.links.some(l => linkMatch(l, ca, cb))) s.links.push({ from: ca, to: cb }); }
+    else if (t.action === "removeLink") { const fa = findAccountIn(s.accounts, t.from, s.owner), fb = findAccountIn(s.accounts, t.to, s.owner); const ca = fa ? accountAddr(fa, s.owner) : String(t.from || "").trim(), cb = fb ? accountAddr(fb, s.owner) : String(t.to || "").trim(); s.links = s.links.filter(l => !linkMatch(l, ca, cb)); }
     else if (t.action === "addAsset") { if (a) { const aid = String(t.id || "").trim(), aval = round2(t.value); if (aid && !/\s/.test(aid) && aval >= 0) { const ex = a.assets.find(x => x.id.toLowerCase() === aid.toLowerCase()); if (ex) { ex.id = aid; ex.value = aval; } else a.assets.push({ id: aid, value: aval }); } } }
     else if (t.action === "removeAsset") { if (a) { const aid = String(t.id || "").trim().toLowerCase(); const idx = a.assets.findIndex(x => x.id.toLowerCase() === aid); if (idx >= 0) a.assets.splice(idx, 1); } }
     else if (t.action === "addTag") { if (a) { const tag = String(t.tag || "").trim(); if (tag && !a.tags.some(x => x.toLowerCase() === tag.toLowerCase())) a.tags.push(tag); } }
     else if (t.action === "removeTag") { if (a) { const tag = String(t.tag || "").trim().toLowerCase(); a.tags = a.tags.filter(x => x.toLowerCase() !== tag); } }
-    else if (t.action === "depositMoney") { if (a && amt > 0) { a.balance = round2(a.balance + amt); log({ kind: "deposit", amount: amt, to: accountAddr(a, s.handle), note: t.note || ("Deposit · " + accountAddr(a, s.handle)) }); } }
-    else if (t.action === "transferMoney") { const to = findAccountIn(s.accounts, t.to, s.handle); if (from && to && from !== to && from.currency === to.currency && amt > 0 && from.balance >= amt) { from.balance = round2(from.balance - amt); if (isOwnAccount(to, s.handle)) to.balance = round2(to.balance + amt); log({ kind: "transfer", amount: amt, from: accountAddr(from, s.handle), to: accountAddr(to, s.handle), note: t.note || accountAddr(to, s.handle) }); } }
-    else if (t.action === "sendMoney") { const to = String(t.to || ""), dest = findAccountIn(s.accounts, to, s.handle); if (from && ADDR_RE.test(to) && amt > 0 && from.balance >= amt && (!dest || (dest !== from && dest.currency === from.currency))) { from.balance = round2(from.balance - amt); if (dest && isOwnAccount(dest, s.handle)) dest.balance = round2(dest.balance + amt); log({ kind: "send", amount: amt, from: accountAddr(from, s.handle), to, note: t.note || "" }); } }
-    else if (t.action === "billDue") { if (from && amt > 0) log({ kind: "bill", amount: amt, from: accountAddr(from, s.handle), to: String(t.to || ""), note: t.note || "" }); }
-    else if (t.action === "incomeExpected") { if (a && amt > 0) log({ kind: "income", amount: amt, to: accountAddr(a, s.handle), note: t.note || "" }); }
+    else if (t.action === "depositMoney") { if (a && amt > 0) { a.balance = round2(a.balance + amt); log({ kind: "deposit", amount: amt, to: accountAddr(a, s.owner), note: t.note || ("Deposit · " + accountAddr(a, s.owner)) }); } }
+    else if (t.action === "transferMoney") { const to = findAccountIn(s.accounts, t.to, s.owner); if (from && to && from !== to && from.currency === to.currency && amt > 0 && from.balance >= amt) { from.balance = round2(from.balance - amt); if (isOwnAccount(to, s.owner)) to.balance = round2(to.balance + amt); log({ kind: "transfer", amount: amt, from: accountAddr(from, s.owner), to: accountAddr(to, s.owner), note: t.note || accountAddr(to, s.owner) }); } }
+    else if (t.action === "sendMoney") { const to = String(t.to || ""), dest = findAccountIn(s.accounts, to, s.owner); if (from && ADDR_RE.test(to) && amt > 0 && from.balance >= amt && (!dest || (dest !== from && dest.currency === from.currency))) { from.balance = round2(from.balance - amt); if (dest && isOwnAccount(dest, s.owner)) dest.balance = round2(dest.balance + amt); log({ kind: "send", amount: amt, from: accountAddr(from, s.owner), to, note: t.note || "" }); } }
+    else if (t.action === "billDue") { if (from && amt > 0) log({ kind: "bill", amount: amt, from: accountAddr(from, s.owner), to: String(t.to || ""), note: t.note || "" }); }
+    else if (t.action === "incomeExpected") { if (a && amt > 0) log({ kind: "income", amount: amt, to: accountAddr(a, s.owner), note: t.note || "" }); }
     else if (t.action === "requestMoney") { if (amt > 0) s.requests.push({ id: "r" + (++n.r), name: t.name || "Requester", amount: amt, note: t.note || "", status: "pending", createdAt: ts }); }
-    else if (t.action === "approveRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending" && from && from.balance >= rq.amount) { from.balance = round2(from.balance - rq.amount); rq.status = "paid"; log({ kind: "request", amount: rq.amount, from: accountAddr(from, s.handle), note: "Paid " + rq.name + (rq.note ? " · " + rq.note : "") }); } }
+    else if (t.action === "approveRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending" && from && from.balance >= rq.amount) { from.balance = round2(from.balance - rq.amount); rq.status = "paid"; log({ kind: "request", amount: rq.amount, from: accountAddr(from, s.owner), note: "Paid " + rq.name + (rq.note ? " · " + rq.note : "") }); } }
     else if (t.action === "declineRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending") { rq.status = "declined"; log({ kind: "request", amount: 0, note: "Declined " + rq.name }); } }
     s.slips = s.slips.slice(0, 5000); // keep a full year of demo slips
    });
@@ -1476,7 +1492,7 @@ script
   }
   function seedLog(now) {
    const demo = document.getElementById("demoSlipsFile");
-   return parseLog(demo ? demo.textContent : "").map(t => {
+   return normalizeSlips(parseLog(demo ? demo.textContent : "")).map(t => {
     const o = Object.assign({}, t);
     o.time = formatHumanTime(seedTime(t.time, now));
     return o;
@@ -1687,7 +1703,7 @@ script
     const tip = addr + (a.location ? " · " + a.location : "") + " · " + a.currency;
     return '<a class="picto-box' + (own ? "" : " picto-ext") + '" href="#account/' + addr + '" title="' + esc(tip) + '" data-icon="' + ico + '" draggable="false" data-drag-kind="account" data-drag-own="' + (own ? "1" : "0") + '" data-drag-id="' + esc(addr) + '" data-drag-label="' + esc(own ? a.id : addr) + '">' +
      '<span class="picto-ico">' + svgIcon(ico) + '</span>' +
-     '<span class="picto-id">' + esc(own ? a.id : "@" + accountOwner(a)) + '</span>' +
+     '<span class="picto-id">' + esc(own ? a.id : accountOwner(a)) + '</span>' +
      '<span class="picto-bal">' + esc(own ? formatMoney(accountTotal(a), a.currency) : a.id) + '</span>' +
      "</a>";
    });
@@ -1885,12 +1901,12 @@ script
    return { byDay, inTotal, outTotal, count };
   }
   // Real handwritten info printed on the top slip of each calendar stack.
-  const acctShort = a => String(a || "").split("/").pop();
+  const acctShort = a => { const v = normAddr(a); return isAddr(v) ? addrIdOf(v) : v; };
   function paperWho(t) {
    if (t.kind === "transfer") return acctShort(t.from) + " → " + acctShort(t.to);
    if (t.note) return String(t.note);
    if (t.kind === "request") return t.name || "Money request";
-   if (t.kind === "deposit" || t.kind === "income") return t.account ? "@" + String(t.account).replace(/^@/, "") : "";
+   if (t.kind === "deposit" || t.kind === "income") return t.account ? normAddr(t.account) : "";
    return t.to || t.from || "";
   }
   function paperAmtText(e, short) {
@@ -2374,7 +2390,7 @@ script
    const box = $("#" + kind + "-route"), sub = $("#" + kind + "-submit");
    if (!box) return;
    const fromRef = val(kind + "-from"), toRef = val(kind + "-to").trim();
-   const from = getAccount(fromRef), to = getAccount(toRef && toRef[0] !== "@" && toRef.includes("/") ? "@" + toRef : toRef);
+   const from = getAccount(fromRef), to = getAccount(toRef);
    const baseLabel = kind === "send" ? "Send" : "Transfer";
    box.classList.remove("unlinked");
    if (!from || !to || from === to) { box.hidden = true; box.innerHTML = ""; if (sub) sub.textContent = baseLabel; return; }
@@ -2575,7 +2591,7 @@ script
    clearHash();
    append({ action: "createAccount", id, currency: "USD" });
   }
-  // ===== Account detail: click icon, @owner, or id to edit inline =====
+  // ===== Account detail: click icon, owner, or id to edit inline =====
   let iconPickFor = "";
   function iconPickHtml(a) {
    const cur = locationIcon(a.location, a.currency), addr = accountAddr(a);
@@ -2602,7 +2618,7 @@ script
     const curVal = isOwner ? accountOwner(a) : a.id;
     if (nv === curVal) return restore();
     if (!okRe.test(nv)) { input.focus(); return; }
-    const newAddr = isOwner ? "@" + nv + "/" + a.id : "@" + accountOwner(a) + "/" + nv;
+    const newAddr = isOwner ? nv + "." + a.id : accountOwner(a) + "." + nv;
     if (state.accounts.some(x => x !== a && accountAddr(x).toLowerCase() === newAddr.toLowerCase())) { input.focus(); return; }
     done = true;
     append(isOwner ? { action: "editAccount", account: addr, owner: nv } : { action: "editAccount", account: addr, id: nv });
@@ -2634,7 +2650,7 @@ script
    const aTot = assetsTotal(a), tot = accountTotal(a);
    $("#detail-title").innerHTML =
     '<button type="button" class="acct-ico-btn' + (iconPickFor === addr ? " on" : "") + '" data-action="acct-icon" data-account="' + esc(addr) + '" title="' + esc(a.location || "Change icon") + '" aria-label="Change icon">' + svgIcon(ico) + '</button>' +
-    '<span class="acct-addr"><button type="button" class="acct-owner-btn" data-action="acct-owner" data-account="' + esc(addr) + '" title="Change owner">@' + esc(accountOwner(a)) + '</button><span class="acct-slash">/</span><button type="button" class="acct-name-btn" data-action="acct-rename" data-account="' + esc(addr) + '" title="Rename">' + esc(a.id) + '</button></span>';
+    '<span class="acct-addr"><button type="button" class="acct-owner-btn" data-action="acct-owner" data-account="' + esc(addr) + '" title="Change owner">' + esc(accountOwner(a)) + '</button><span class="acct-slash">.</span><button type="button" class="acct-name-btn" data-action="acct-rename" data-account="' + esc(addr) + '" title="Rename">' + esc(a.id) + '</button></span>';
    const heroHtml = own
     ? '<div class="detail-hero"><span class="k">Balance</span><div class="detail-big">' + formatMoney(tot, a.currency) + '</div><div class="muted">' + (aTot > 0 ? "Cash " + formatMoney(a.balance, a.currency) + " · Assets " + formatMoney(aTot, a.currency) + " · " : "") + esc(a.currency) + (a.location ? " · " + esc(a.location) : "") + " · •• " + a.number + "</div></div>"
     : '<div class="detail-hero"><span class="k">External account</span><div class="muted">' + esc(a.currency) + (a.location ? " · " + esc(a.location) : "") + "</div></div>";
@@ -2725,7 +2741,7 @@ script
    if (name === "transfer" || name === "send") {
     const from = getAccount(val(name + "-from")), amount = round2(parseFloat(val(name + "-amount"))), note = val(name + "-note").trim();
     let toRaw = val(name + "-to").trim();
-    if (name === "send" && toRaw && toRaw[0] !== "@") toRaw = "@" + toRaw;
+    if (name === "send" && toRaw) toRaw = normAddr(toRaw);
     const dest = getAccount(toRaw);
     if (!from) return;
     if (name === "transfer" && !dest) return;
@@ -2800,12 +2816,12 @@ script
   }
   function createNewFile() {
    if (!confirm("Create a new Bank of Breck file? This replaces the current file in your browser.")) return;
-   const raw = prompt("Choose a handle for your new file (e.g. @breckyunits):", state.handle || "@breckyunits");
+   const raw = prompt("Choose an owner for your new file (e.g. dave):", state.owner || "breckyunits");
    if (raw === null) return;
-   const handle = normHandle(raw);
-   if (!HANDLE_RE.test(handle)) return;
+   const owner = normOwnerName(raw);
+   if (!OWNER_NAME_RE.test(owner)) return;
    const keys = generateFileKeys();
-   txLog = [{ action: "createFile", time: formatHumanTime(nowSec()), handle, publicKey: keys.publicKey, privateKeyPhrase: keys.privateKeyPhrase }];
+   txLog = [{ action: "createFile", time: formatHumanTime(nowSec()), owner, publicKey: keys.publicKey, privateKeyPhrase: keys.privateKeyPhrase }];
    overrideSeed = true;
    refresh();
    closeAndClear();
@@ -2831,7 +2847,7 @@ script
   }
   function applyHistoryEdit(text, reversed) {
    let txs;
-   try { txs = parseLogStrict(text); }
+   try { txs = normalizeSlips(parseLogStrict(text)); }
    catch (e) { const msg = e.message || "Could not parse this slips file"; showHistoryError(msg); return msg; }
    if (reversed) txs.reverse();
    const prevLog = txLog, prevOverride = overrideSeed, prevState = state;
@@ -2861,7 +2877,7 @@ script
     (detail ? '<p class="muted" style="font-size:13px;margin:0 0 12px">' + esc(detail) + "</p>" : "") +
     (showExample
      ? '<p class="muted" style="font-size:12.5px;margin:0 0 6px">A slips file is plain text with blocks separated by blank lines, each starting with <code>action</code>:</p>' +
-       '<pre style="font-size:12px;line-height:1.45;background:var(--surface-2);padding:10px 12px;border-radius:10px;margin:0 0 14px;font-family:var(--mono);overflow:auto">action createFile\ntime 12/20/26 5:27am Hawaii\nhandle @breckyunits\n\naction createAccount\nid checking\ncurrency USD\nlocation Bank of Breck</pre>'
+       '<pre style="font-size:12px;line-height:1.45;background:var(--surface-2);padding:10px 12px;border-radius:10px;margin:0 0 14px;font-family:var(--mono);overflow:auto">action createFile\ntime 12/20/26 5:27am Hawaii\nowner breckyunits\n\naction createAccount\nid checking\ncurrency USD\nlocation Bank of Breck</pre>'
      : "") +
     '<div class="detail-actions"><button class="btn small" data-action="close">Close</button></div>';
    openModal("detail");
@@ -2900,10 +2916,10 @@ script
    return { txs: blocks };
   }
   // ===== Merge imported slips files into the current bank: simple append (no dedupe), one createFile, chronological order =====
-  const slipHandleOf = ref => { const m = String(ref || "").trim().match(/^@([A-Za-z0-9_]+)\//); return m ? m[1].toLowerCase() : ""; };
+  const slipHandleOf = ref => isAddr(ref) ? addrOwnerOf(ref) : "";
   function incomingOwnHandle(list) {
-   const cf = list.find(t => t.action === "createFile" && t.handle);
-   if (cf) return cleanOwner(cf.handle).toLowerCase();
+   const cf = list.find(t => t.action === "createFile" && (t.owner || t.handle));
+   if (cf) return normOwnerName(cf.owner || cf.handle).toLowerCase();
    const counts = {};
    list.forEach(t => ["account", "from"].forEach(k => { const h = slipHandleOf(t[k]); if (h) counts[h] = (counts[h] || 0) + 1; }));
    let best = "", n = 0;
@@ -2915,7 +2931,7 @@ script
    ["account", "from", "to", "id"].forEach(k => {
     if (typeof o[k] !== "string") return;
     const v = o[k].trim();
-    if (slipHandleOf(v) === fromH) o[k] = "@" + toH + "/" + v.replace(/^@[^/]*\//, "");
+    if (isAddr(v) && slipHandleOf(v) === fromH) o[k] = toH + "." + addrIdOf(v);
    });
    if (o.action === "createAccount" && o.owner && cleanOwner(o.owner).toLowerCase() === fromH) o.owner = toH;
    return o;
@@ -2926,14 +2942,14 @@ script
    const head = list.filter(t => t.action === "createFile").slice(0, 1);
    const rest = list.filter(t => t.action !== "createFile").map((t, i) => ({ t, i }));
    rest.sort((a, b) => (slipTs(a.t) - slipTs(b.t)) || (a.i - b.i));
-   const acctKey = t => (cleanOwner(t.owner).toLowerCase() + "|" + String(t.id || "").replace(/^@[^/]*\//, "").toLowerCase());
+   const acctKey = t => (cleanOwner(t.owner).toLowerCase() + "|" + addrIdOf(t.id).toLowerCase());
    const refsAcct = (t, ca) => {
-    const id = String(ca.id || "").replace(/^@[^/]*\//, "").toLowerCase();
+    const id = addrIdOf(ca.id).toLowerCase();
     if (!id) return false;
     return [t.account, t.from, t.to].some(ref => {
      ref = String(ref || "").trim().toLowerCase();
      if (!ref) return false;
-     if (ref.includes("/")) return ref.replace(/^@?[^/]*\//, "") === id;
+     if (isAddr(ref)) return addrIdOf(ref).toLowerCase() === id;
      return ref === id;
     });
    };
@@ -2956,8 +2972,9 @@ script
    return head.concat(rest.map(x => x.t));
   }
   function mergeSlips(incoming) {
+   incoming = normalizeSlips(incoming);
    const base = fullLog();
-   const curHandle = cleanOwner((state && state.handle) || "@breckyunits").toLowerCase();
+   const curHandle = normOwnerName((state && state.owner) || "breckyunits").toLowerCase();
    const hasCreateFile = base.some(t => t.action === "createFile");
    const inHandle = incomingOwnHandle(incoming);
    const rewrite = hasCreateFile && inHandle && curHandle && inHandle !== curHandle;
@@ -2975,7 +2992,7 @@ script
    const ownIds = new Set();
    const effHandle = hasCreateFile ? curHandle : (inHandle || curHandle);
    state.accounts.forEach(a => { if (isOwnAccount(a)) ownIds.add(a.id.toLowerCase()); });
-   added.forEach(t => { if (t.action === "createAccount") { const id = String(t.id || "").replace(/^@[^/]*\//, "").toLowerCase(); const ow = cleanOwner(t.owner).toLowerCase(); if (id && (!ow || ow === effHandle)) ownIds.add(id); } });
+   added.forEach(t => { if (t.action === "createAccount") { const id = addrIdOf(t.id).toLowerCase(); const ow = cleanOwner(t.owner).toLowerCase(); if (id && (!ow || ow === effHandle)) ownIds.add(id); } });
    const synth = [];
    const refsOf = t => {
     if (/^(depositMoney|incomeExpected|addAsset|removeAsset|addTag|removeTag|editAccount|closeAccount)$/.test(t.action)) return [t.account];
@@ -2987,7 +3004,7 @@ script
     ref = String(ref || "").trim();
     if (!ref) return;
     let id = ref;
-    if (ref.includes("/")) { if (slipHandleOf(ref) !== effHandle) return; id = ref.replace(/^@?[^/]*\//, ""); }
+    if (isAddr(ref)) { if (slipHandleOf(ref) !== effHandle) return; id = addrIdOf(ref); }
     const idl = id.toLowerCase();
     if (!ID_RE.test(id) || ownIds.has(idl)) return;
     ownIds.add(idl);
@@ -3345,12 +3362,12 @@ script
   }
   function rawApplied(before, after, t) {
    const grew = k => after[k].length === before[k].length + 1;
-   const acc = (s, id) => findAccountIn(s.accounts, id, s.handle);
+   const acc = (s, id) => findAccountIn(s.accounts, id, s.owner);
    const amt = round2(t.amount);
    switch (t.action) {
     case "setName": return after.holder === (t.name || "");
     case "createAccount": return grew("accounts");
-    case "closeAccount": { const a = acc(before, t.account); return !!a && !acc(after, accountAddr(a, after.handle)); }
+    case "closeAccount": { const a = acc(before, t.account); return !!a && !acc(after, accountAddr(a, after.owner)); }
     case "addLink": return after.links.length === before.links.length + 1;
     case "removeLink": return after.links.length === before.links.length - 1;
     case "addAsset": case "removeAsset": return !!acc(before, t.account);
@@ -3775,7 +3792,7 @@ script
    for (const w of words) { if (!slug && stop.has(w.toLowerCase())) continue; if ((slug + w).length > 22 && slug) break; slug += w.toLowerCase(); if (slug.length >= 14) break; }
    slug = slug.replace(/[^a-z0-9]/g, "");
    if (!slug) slug = dir === "in" ? "deposit" : "merchant";
-   return "@" + slug + "/" + (dir === "in" ? "payer" : "payee");
+   return slug + "." + (dir === "in" ? "payer" : "payee");
   }
   function impIsSlipsText(s) { const head = String(s).slice(0, 4000); return /^\s*action\s/m.test(head) && /^\s*time\s/m.test(head); }
   function impLooksTabular(text) {
@@ -3914,11 +3931,11 @@ script
    const st = impState, parsed = st.parsed;
    const own = impOwnedList();
    const replacing = st.mode === "replace";
-   const typed = impClean(st.newName).replace(/^@[^/]*\//, "").replace(/[^A-Za-z0-9]/g, "");
+   const typed = addrIdOf(impClean(st.newName)).replace(/[^A-Za-z0-9]/g, "");
    const isNew = st.target === "__new__";
    const targetId = isNew ? typed : st.target;
-   const handle = state.handle || "@breckyunits";
-   const targetAddr = handle + "/" + targetId;
+   const owner = state.owner || "breckyunits";
+   const targetAddr = owner + "." + targetId;
    const existingTarget = own.find(a => a.id.toLowerCase() === targetId.toLowerCase());
    const baseLog = replacing ? [] : fullLog();
    const ownForMatch = replacing ? [] : own;
@@ -4069,7 +4086,7 @@ script
    if (!b.targetId) return fail("Type a name for the new account.");
    if (!b.count) return fail("Every row is already in your slips.");
    const prevLog = txLog, prevOverride = overrideSeed;
-   // Keep the file identity (createFile / setName) so the handle stays the same and imported addresses still resolve.
+   // Keep the file identity (createFile / setName) so the owner stays the same and imported addresses still resolve.
    if (st.mode === "replace") { txLog = fullLog().filter(t => t.action === "createFile" || t.action === "setName").concat(b.slips); overrideSeed = true; }
    else { txLog = fullLog().concat(b.slips); overrideSeed = true; }
    try { refresh(); }
@@ -4089,7 +4106,7 @@ script
   }
   // ===== Boot: read the history file from the URL and replay it =====
   // ===== Live ID filtering: every id input declares data-id-pattern; bad characters are stripped as you type or paste =====
-  const ID_BAD = { alnum: /[^A-Za-z0-9]/g, owner: /[^A-Za-z0-9_]/g, addr: /[^A-Za-z0-9_@\/]/g, nospace: /\s/g };
+  const ID_BAD = { alnum: /[^A-Za-z0-9]/g, owner: /[^A-Za-z0-9_]/g, addr: /[^A-Za-z0-9_@.\/-]/g, nospace: /\s/g };
   const idBadRe = el => el && el.getAttribute && ID_BAD[el.getAttribute("data-id-pattern")];
   function cleanIdInput(el) {
    const bad = idBadRe(el);
@@ -4112,7 +4129,7 @@ script
     try {
      const isFull = qs === "fullHistory" || qs.startsWith("fullHistory&");
      const raw = isFull ? (qs === "fullHistory" ? "" : qs.slice("fullHistory&".length)) : qs;
-     const txs = raw ? patchToLog(raw) : [];
+     const txs = raw ? normalizeSlips(patchToLog(raw)) : [];
      if (isFull) { overrideSeed = true; txLog = txs; }
      else if (txs.length) txLog = txs;
     } catch (e) { }
@@ -4131,7 +4148,7 @@ script
  })();
 
 // ===== Skills =====
-// External accounts: create an account and click @owner to set another handle (e.g. @steph/navyfed).
+// External accounts: create an account and click the owner to set another owner (e.g. steph.navyfed).
 // Links: accounts on the same network are linked automatically; use addLink / removeLink to connect across networks.
 // Multi-hop routing: dragging between indirectly linked accounts proposes the shortest series of transfers/sends.
 // Assets: add the physicalAssetAccount tag to an account to manage its assets (id + value, e.g. domain names); own account assets count toward totals and net worth.

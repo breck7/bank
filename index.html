@@ -3636,6 +3636,8 @@ html[data-theme="wood"] .cal-search-wrap,html[data-theme="wood"] .cal-flt,html[d
 .modal.flip-done .modal-card,.modal.flip-done .hw-viewer,.modal.flip-done .hw-slip{animation:none!important}
 .modal.flip-done.open{animation:none!important}
 .modal.flip-done{background-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.modal.slip-closing{background-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.modal.slip-closing::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:rgba(19,34,28,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:1;animation:flip-blur-out 420ms ease-out forwards}
 .modal.open:not(.flip-away):not(.flip-done) .modal-card{animation:pop-zoom 220ms cubic-bezier(0.22, 1, 0.36, 1)}
 @keyframes pop-zoom{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
 /* ===== photographed real handwritten slip viewer (#slip/<index>) ===== */
@@ -5222,9 +5224,10 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
   return calPapers[Number(top.dataset.paper)] || null;
  }
  function updateSlipNav(pos, len) {
+  const dis = len <= 1;
   const prev = $("#detail-body .hw-prev"), next = $("#detail-body .hw-next");
-  if (prev) { prev.disabled = pos <= 0; prev.setAttribute("aria-disabled", String(pos <= 0)); }
-  if (next) { next.disabled = pos >= len - 1; next.setAttribute("aria-disabled", String(pos >= len - 1)); }
+  if (prev) { prev.disabled = dis; prev.setAttribute("aria-disabled", String(dis)); }
+  if (next) { next.disabled = dis; next.setAttribute("aria-disabled", String(dis)); }
  }
  function slipStock(t) {
   const m = txMeta(t), expected = t.kind === "bill" || t.kind === "income";
@@ -5275,7 +5278,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
   if (slot === 0) { el.removeAttribute("aria-hidden"); el.querySelectorAll(".hw-check-row").forEach(r => r.setAttribute("tabindex", "0")); }
   else { el.setAttribute("aria-hidden", "true"); el.querySelectorAll(".hw-check-row").forEach(r => r.setAttribute("tabindex", "-1")); }
  }
- let hwStackEls = [], hwBusy = null, hwThrownEls = [];
+ let hwStackEls = [], hwBusy = null, hwThrownEls = [], slipClosing = null;
  function hwFinishPending() { if (hwBusy) { const f = hwBusy; hwBusy = null; f(); } }
  function openSlipDetail(arg) {
   const idx = parseInt(arg, 10), t = state.slips[idx];
@@ -5286,86 +5289,207 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
   hwBusy = null;
   hwThrownEls.forEach(n => n.remove()); hwThrownEls = [];
   const ordered = slipStackOrdered(idx), pos = ordered.findIndex(o => o.idx === idx);
-  liftedSlipIdxs = new Set(ordered.map(o => o.idx));
-  syncLiftedSlips();
+  const navDis = ordered.length <= 1 ? ' disabled aria-disabled="true"' : "";
   $("#detail-title").textContent = "Slip";
-  $("#detail-body").innerHTML = '<div class="hw-viewer"><button type="button" class="hw-nav-btn hw-prev" data-action="slip-prev" title="Previous slip (←)" aria-label="Previous slip"' + (pos <= 0 ? ' disabled aria-disabled="true"' : '') + '>←</button><div class="hw-stack" data-slip="' + idx + '"></div><button type="button" class="hw-nav-btn hw-next" data-action="slip-next" title="Next slip (→)" aria-label="Next slip"' + (pos >= ordered.length - 1 ? ' disabled aria-disabled="true"' : '') + '>→</button></div>';
+  $("#detail-body").innerHTML = '<div class="hw-viewer"><button type="button" class="hw-nav-btn hw-prev" data-action="slip-prev" title="Previous slip (←)" aria-label="Previous slip"' + navDis + '>←</button><div class="hw-stack" data-slip="' + idx + '"></div><button type="button" class="hw-nav-btn hw-next" data-action="slip-next" title="Next slip (→)" aria-label="Next slip"' + navDis + '>→</button></div>';
   const stack = $("#detail-body .hw-stack");
   hwStackEls = [];
-  for (let k = 0; k < HW_SLOTS && pos + k < ordered.length; k++) {
-   const el = makeHwSlip(ordered[pos + k]);
-   hwPlace(el, k, ordered[pos + k].idx);
+  const shown = Math.min(ordered.length, HW_SLOTS);
+  for (let k = 0; k < shown; k++) {
+   const o = ordered[(pos + k) % ordered.length];
+   const el = makeHwSlip(o);
+   hwPlace(el, k, o.idx);
    hwStackEls.push(el);
   }
   hwStackEls.slice().reverse().forEach(el => stack.appendChild(el));
   openModal("detail", null, { path: "slip", arg: String(idx), key: "slip" });
+  liftedSlipIdxs = new Set(ordered.map(o => o.idx));
+  syncLiftedSlips();
   modal.classList.add("slip-mode");
   if (!quiet) runFlipOpen("slip");
  }
  function stepSlip(delta) {
-  if (!view || view.key !== "slip" || !state.slips.length) return;
+  if (slipClosing || !view || view.key !== "slip" || !state.slips.length) return;
   hwFinishPending();
   const stack = $("#detail-body .hw-stack");
   if (!stack || !hwStackEls.length) return;
   const curIdx = parseInt(view.arg, 10);
   const ordered = slipStackOrdered(curIdx);
+  const n = ordered.length;
   const pos = ordered.findIndex(o => o.idx === curIdx);
-  if (pos < 0) return;
-  const nextPos = Math.max(0, Math.min(ordered.length - 1, pos + delta));
-  if (nextPos === pos) return;
+  if (pos < 0 || n < 2) return;
+  const nextPos = (pos + delta + n) % n;
   const nextIdx = ordered[nextPos].idx;
-  updateSlipNav(nextPos, ordered.length);
+  updateSlipNav(nextPos, n);
   view = { path: "slip", arg: String(nextIdx), key: "slip" };
   syncUrl();
   stack.dataset.slip = String(nextIdx);
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const dur = reduce ? 0 : 280;
-  if (nextPos > pos) {
-   const top = hwStackEls.shift();
-   top.classList.remove("hw-top");
-   top.classList.add("hw-thrown-real");
-   top.style.zIndex = "40";
-   top.style.transition = "transform 420ms cubic-bezier(0.4, 0, 0.7, 0.4)";
-   top.style.transform = HW_OFF;
-   top.style.opacity = "1";
+  const m = hwStackEls.length, keepAll = n <= HW_SLOTS;
+  const rightX = Math.max(110, Math.round((stack.clientWidth || 340) * 0.52));
+  const midT = "translate(" + rightX + "px, 8px) rotate(5deg)";
+  const dur = reduce ? 0 : 420;
+  if (delta > 0) {
+   const oldTop = hwStackEls.shift();
+   const topIdx = parseInt(oldTop.dataset.idx, 10);
+   oldTop.classList.remove("hw-top");
+   oldTop.style.pointerEvents = "none";
    hwStackEls.forEach((el, k) => hwPlace(el, k, parseInt(el.dataset.idx, 10)));
-   const backPos = nextPos + HW_SLOTS - 1;
+   const backSlot = keepAll ? m - 1 : HW_SLOTS - 1;
    let added = null;
-   const thrown = top;
-   if (backPos < ordered.length) {
-    added = makeHwSlip(ordered[backPos]);
+   if (keepAll) hwStackEls.push(oldTop);
+   else {
+    const o = ordered[(pos + HW_SLOTS) % n];
+    added = makeHwSlip(o);
     added.classList.add("hw-notrans");
-    hwPlace(added, HW_SLOTS - 1, ordered[backPos].idx);
+    hwPlace(added, HW_SLOTS - 1, o.idx);
     added.style.opacity = "0";
     stack.insertBefore(added, stack.firstChild);
     hwStackEls.push(added);
    }
-   hwThrownEls.push(thrown);
-   setTimeout(() => { thrown.remove(); hwThrownEls = hwThrownEls.filter(n => n !== thrown); }, reduce ? 0 : 450);
-   hwBusy = () => {
-    if (added) { added.classList.remove("hw-notrans"); added.style.transition = ""; added.style.opacity = "1"; }
+   let anim = null, zTimer = 0, endTimer = 0, done = false;
+   const finish = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(zTimer); clearTimeout(endTimer);
+    oldTop.style.pointerEvents = "";
+    if (keepAll) hwPlace(oldTop, backSlot, topIdx);
+    else {
+     oldTop.remove();
+     if (added) { added.classList.remove("hw-notrans"); added.style.transition = ""; added.style.opacity = "1"; }
+    }
+    if (anim) { try { anim.cancel(); } catch (e) {} }
+    oldTop.classList.remove("hw-notrans");
+    if (hwBusy === finish) hwBusy = null;
    };
-   requestAnimationFrame(() => requestAnimationFrame(() => {
-    if (added && added.isConnected && added.style.opacity === "0") { added.classList.remove("hw-notrans"); void added.offsetWidth; added.style.transition = "opacity 200ms ease-out"; added.style.opacity = "1"; setTimeout(() => { added.style.transition = ""; }, 220); }
+   hwBusy = finish;
+   if (reduce) { finish(); return; }
+   oldTop.classList.add("hw-notrans");
+   oldTop.style.zIndex = "46";
+   anim = oldTop.animate([
+    { transform: hwSlotTransform(0, topIdx), opacity: 1 },
+    { transform: midT, opacity: 1, offset: 0.45 },
+    { transform: hwSlotTransform(backSlot, topIdx), opacity: 1 }
+   ], { duration: dur, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" });
+   anim.finished.then(finish, () => {});
+   zTimer = setTimeout(() => { oldTop.style.zIndex = keepAll ? String(30 - backSlot) : "1"; }, Math.round(dur * 0.45));
+   if (added) requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (done || !added.isConnected) return;
+    added.classList.remove("hw-notrans");
+    void added.offsetWidth;
+    added.style.transition = "opacity 220ms ease-out";
+    added.style.opacity = "1";
    }));
-   setTimeout(() => { if (hwBusy) { const f = hwBusy; hwBusy = null; f(); } }, dur + 30);
+   endTimer = setTimeout(finish, dur + 120);
   } else {
-   const prev = makeHwSlip(ordered[nextPos]);
-   prev.classList.add("hw-notrans");
-   prev.style.transform = HW_OFF;
-   prev.style.opacity = "1";
-   prev.style.zIndex = "40";
-   stack.appendChild(prev);
-   void prev.offsetWidth;
-   prev.classList.remove("hw-notrans");
+   const keep = keepAll;
+   let prev, extra = null;
+   if (keep) prev = hwStackEls.pop();
+   else {
+    extra = hwStackEls.pop();
+    prev = makeHwSlip(ordered[nextPos]);
+    prev.classList.add("hw-notrans");
+    hwPlace(prev, HW_SLOTS - 1, nextIdx);
+    stack.appendChild(prev);
+    if (extra) { extra.remove(); extra = null; }
+   }
    hwStackEls.forEach((el, k) => hwPlace(el, k + 1, parseInt(el.dataset.idx, 10)));
-   void prev.offsetWidth;
-   hwPlace(prev, 0, ordered[nextPos].idx);
    hwStackEls.unshift(prev);
-   const extra = hwStackEls.length > HW_SLOTS ? hwStackEls.pop() : null;
-   hwBusy = () => { if (extra) extra.remove(); [...stack.querySelectorAll(".hw-slip")].forEach(n => { if (!hwStackEls.includes(n)) n.remove(); }); };
-   setTimeout(() => { if (hwBusy) { const f = hwBusy; hwBusy = null; f(); } }, dur + 30);
+   prev.classList.remove("hw-top");
+   prev.style.pointerEvents = "none";
+   let anim = null, zTimer = 0, endTimer = 0, done = false;
+   const finish = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(zTimer); clearTimeout(endTimer);
+    prev.style.pointerEvents = "";
+    hwPlace(prev, 0, nextIdx);
+    if (anim) { try { anim.cancel(); } catch (e) {} }
+    prev.classList.remove("hw-notrans");
+    if (extra) extra.remove();
+    if (hwBusy === finish) hwBusy = null;
+   };
+   hwBusy = finish;
+   if (reduce) { finish(); return; }
+   prev.classList.add("hw-notrans");
+   const startSlot = keep ? m - 1 : HW_SLOTS - 1;
+   anim = prev.animate([
+    { transform: hwSlotTransform(startSlot, nextIdx), opacity: 1 },
+    { transform: midT, opacity: 1, offset: 0.55 },
+    { transform: hwSlotTransform(0, nextIdx), opacity: 1 }
+   ], { duration: dur, easing: "cubic-bezier(0.8, 0, 0.6, 1)", fill: "forwards" });
+   anim.finished.then(finish, () => {});
+   zTimer = setTimeout(() => { prev.style.zIndex = "46"; }, Math.round(dur * 0.55));
+   endTimer = setTimeout(finish, dur + 120);
   }
+ }
+ const slipModalOpen = () => { const md = $("#modal-detail"); return !!(view && view.key === "slip" && md && md.classList.contains("open") && md.classList.contains("slip-mode")); };
+ function paperForSlip(idx) {
+  return [...document.querySelectorAll(".paper[data-paper]")].find(p => { const e = calPapers[Number(p.dataset.paper)]; return e && e.idx === idx; }) || null;
+ }
+ function finishSlipClose() {
+  if (!slipClosing) return;
+  const f = slipClosing; slipClosing = null;
+  clearTimeout(f.timer);
+  if (f.face) f.face.remove();
+  f.el.style.transition = "none";
+  f.el.style.transform = "";
+  f.el.style.pointerEvents = "";
+  f.el.classList.remove("flip-live");
+  f.extras.forEach(n => { n.style.transition = ""; n.style.opacity = ""; n.style.pointerEvents = ""; });
+  $("#modal-detail").classList.remove("slip-closing");
+  slipDayScope = "";
+  closeModals();
+  clearHash();
+ }
+ function closeSlipAnimated() {
+  if (slipClosing || !slipModalOpen()) return false;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  hwFinishPending();
+  const modal = $("#modal-detail");
+  const el = modal.querySelector(".hw-stack .hw-slip.hw-top");
+  if (!el) return false;
+  const idx = parseInt(view.arg, 10);
+  const paper = paperForSlip(idx);
+  if (!paper) return false;
+  if (flipLive) clearFlipStage();
+  el.style.transition = "none";
+  el.style.transform = "rotate(-0.65deg)";
+  const from = paper.getBoundingClientRect(), to = el.getBoundingClientRect();
+  if (!to.width || !to.height || !from.width || !from.height) { el.style.transform = ""; el.style.transition = ""; return false; }
+  const face = document.createElement("div");
+  face.className = "flip-back-face flip-back-slip";
+  face.setAttribute("aria-hidden", "true");
+  const fc = paper.cloneNode(true);
+  fc.removeAttribute("id"); fc.removeAttribute("tabindex");
+  fc.style.removeProperty("visibility");
+  fc.style.setProperty("width", from.width + "px", "important");
+  fc.style.setProperty("height", from.height + "px", "important");
+  fc.style.setProperty("transform", "scale(" + (to.width / from.width) + "," + (to.height / from.height) + ")", "important");
+  face.appendChild(fc);
+  el.appendChild(face);
+  el.classList.add("flip-live");
+  el.style.pointerEvents = "none";
+  const extras = [...modal.querySelectorAll(".hw-stack .hw-slip:not(.hw-top), .hw-nav-btn")];
+  extras.forEach(n => { n.style.transition = "opacity 220ms ease-in"; n.style.opacity = "0"; n.style.pointerEvents = "none"; });
+  paper.style.visibility = "hidden";
+  modal.classList.add("slip-closing");
+  const dx = (from.left + from.width / 2) - (to.left + to.width / 2), dy = (from.top + from.height / 2) - (to.top + to.height / 2);
+  const sx = from.width / to.width, sy = from.height / to.height;
+  const start = "translate(0px,0px) scale(1,1) rotateY(0deg) rotate(-0.65deg)";
+  const end = "translate(" + dx + "px," + dy + "px) scale(" + sx + "," + sy + ") rotateY(180deg)";
+  el.style.transform = start;
+  void el.offsetWidth;
+  void face.offsetWidth;
+  slipClosing = { el, face, extras, timer: 0 };
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+   if (!slipClosing || slipClosing.el !== el) return;
+   el.style.transition = "transform 560ms cubic-bezier(0.3, 0.1, 0.2, 1)";
+   el.style.transform = end;
+  }));
+  el.addEventListener("transitionend", ev => { if (ev.target === el && ev.propertyName === "transform") finishSlipClose(); });
+  slipClosing.timer = setTimeout(finishSlipClose, 1100);
+  return true;
  }
  // Tick the handwritten checkbox (brief [x]), then settle.
  let settleTicking = false;
@@ -5571,6 +5695,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
  }
  function closeModals() {
   if (liftedSlipIdxs) { liftedSlipIdxs = null; syncLiftedSlips(); }
+  $("#modal-detail").classList.remove("slip-closing");
   const keepCycleClose = !!(flipClose && flipClose.cycle && flipCycleOpening);
   if (!keepCycleClose) {
    if (!flipClose) dropLiftedTile();
@@ -5719,7 +5844,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
    try { openAccountDetail(cycleNext); } finally { flipCycleOpening = false; forceAccountFlip = false; }
   }
  }
- function closeAndClear() { if (rawCapture) return; slipDayScope = ""; closeModals(); clearHash(); }
+ function closeAndClear() { if (rawCapture || slipClosing) return; if (slipModalOpen() && closeSlipAnimated()) return; slipDayScope = ""; closeModals(); clearHash(); }
  // ===== URL state: every form field in an open view is mirrored into the hash =====
  // Param names per view. Values equal to the view's defaults are left out of the URL.
  const FIELDS = {
@@ -6676,6 +6801,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
  });
  document.addEventListener("focusout", e => { if (e.target && e.target.id === "tag-input" && !e.target.value.trim()) cancelAddTag(); });
  document.addEventListener("keydown", e => {
+  if (slipClosing) { e.preventDefault(); return; }
   if (e.key === "Escape") { if (e.target && e.target.id === "tag-input") { e.preventDefault(); e.stopPropagation(); cancelAddTag(); return; } if (e.target && e.target.id === "cal-search") { e.preventDefault(); if (calQuery || e.target.value) { e.target.value = ""; setCalQuery(""); } e.target.blur(); return; } if (sortMode && !document.querySelector(".modal.open")) return setSortMode(false); if (calRange !== "1mo" && !document.querySelector(".modal.open")) return setCalRange("1mo"); if (accountModalOpen()) return closeAccountAnimated(); return closeAndClear(); }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if ((e.key === "z" || e.key === "Z") && !e.shiftKey && !document.querySelector(".modal.open")) {

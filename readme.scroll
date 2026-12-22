@@ -16,7 +16,7 @@ metaTags
 inlineText demoSlipsFile.scroll
 
 css
- @import url("https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&display=swap");
+ @import url("https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap");
  /* ===== tokens ===== */
  :root{--bg:#f1f0e9;--surface:#fffefb;--surface-2:#f8f7f1;--ink:#13221c;--muted:#6c7570;--icon:#7a827d;--line:#e3e3d8;--line-2:#d3d5c7;--accent:#16a34a;--accent-dark:#12803a;--accent-soft:#e2f5ec;--danger:#dc2626;--danger-soft:#fbe8e6;--radius:16px;--shadow:0 1px 2px rgba(19,34,28,.04),0 10px 24px -18px rgba(19,34,28,.28);--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color-scheme:light}
  /* ===== base ===== */
@@ -424,11 +424,10 @@ css
  .hw-slip.hw-exp,.hw-under.hw-exp{border-style:dashed}
  .hw-scroll-lines{position:relative;z-index:2;display:grid;gap:3px;font-family:"Caveat","Bradley Hand","Segoe Print",cursive}
  .hw-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:2px 0}
- .hw-k{font-family:"Caveat","Bradley Hand","Segoe Print",cursive;font-size:24px;font-weight:500;line-height:1.1;color:#7c4a2d;user-select:all;min-width:74px}
- .hw-v{font-family:"Caveat","Bradley Hand","Segoe Print",cursive;font-size:25px;font-weight:600;line-height:1.1;color:#192b4d;overflow-wrap:anywhere;user-select:all}
+ .hw-k{font-family:"Caveat","Bradley Hand","Segoe Print",cursive;font-size:24px;font-weight:400;line-height:1.1;color:#7c4a2d;user-select:all;min-width:74px}
+ .hw-v{font-family:"Caveat","Bradley Hand","Segoe Print",cursive;font-size:24px;font-weight:400;line-height:1.1;color:#192b4d;overflow-wrap:anywhere;user-select:all}
  .hw-row.hw-first{margin-bottom:6px}
- .hw-row.hw-first .hw-k{font-size:27px}
- .hw-row.hw-first .hw-v{font-size:32px;font-weight:700;color:#1d3a6e}
+ .hw-row.hw-first .hw-v{font-weight:400;color:#1d3a6e}
  .hw-row:nth-child(2n) .hw-k{transform:rotate(-.5deg)}
  .hw-row:nth-child(3n) .hw-v{transform:rotate(.4deg)}
  .hw-nav-btn{flex:none;width:44px;height:44px;border-radius:999px;border:2px solid rgba(255,255,255,.92);background:rgba(17,24,20,.78);display:grid;place-items:center;font-size:22px;font-weight:700;line-height:1;color:#fff;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35),0 8px 20px -6px rgba(0,0,0,.45);transition:background .12s,transform .12s;position:relative;z-index:40}
@@ -442,7 +441,7 @@ css
  .hw-check-row:hover .hw-mark,.hw-check-row:focus-visible .hw-mark,.hw-check-row.hw-ticked .hw-mark{opacity:1;transform:rotate(-6deg) scale(1)}
  .hw-check-row:focus-visible{box-shadow:0 0 0 2px rgba(124,74,45,.35)}
  .hw-check-row.hw-ticked{pointer-events:none}
- @media(max-width:480px){.hw-viewer{gap:6px}.hw-nav-btn{width:36px;height:36px;font-size:19px}.hw-stack{margin:16px 10px 22px 4px}.hw-slip,.hw-under{padding:16px 16px 15px;min-height:180px}.hw-k{font-size:21px;min-width:62px}.hw-v{font-size:22px}.hw-row.hw-first .hw-v{font-size:28px}}
+ @media(max-width:480px){.hw-viewer{gap:6px}.hw-nav-btn{width:36px;height:36px;font-size:19px}.hw-stack{margin:16px 10px 22px 4px}.hw-slip,.hw-under{padding:16px 16px 15px;min-height:180px}.hw-k,.hw-v{font-size:21px}.hw-k{min-width:62px}}
  .tx-detail{animation:tx-zoom .28s cubic-bezier(0.22, 1, 0.36, 1)}
  @keyframes tx-zoom{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
  .tx-paper-badge{width:54px;height:36px;border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.16),0 6px 12px rgba(0,0,0,.16);transform:rotate(-2deg);flex:none}
@@ -1361,7 +1360,9 @@ script
   // Slip field order: verb, amount, from, to (account on deposits), date, then any other fields.
   const SLIP_FIELD_ORDER = ["action", "amount", "from", "to", "account", "time"];
   const slipFieldName = k => k === "time" ? "date" : k;
-  const serializeTx = t => SLIP_FIELD_ORDER.concat(Object.keys(t).filter(k => !SLIP_FIELD_ORDER.includes(k) && k !== "date")).filter((k, i, arr) => arr.indexOf(k) === i && t[k] !== undefined && t[k] !== null && t[k] !== "").map(k => slipFieldName(k) + " " + txValue(t[k]).replace(/[\r\n]+/g, " ")).join("\n");
+  // requestMoney names its payer in "name"; show it where "from" goes.
+  const slipOrderKeys = t => t.action === "requestMoney" ? SLIP_FIELD_ORDER.map(k => k === "from" ? "name" : k) : SLIP_FIELD_ORDER;
+  const serializeTx = t => { const O = slipOrderKeys(t); return O.concat(Object.keys(t).filter(k => !SLIP_FIELD_ORDER.includes(k) && k !== "date" && !O.includes(k))).filter((k, i, arr) => arr.indexOf(k) === i && t[k] !== undefined && t[k] !== null && t[k] !== "").map(k => slipFieldName(k) + " " + txValue(t[k]).replace(/[\r\n]+/g, " ")).join("\n"); };
   const txValue = v => typeof v === "number" ? v.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: 20 }) : String(v);
   const logToText = txs => txs.map(serializeTx).join("\n\n") + "\n";
   function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }

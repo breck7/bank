@@ -3621,6 +3621,8 @@ html[data-theme="wood"] .cal-search-wrap,html[data-theme="wood"] .cal-flt,html[d
 .modal.flip-blur::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:rgba(19,34,28,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;animation:flip-blur-in 550ms ease-out forwards}
 @keyframes flip-blur-in{from{opacity:0}to{opacity:1}}
 .modal.flip-done::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:rgba(19,34,28,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal.flip-done .modal-card,.modal.flip-done .hw-viewer,.modal.flip-done .hw-slip{animation:none!important}
+.modal.flip-done.open{animation:none!important}
 .modal.flip-done{background-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .modal.open:not(.flip-away):not(.flip-done) .modal-card{animation:pop-zoom 220ms cubic-bezier(0.22, 1, 0.36, 1)}
 @keyframes pop-zoom{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
@@ -3809,8 +3811,8 @@ html[data-theme="wood"] .cal-search-wrap,html[data-theme="wood"] .cal-flt,html[d
 .detail-inline input[type=number]{max-width:110px}
 .tag-row{display:flex;align-items:center;gap:8px}
 .tag-row .k{flex:none}
-.tag-list{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
-.tag-pill{display:inline-flex;align-items:center;gap:2px;font-family:var(--mono);font-size:11.5px;padding:2px 4px 2px 9px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface-2)}
+.tag-list{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}</style>
+<style>.tag-pill{display:inline-flex;align-items:center;gap:2px;font-family:var(--mono);font-size:11.5px;padding:2px 4px 2px 9px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface-2)}
 .tag-pill button{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:13px}
 .tag-pill button:hover{color:var(--ink);background:var(--surface)}
 .tag-plus{width:22px;height:22px;border-radius:999px;border:1px dashed var(--line-2);background:transparent;color:var(--muted);display:inline-grid;place-items:center;font-size:14px;line-height:1;cursor:pointer;padding:0;flex:none;transition:border-color .15s,color .15s,background .15s}
@@ -3989,7 +3991,8 @@ html[data-theme="glass"] .modal:not(.slip-mode) .tx-raw{background:rgba(255,255,
 .paper .paper-amt,.paper .paper-ink{white-space:nowrap}
 /* ===== real rendered receipt stack in the slip viewer ===== */
 #modal-detail.slip-mode .modal-card{width:min(560px,100%)}
-.hw-viewer{justify-content:center;align-items:center}
+.hw-viewer{justify-content:center;align-items:center;gap:72px}
+#modal-detail.slip-mode .modal-card{overflow:visible}
 .hw-stack{position:relative;flex:0 0 auto;width:min(360px,84vw);height:min(560px,calc(100vh - 48px));margin:0;overflow:visible}
 .hw-stack .hw-slip{position:absolute;top:0;left:0;width:100%;min-height:0;margin:0;transform-origin:50% 30%;transition:transform 260ms cubic-bezier(0.22, 1, 0.36, 1),opacity 260ms ease;will-change:transform}
 .hw-stack .hw-slip.hw-top{pointer-events:auto}
@@ -3997,8 +4000,15 @@ html[data-theme="glass"] .modal:not(.slip-mode) .tx-raw{background:rgba(255,255,
 .hw-stack .hw-slip:not(.hw-top) .hw-check-row{pointer-events:none}
 .hw-stack .hw-slip.hw-notrans{transition:none!important}
 .hw-stack .hw-slip.hw-thrown-real{z-index:40!important;pointer-events:none}
-@media(max-width:480px){.hw-stack{flex:0 0 auto;width:min(290px,74vw);height:min(600px,calc(100vh - 36px));margin:0}.hw-stack .hw-slip{padding:18px 16px 16px;min-height:0}}</style>
-<header id="particle43" class="topbar"><div id="particle1" class="topbar-inner wrap" class="topbar-inner wrap"><a id="particle1" href="#/" class="brand"><span id="particle2" class="brand-mark">B</span></a>
+@media(max-width:480px){.hw-viewer{gap:12px}.hw-stack{flex:0 0 auto;width:min(290px,74vw);height:min(600px,calc(100vh - 36px));margin:0}.hw-stack .hw-slip{padding:18px 16px 16px;min-height:0}} /* ===== in-place 3D flip of the real slip / account card (no clone swap) ===== */
+#modal-detail{perspective:1400px}
+.flip-live{transform-style:preserve-3d;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:visible!important;animation:none!important}
+.flip-back-face{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;border-radius:inherit;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotateY(180deg)}
+.flip-back-face>.paper,.flip-back-face>.picto-box{position:absolute!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;margin:0!important;transform-origin:0 0!important}
+.flip-back-face .paper::after{display:none}
+.flip-back-face .paper .paper-ink{display:flex}
+.modal.flip-blur.open{animation:none!important;background-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}</style>
+<header id="particle46" class="topbar"><div id="particle1" class="topbar-inner wrap" class="topbar-inner wrap"><a id="particle1" href="#/" class="brand"><span id="particle2" class="brand-mark">B</span></a>
 <button id="holder-name" data-action="edit-name" title="Edit name (n)" class="holder-btn">Bank of Breck</button>
 <span id="total-balance" class="top-total">$0.00</span>
 <div id="particle4" class="top-actions"><div id="sec-strip" class="sec-strip"></div>
@@ -4007,7 +4017,7 @@ html[data-theme="glass"] .modal:not(.slip-mode) .tx-raw{background:rgba(255,255,
 <a id="btn-history" href="#history" title="Slips file (f)" aria-label="Slips file" class="ico-btn"></a>
 <a id="btn-links" href="#links" title="Links" aria-label="Links" class="ico-btn"></a>
 <a id="btn-help" href="#shortcuts" title="Commands (?)" aria-label="Commands" class="ico-btn"></a></div></div></header>
-<main id="particle45" class="stage wrap" class="stage wrap"><div id="accounts-grid" class="accounts-grid"></div>
+<main id="particle48" class="stage wrap" class="stage wrap"><div id="accounts-grid" class="accounts-grid"></div>
 <section id="sec-chart" class="chart-card"><div id="chart-wrap" ></div></section></main>
 <div id="modal-transfer" data-modal="transfer" class="modal"><div id="particle3" class="modal-card"><div id="particle1" class="modal-head"><h3 id="particle1" >Transfer money</h3>
 <button id="particle2" data-action="close" aria-label="Close" class="icon-btn">×</button></div>
@@ -5012,7 +5022,7 @@ html[data-theme="glass"] .modal:not(.slip-mode) .tx-raw{background:rgba(255,255,
   const f = HW_FAN[Math.min(slot, HW_FAN.length) - 1], j = ((idx * 7) % 3) - 1;
   return "translate(" + (f[0] + j) + "px," + f[1] + "px) rotate(" + (f[2] + j * 0.3).toFixed(2) + "deg)";
  }
- const HW_OFF = "translate(135%,-24px) rotate(16deg)";
+ const HW_OFF = "translate(calc(50vw + 260px),-24px) rotate(16deg)";
  function makeHwSlip(o) {
   const el = document.createElement("div");
   const expected = o.t.kind === "bill" || o.t.kind === "income";
@@ -5030,7 +5040,7 @@ html[data-theme="glass"] .modal:not(.slip-mode) .tx-raw{background:rgba(255,255,
   if (slot === 0) { el.removeAttribute("aria-hidden"); el.querySelectorAll(".hw-check-row").forEach(r => r.setAttribute("tabindex", "0")); }
   else { el.setAttribute("aria-hidden", "true"); el.querySelectorAll(".hw-check-row").forEach(r => r.setAttribute("tabindex", "-1")); }
  }
- let hwStackEls = [], hwBusy = null;
+ let hwStackEls = [], hwBusy = null, hwThrownEls = [];
  function hwFinishPending() { if (hwBusy) { const f = hwBusy; hwBusy = null; f(); } }
  function openSlipDetail(arg) {
   const idx = parseInt(arg, 10), t = state.slips[idx];
@@ -5039,6 +5049,7 @@ html[data-theme="glass"] .modal:not(.slip-mode) .tx-raw{background:rgba(255,255,
   const quiet = slipNoAnim; slipNoAnim = false;
   const modal = $("#modal-detail");
   hwBusy = null;
+  hwThrownEls.forEach(n => n.remove()); hwThrownEls = [];
   const ordered = slipOrdered(), pos = ordered.findIndex(o => o.idx === idx);
   $("#detail-title").textContent = "Slip";
   $("#detail-body").innerHTML = '<div class="hw-viewer"><button type="button" class="hw-nav-btn hw-prev" data-action="slip-prev" title="Previous slip (←)" aria-label="Previous slip">←</button><div class="hw-stack" data-slip="' + idx + '"></div><button type="button" class="hw-nav-btn hw-next" data-action="slip-next" title="Next slip (→)" aria-label="Next slip">→</button></div>';
@@ -5076,8 +5087,9 @@ html[data-theme="glass"] .modal:not(.slip-mode) .tx-raw{background:rgba(255,255,
    top.classList.remove("hw-top");
    top.classList.add("hw-thrown-real");
    top.style.zIndex = "40";
+   top.style.transition = "transform 420ms cubic-bezier(0.4, 0, 0.7, 0.4)";
    top.style.transform = HW_OFF;
-   top.style.opacity = "0";
+   top.style.opacity = "1";
    hwStackEls.forEach((el, k) => hwPlace(el, k, parseInt(el.dataset.idx, 10)));
    const backPos = nextPos + HW_SLOTS - 1;
    let added = null;
@@ -5090,10 +5102,10 @@ html[data-theme="glass"] .modal:not(.slip-mode) .tx-raw{background:rgba(255,255,
     stack.insertBefore(added, stack.firstChild);
     hwStackEls.push(added);
    }
+   hwThrownEls.push(thrown);
+   setTimeout(() => { thrown.remove(); hwThrownEls = hwThrownEls.filter(n => n !== thrown); }, reduce ? 0 : 450);
    hwBusy = () => {
-    thrown.remove();
     if (added) { added.classList.remove("hw-notrans"); added.style.transition = ""; added.style.opacity = "1"; }
-    if (added) { added.classList.remove("hw-notrans"); }
    };
    requestAnimationFrame(() => requestAnimationFrame(() => {
     if (added && added.isConnected && added.style.opacity === "0") { added.classList.remove("hw-notrans"); void added.offsetWidth; added.style.transition = "opacity 200ms ease-out"; added.style.opacity = "1"; setTimeout(() => { added.style.transition = ""; }, 220); }
@@ -5103,7 +5115,7 @@ html[data-theme="glass"] .modal:not(.slip-mode) .tx-raw{background:rgba(255,255,
    const prev = makeHwSlip(ordered[nextPos]);
    prev.classList.add("hw-notrans");
    prev.style.transform = HW_OFF;
-   prev.style.opacity = "0";
+   prev.style.opacity = "1";
    prev.style.zIndex = "40";
    stack.appendChild(prev);
    void prev.offsetWidth;
@@ -5245,8 +5257,16 @@ html[data-theme="glass"] .modal:not(.slip-mode) .tx-raw{background:rgba(255,255,
   if (paper && !paper.closest(".cal-ghost")) flipSource = { kind: "slip", el: paper, rect: paper.getBoundingClientRect(), clone: paper.cloneNode(true), at: Date.now() };
   else if (tile && !sortMode) flipSource = { kind: "account", el: tile, rect: tile.getBoundingClientRect(), clone: tile.cloneNode(true), at: Date.now() };
  }, true);
+ let flipLive = null;
  function clearFlipStage() {
   if (flipStage) { flipStage.remove(); flipStage = null; }
+  if (flipLive) {
+   const f = flipLive; flipLive = null;
+   if (f.face) f.face.remove();
+   f.el.style.transition = ""; f.el.style.transform = "";
+   f.el.classList.remove("flip-live");
+   f.extras.forEach(n => { n.style.transition = ""; n.style.opacity = ""; });
+  }
   $$(".modal.flip-away").forEach(m => { m.classList.remove("flip-away"); m.classList.add("flip-done"); });
  }
  function runFlipOpen(kind) {
@@ -5254,61 +5274,67 @@ html[data-theme="glass"] .modal:not(.slip-mode) .tx-raw{background:rgba(255,255,
   if (!src || src.kind !== kind || Date.now() - src.at > 1500) return;
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const modal = $("#modal-detail");
-  const target = kind === "slip" ? modal.querySelector(".hw-viewer") : modal.querySelector(".modal-card");
-  if (!target || !modal.classList.contains("open")) return;
+  if (!modal.classList.contains("open")) return;
+  const el = kind === "slip" ? modal.querySelector(".hw-slip.hw-top") : modal.querySelector(".modal-card");
+  if (!el) return;
   clearFlipStage();
   modal.classList.remove("flip-done");
-  const from = src.rect, to = target.getBoundingClientRect();
-  if (!to.width || !to.height || !from.width || !from.height) return;
-  const stage = document.createElement("div");
-  stage.className = "flip-stage";
-  stage.setAttribute("aria-hidden", "true");
-  stage.style.left = to.left + "px"; stage.style.top = to.top + "px";
-  stage.style.width = to.width + "px"; stage.style.height = to.height + "px";
-  const inner = document.createElement("div"); inner.className = "flip-inner";
-  const front = document.createElement("div"); front.className = "flip-face flip-front";
-  const back = document.createElement("div"); back.className = "flip-face flip-back";
+  const rest = kind === "slip" ? " rotate(-0.65deg)" : "";
+  el.style.transition = "none";
+  el.style.transform = kind === "slip" ? "rotate(-0.65deg)" : "none";
+  const from = src.rect, to = el.getBoundingClientRect();
+  if (!to.width || !to.height || !from.width || !from.height) { el.style.transform = ""; el.style.transition = ""; return; }
+  const face = document.createElement("div");
+  face.className = "flip-back-face flip-back-" + kind;
+  face.setAttribute("aria-hidden", "true");
   const fc = src.clone;
   fc.removeAttribute("id"); fc.removeAttribute("tabindex");
   fc.style.setProperty("width", from.width + "px", "important"); fc.style.setProperty("height", from.height + "px", "important");
   fc.style.setProperty("transform", "scale(" + (to.width / from.width) + "," + (to.height / from.height) + ")", "important");
-  front.appendChild(fc);
-  const bc = target.cloneNode(true);
-  bc.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
-  bc.classList.remove("hw-enter", "hw-pull-in");
-  bc.querySelectorAll(".hw-enter,.hw-pull-in").forEach(n => n.classList.remove("hw-enter", "hw-pull-in"));
-  back.appendChild(bc);
-  inner.appendChild(front); inner.appendChild(back); stage.appendChild(inner);
-  document.body.appendChild(stage);
-  flipStage = stage;
-  modal.classList.add("flip-away", "flip-blur");
+  face.appendChild(fc);
+  el.appendChild(face);
+  el.classList.add("flip-live");
+  const extras = kind === "slip" ? [...modal.querySelectorAll(".hw-stack .hw-slip:not(.hw-top)"), ...modal.querySelectorAll(".hw-nav-btn")] : [];
+  extras.forEach(n => { n.style.transition = "none"; n.style.opacity = "0"; });
+  modal.classList.add("flip-blur");
   const dx = (from.left + from.width / 2) - (to.left + to.width / 2), dy = (from.top + from.height / 2) - (to.top + to.height / 2);
   const sx = from.width / to.width, sy = from.height / to.height;
-  const turn = kind === "slip" ? 180 : -180;
-  const start = "perspective(1400px) translate(" + dx + "px," + dy + "px) scale(" + sx + "," + sy + ") rotateY(0deg)";
-  const end = "perspective(1400px) translate(0px,0px) scale(1,1) rotateY(" + turn + "deg)";
-  inner.style.transition = "none";
-  inner.style.transform = start;
-  void inner.offsetWidth;
-  void back.offsetWidth;
+  const start = "translate(" + dx + "px," + dy + "px) scale(" + sx + "," + sy + ") rotateY(180deg)";
+  const end = "translate(0px,0px) scale(1,1) rotateY(0deg)" + rest;
+  el.style.transform = start;
+  void el.offsetWidth;
+  void face.offsetWidth;
+  flipLive = { el, face, extras, kind, started: false, end };
   let finished = false;
   const finish = () => {
-   if (finished || flipStage !== stage) return;
+   if (finished || !flipLive || flipLive.el !== el) return;
    finished = true;
-   target.style.transition = "opacity 160ms ease-out";
-   modal.classList.remove("flip-away");
+   flipLive = null;
+   face.remove();
+   el.style.transition = "none";
+   el.style.transform = "";
+   el.classList.remove("flip-live");
+   extras.forEach(n => { n.style.transition = ""; n.style.opacity = ""; });
    modal.classList.add("flip-done");
-   setTimeout(() => { if (flipStage === stage) { stage.remove(); flipStage = null; } target.style.transition = ""; modal.classList.remove("flip-blur"); }, 180);
+   setTimeout(() => { el.style.transition = ""; }, 60);
   };
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-   if (flipStage !== stage) return;
-   inner.style.transition = "transform 680ms cubic-bezier(0.22, 1, 0.36, 1)";
-   inner.style.transform = end;
-  }));
-  inner.addEventListener("transitionend", ev => { if (ev.target === inner && ev.propertyName === "transform") finish(); });
+  startFlipLive();
+  el.addEventListener("transitionend", ev => { if (ev.target === el && ev.propertyName === "transform") finish(); });
   setTimeout(finish, 1100);
  }
- function closeModals() { $$(".modal.flip-done").forEach(m => m.classList.remove("flip-done")); if (!$("#modal-detail").classList.contains("flip-away")) clearFlipStage(); iconPickFor = ""; view = null; $$(".modal.open").forEach(m => m.classList.remove("open", "slip-mode", "rank-mode")); }
+ function startFlipLive() {
+  if (!flipLive || flipLive.started) return;
+  const f = flipLive; f.started = true;
+  const el = f.el, extras = f.extras;
+  const end = f.end;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+   if (!flipLive || flipLive.el !== el) return;
+   el.style.transition = "transform 680ms cubic-bezier(0.22, 1, 0.36, 1)";
+   el.style.transform = end;
+   extras.forEach(n => { n.style.transition = "opacity 320ms ease-out 260ms"; n.style.opacity = "1"; });
+  }));
+ }
+ function closeModals() { $$(".modal.flip-done").forEach(m => m.classList.remove("flip-done")); if (!flipLive && !$("#modal-detail").classList.contains("flip-away")) clearFlipStage(); iconPickFor = ""; view = null; $$(".modal.open").forEach(m => m.classList.remove("open", "slip-mode", "rank-mode")); }
  function clearHash() { if (location.hash) history.replaceState(null, "", location.pathname + location.search); }
  function closeAndClear() { if (rawCapture) return; closeModals(); clearHash(); }
  // ===== URL state: every form field in an open view is mirrored into the hash =====
@@ -5457,7 +5483,8 @@ html[data-theme="glass"] .modal:not(.slip-mode) .tx-raw{background:rgba(255,255,
    '<div class="slide-close" id="slide-close" data-account="' + esc(addr) + '" hidden><span class="slide-fill"></span><span class="slide-label">Slide to confirm</span><span class="slide-thumb">→</span></div>';
   const reopen = view && view.path === "account";
   openModal("detail", null, { path: "account", arg: addr, key: "account" });
-  if (!reopen) runFlipOpen("account");
+  if (reopen && flipLive && flipLive.kind === "account") { flipLive.el.appendChild(flipLive.face); if (!flipLive.started) startFlipLive(); }
+  else if (!reopen) runFlipOpen("account");
  }
  function openLinksModal() {
   $("#detail-title").textContent = "Links";

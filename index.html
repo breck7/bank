@@ -3397,7 +3397,7 @@ main.stage{flex:1;min-height:0;display:grid;grid-template-rows:auto auto;align-c
 .cal-quarter{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;transform-style:preserve-3d}
 .cal-quarter .cal-month-name{font-size:12px;padding:0 2px 3px}
 .cal-month-name[data-goto-month]{cursor:pointer;border-radius:3px;transition:color .12s,background .12s}
-.cal-month-name[data-goto-month]:hover,.cal-month-name[data-goto-month]:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:2px;outline:none}
+.cal-month-name[data-goto-month]:hover,.cal-month-name[data-goto-month]:focus-visible{color:var(--ink);text-decoration:none;outline:none}
 .cal-quarter .cal-dow-mini{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-bottom:2px}
 .cal-quarter .cal-dow-mini span{text-align:center;font-size:8.5px;font-weight:700;font-style:italic;color:rgba(26,36,33,.42);line-height:1.1}
 .cal-quarter .cal-month-grid{gap:3px}
@@ -3636,6 +3636,10 @@ html[data-theme="wood"] .cal-search-wrap,html[data-theme="wood"] .cal-flt,html[d
 #modal-detail.slip-mode .modal-card{width:min(640px,100%);background:transparent;border:0;box-shadow:none;padding:0;overflow:visible}
 #modal-detail.slip-mode .modal-head{display:none}
 #modal-detail.slip-mode .modal-body{padding:0;overflow:visible;display:block}
+/* Transparent wrappers around the zoomed stack let backdrop clicks through; only the visible slip and nav buttons catch clicks. */
+#modal-detail.slip-mode .modal-card,#modal-detail.slip-mode .modal-body,#modal-detail.slip-mode .hw-viewer,#modal-detail.slip-mode .hw-stack{pointer-events:none}
+#modal-detail.slip-mode .hw-stack .hw-slip.hw-top,#modal-detail.slip-mode .hw-nav-btn{pointer-events:auto}
+.cal-day.has,.cal-day.has *{cursor:pointer}
 .hw-viewer{display:flex;align-items:center;gap:14px}
 .hw-stack{position:relative;flex:1 1 auto;min-width:0;margin:26px 22px 30px 12px;isolation:isolate}
 .hw-deck{position:absolute;inset:0;border-radius:4px;pointer-events:none;z-index:0;background:linear-gradient(162deg,#f3eee2,#e6dfcf);box-shadow:1px 1px 0 #d9d1bf,2px 2px 0 #cfc6b2,3px 3px 0 #d9d1bf,4px 4px 0 #cfc6b2,5px 6px 0 #d9d1bf,6px 7px 0 #cfc6b2,7px 8px 0 #d9d1bf,8px 9px 0 #c4bba7,8px 14px 22px rgba(10,8,5,.45)}
@@ -3663,7 +3667,7 @@ html[data-theme="wood"] .cal-search-wrap,html[data-theme="wood"] .cal-flt,html[d
 .hw-row:nth-child(3n) .hw-v{transform:rotate(.4deg)}
 .hw-nav-btn{flex:none;width:44px;height:44px;border-radius:999px;border:2px solid rgba(255,255,255,.92);background:rgba(17,24,20,.78);display:grid;place-items:center;font-size:22px;font-weight:700;line-height:1;color:#fff;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35),0 8px 20px -6px rgba(0,0,0,.45);transition:background .12s,transform .12s;position:relative;z-index:40}
 .hw-nav-btn:hover{background:rgba(8,12,10,.92);transform:scale(1.06)}
-.hw-nav-btn[disabled]{opacity:.28;cursor:default;pointer-events:none}
+.hw-nav-btn[disabled]{opacity:.28;cursor:default;pointer-events:auto}
 .hw-nav-btn[disabled]:hover{background:rgba(17,24,20,.78);transform:none}
 .hw-row.hw-check-row{margin-top:17px;padding:3px 6px 3px 0;width:max-content;max-width:100%;cursor:pointer;border-radius:4px;outline:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .hw-check-row .hw-k,.hw-check-row .hw-v{user-select:none;-webkit-user-select:none}
@@ -6370,6 +6374,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
    if (action === "remove-asset") { e.preventDefault(); const ad = el.getAttribute("data-account"), aid = el.getAttribute("data-asset"); append({ action: "removeAsset", account: ad, id: aid }); openAccountDetail(ad); return; }
   }
   if (e.target.classList && e.target.classList.contains("modal")) closeAndClear();
+  else if (e.target.closest && e.target.closest("#modal-detail.slip-mode.open") && !e.target.closest(".hw-slip, button, a, input, select, textarea, label, [role=button]")) closeAndClear();
  });
  document.addEventListener("focusout", e => { if (e.target && e.target.id === "tag-input" && !e.target.value.trim()) cancelAddTag(); });
  document.addEventListener("keydown", e => {

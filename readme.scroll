@@ -1387,21 +1387,21 @@ script
     const i = line.indexOf(" ");
     let k = i < 0 ? line : line.slice(0, i);
     if (k === "date") k = "time";
-    if (k === "action") { o.action = i < 0 ? "" : line.slice(i + 1); return; }
+    if (k === "command") { o.command = i < 0 ? "" : line.slice(i + 1); return; }
     o[k] = i < 0 ? "" : line.slice(i + 1);
    });
    return o;
   }
   function parseLog(text) {
-   return String(text || "").split(/\n[ \t]*\n/).map(parseBlock).filter(o => o.action);
+   return String(text || "").split(/\n[ \t]*\n/).map(parseBlock).filter(o => o.command);
   }
-  // Used by the history editor: a block with lines but no action is an error, not a silent drop.
+  // Used by the history editor: a block with lines but no command is an error, not a silent drop.
   function parseLogStrict(text) {
    const txs = [];
    String(text || "").split(/\n[ \t]*\n/).forEach(block => {
     const o = parseBlock(block);
     if (!Object.keys(o).length) return;
-    if (!o.action) throw new Error("Slip " + (txs.length + 1) + " is missing an action");
+    if (!o.command) throw new Error("Slip " + (txs.length + 1) + " is missing a command");
     txs.push(o);
    });
    return txs;
@@ -1456,10 +1456,10 @@ script
    return fallback || 0;
   }
   // Slip field order: verb, amount, from, to (account on deposits), date, then any other fields.
-  const SLIP_FIELD_ORDER = ["action", "amount", "from", "to", "account", "time"];
+  const SLIP_FIELD_ORDER = ["command", "amount", "from", "to", "account", "time"];
   const slipFieldName = k => k === "time" ? "date" : k;
   // legacy requests name their counterparty in "name"; show it where "from" goes.
-  const slipOrderKeys = t => t.action === "request" && t.name && !t.from && !t.to ? SLIP_FIELD_ORDER.map(k => k === "from" ? "name" : k) : SLIP_FIELD_ORDER;
+  const slipOrderKeys = t => t.command === "request" && t.name && !t.from && !t.to ? SLIP_FIELD_ORDER.map(k => k === "from" ? "name" : k) : SLIP_FIELD_ORDER;
   const serializeTx = t => { const O = slipOrderKeys(t); return O.concat(Object.keys(t).filter(k => !SLIP_FIELD_ORDER.includes(k) && k !== "date" && !O.includes(k))).filter((k, i, arr) => arr.indexOf(k) === i && t[k] !== undefined && t[k] !== null && t[k] !== "").map(k => slipFieldName(k) + " " + txValue(t[k]).replace(/[\r\n]+/g, " ")).join("\n"); };
   const txValue = v => typeof v === "number" ? v.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: 20 }) : String(v);
   const logToText = txs => txs.map(serializeTx).join("\n\n") + "\n";
@@ -1479,7 +1479,7 @@ script
   function normalizeSlip(t) {
    const o = Object.assign({}, t);
    if (typeof o.location === "string" && /^(boy|girl)$/i.test(o.location.trim())) o.location = o.location.trim().toLowerCase() === "boy" ? "Man" : "Woman";
-   if (o.action === "createFile") { const raw = o.owner || o.handle; delete o.handle; if (raw) o.owner = normOwnerName(raw); return o; }
+   if (o.command === "createFile") { const raw = o.owner || o.handle; delete o.handle; if (raw) o.owner = normOwnerName(raw); return o; }
    ["account", "from", "to"].forEach(k => { if (typeof o[k] === "string") o[k] = normAddr(o[k]); });
    if (typeof o.owner === "string") o.owner = normOwnerName(o.owner);
    if (typeof o.note === "string") o.note = normAddrText(o.note);
@@ -1556,14 +1556,14 @@ script
    const n = { r: 0 };
    const find = (list, id) => list.find(x => x.id === id);
    txs.forEach((t, i) => {
-    const r = rng(hashStr(i + "|" + t.action + "|" + (t.name || t.id || "")));
+    const r = rng(hashStr(i + "|" + t.command + "|" + (t.name || t.id || "")));
     const dg = k => Array.from({ length: k }, () => Math.floor(r() * 10)).join("");
     const ts = parseTime(t.time, 0), amt = round2(t.amount);
     const log = o => s.slips.unshift(Object.assign({ id: "t" + (i + 1), ts }, o));
     const a = findAccountIn(s.accounts, t.account, s.owner), from = findAccountIn(s.accounts, t.from, s.owner);
-    if (t.action === "createFile") { if (t.owner || t.handle) s.owner = normOwnerName(t.owner || t.handle); s.file = { publicKey: t.publicKey || "", privateKeyPhrase: t.privateKeyPhrase || "" }; }
-    else if (t.action === "setName") s.holder = t.name || "";
-    else if (t.action === "createAccount") {
+    if (t.command === "createFile") { if (t.owner || t.handle) s.owner = normOwnerName(t.owner || t.handle); s.file = { publicKey: t.publicKey || "", privateKeyPhrase: t.privateKeyPhrase || "" }; }
+    else if (t.command === "setName") s.holder = t.name || "";
+    else if (t.command === "createAccount") {
      const currency = t.currency || "USD", id = String(t.id || ""), owner = cleanOwner(t.owner);
      const effOwner = owner && owner.toLowerCase() !== cleanOwner(s.owner).toLowerCase() ? owner : "";
      const cand = { id, owner: effOwner };
@@ -1575,8 +1575,8 @@ script
       s.accountOrder = others.filter(k => k !== addr).concat([addr]);
      }
     }
-    else if (t.action === "changeAccountOrder") { s.accountOrder = parseAccountOrder(t.order); }
-    else if (t.action === "updateAccount") { if (a) {
+    else if (t.command === "changeAccountOrder") { s.accountOrder = parseAccountOrder(t.order); }
+    else if (t.command === "updateAccount") { if (a) {
      if (t.location != null) a.location = t.location === "none" ? "" : t.location;
      if (t.currency) a.currency = t.currency;
      const oldAddr = accountAddr(a, s.owner);
@@ -1593,22 +1593,22 @@ script
       s.links.forEach(l => { if (l.from.toLowerCase() === oldAddr.toLowerCase()) l.from = newAddr; if (l.to.toLowerCase() === oldAddr.toLowerCase()) l.to = newAddr; });
      }
     } }
-    else if (t.action === "closeAccount") { if (a && (!isOwnAccount(a, s.owner) || (a.balance <= 0.01 && assetsTotal(a) <= 0.01))) { const ad = accountAddr(a, s.owner).toLowerCase(); s.accounts.splice(s.accounts.indexOf(a), 1); s.accountOrder = s.accountOrder.filter(x => x !== ad); s.links = s.links.filter(l => l.from.toLowerCase() !== ad && l.to.toLowerCase() !== ad); } }
-    else if (t.action === "addLink") { const fa = findAccountIn(s.accounts, t.from, s.owner), fb = findAccountIn(s.accounts, t.to, s.owner); const ca = fa ? accountAddr(fa, s.owner) : String(t.from || "").trim(), cb = fb ? accountAddr(fb, s.owner) : String(t.to || "").trim(); if (ADDR_RE.test(ca) && ADDR_RE.test(cb) && ca.toLowerCase() !== cb.toLowerCase() && !s.links.some(l => linkMatch(l, ca, cb))) s.links.push({ from: ca, to: cb }); }
-    else if (t.action === "removeLink") { const fa = findAccountIn(s.accounts, t.from, s.owner), fb = findAccountIn(s.accounts, t.to, s.owner); const ca = fa ? accountAddr(fa, s.owner) : String(t.from || "").trim(), cb = fb ? accountAddr(fb, s.owner) : String(t.to || "").trim(); s.links = s.links.filter(l => !linkMatch(l, ca, cb)); }
-    else if (t.action === "addAsset") { if (a) { const aid = String(t.id || "").trim(), aval = round2(t.value); if (aid && !/\s/.test(aid) && aval >= 0) { const ex = a.assets.find(x => x.id.toLowerCase() === aid.toLowerCase()); if (ex) { ex.id = aid; ex.value = aval; } else a.assets.push({ id: aid, value: aval }); } } }
-    else if (t.action === "removeAsset") { if (a) { const aid = String(t.id || "").trim().toLowerCase(); const idx = a.assets.findIndex(x => x.id.toLowerCase() === aid); if (idx >= 0) a.assets.splice(idx, 1); } }
-    else if (t.action === "addTag") { if (a) { const tag = String(t.tag || "").trim(); if (tag && !a.tags.some(x => x.toLowerCase() === tag.toLowerCase())) a.tags.push(tag); } }
-    else if (t.action === "removeTag") { if (a) { const tag = String(t.tag || "").trim().toLowerCase(); a.tags = a.tags.filter(x => x.toLowerCase() !== tag); } }
-    else if (t.action === "receive") { const ra = a || (t.to ? findAccountIn(s.accounts, t.to, s.owner) : null); if (ra && amt > 0) { ra.balance = round2(ra.balance + amt); log({ kind: "deposit", amount: amt, to: accountAddr(ra, s.owner), note: t.note || ("Received · " + accountAddr(ra, s.owner)) }); } }
-    else if (t.action === "deposit") { if (a && amt > 0) { a.balance = round2(a.balance + amt); log({ kind: "deposit", amount: amt, to: accountAddr(a, s.owner), note: t.note || ("Deposit · " + accountAddr(a, s.owner)) }); } }
-    else if (t.action === "transfer") { const to = findAccountIn(s.accounts, t.to, s.owner); if (from && to && from !== to && from.currency === to.currency && amt > 0 && from.balance >= amt) { from.balance = round2(from.balance - amt); if (isOwnAccount(to, s.owner)) to.balance = round2(to.balance + amt); log({ kind: "transfer", amount: amt, from: accountAddr(from, s.owner), to: accountAddr(to, s.owner), note: t.note || accountAddr(to, s.owner) }); } }
-    else if (t.action === "pay") { const to = String(t.to || ""), dest = findAccountIn(s.accounts, to, s.owner); if (from && ADDR_RE.test(to) && amt > 0 && from.balance >= amt && (!dest || (dest !== from && dest.currency === from.currency))) { from.balance = round2(from.balance - amt); if (dest && isOwnAccount(dest, s.owner)) dest.balance = round2(dest.balance + amt); log({ kind: "send", amount: amt, from: accountAddr(from, s.owner), to, note: t.note || "" }); } }
-    else if (t.action === "billDue") { if (from && amt > 0) log({ kind: "bill", amount: amt, from: accountAddr(from, s.owner), to: String(t.to || ""), note: t.note || "" }); }
-    else if (t.action === "incomeExpected") { if (a && amt > 0) log({ kind: "income", amount: amt, to: accountAddr(a, s.owner), note: t.note || "" }); }
-    else if (t.action === "request") { if (amt > 0) { const self = s.holder || s.owner || "You"; const fromParty = String(t.from || t.name || "Requester").trim() || "Requester"; const toParty = String(t.to || self).trim() || self; s.requests.push({ id: "r" + (++n.r), from: fromParty, to: toParty, amount: amt, note: t.note || "", status: "pending", createdAt: ts }); } }
-    else if (t.action === "approveRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending") { if (requestWeReceive(rq, s)) { const acc = findAccountIn(s.accounts, t.account || t.to, s.owner); if (acc) { acc.balance = round2(acc.balance + rq.amount); rq.status = "paid"; log({ kind: "request", amount: rq.amount, to: accountAddr(acc, s.owner), name: rq.to, received: true, note: "Received from " + rq.to + (rq.note ? " · " + rq.note : "") }); } } else if (from && from.balance >= rq.amount) { from.balance = round2(from.balance - rq.amount); rq.status = "paid"; log({ kind: "request", amount: rq.amount, from: accountAddr(from, s.owner), name: rq.from, note: "Paid " + rq.from + (rq.note ? " · " + rq.note : "") }); } } }
-    else if (t.action === "declineRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending") { rq.status = "declined"; const who = requestWeReceive(rq, s) ? rq.to : rq.from; log({ kind: "request", amount: 0, name: who, note: "Declined " + who }); } }
+    else if (t.command === "closeAccount") { if (a && (!isOwnAccount(a, s.owner) || (a.balance <= 0.01 && assetsTotal(a) <= 0.01))) { const ad = accountAddr(a, s.owner).toLowerCase(); s.accounts.splice(s.accounts.indexOf(a), 1); s.accountOrder = s.accountOrder.filter(x => x !== ad); s.links = s.links.filter(l => l.from.toLowerCase() !== ad && l.to.toLowerCase() !== ad); } }
+    else if (t.command === "addLink") { const fa = findAccountIn(s.accounts, t.from, s.owner), fb = findAccountIn(s.accounts, t.to, s.owner); const ca = fa ? accountAddr(fa, s.owner) : String(t.from || "").trim(), cb = fb ? accountAddr(fb, s.owner) : String(t.to || "").trim(); if (ADDR_RE.test(ca) && ADDR_RE.test(cb) && ca.toLowerCase() !== cb.toLowerCase() && !s.links.some(l => linkMatch(l, ca, cb))) s.links.push({ from: ca, to: cb }); }
+    else if (t.command === "removeLink") { const fa = findAccountIn(s.accounts, t.from, s.owner), fb = findAccountIn(s.accounts, t.to, s.owner); const ca = fa ? accountAddr(fa, s.owner) : String(t.from || "").trim(), cb = fb ? accountAddr(fb, s.owner) : String(t.to || "").trim(); s.links = s.links.filter(l => !linkMatch(l, ca, cb)); }
+    else if (t.command === "addAsset") { if (a) { const aid = String(t.id || "").trim(), aval = round2(t.value); if (aid && !/\s/.test(aid) && aval >= 0) { const ex = a.assets.find(x => x.id.toLowerCase() === aid.toLowerCase()); if (ex) { ex.id = aid; ex.value = aval; } else a.assets.push({ id: aid, value: aval }); } } }
+    else if (t.command === "removeAsset") { if (a) { const aid = String(t.id || "").trim().toLowerCase(); const idx = a.assets.findIndex(x => x.id.toLowerCase() === aid); if (idx >= 0) a.assets.splice(idx, 1); } }
+    else if (t.command === "addTag") { if (a) { const tag = String(t.tag || "").trim(); if (tag && !a.tags.some(x => x.toLowerCase() === tag.toLowerCase())) a.tags.push(tag); } }
+    else if (t.command === "removeTag") { if (a) { const tag = String(t.tag || "").trim().toLowerCase(); a.tags = a.tags.filter(x => x.toLowerCase() !== tag); } }
+    else if (t.command === "receive") { const ra = a || (t.to ? findAccountIn(s.accounts, t.to, s.owner) : null); if (ra && amt > 0) { ra.balance = round2(ra.balance + amt); log({ kind: "deposit", amount: amt, to: accountAddr(ra, s.owner), note: t.note || ("Received · " + accountAddr(ra, s.owner)) }); } }
+    else if (t.command === "deposit") { if (a && amt > 0) { a.balance = round2(a.balance + amt); log({ kind: "deposit", amount: amt, to: accountAddr(a, s.owner), note: t.note || ("Deposit · " + accountAddr(a, s.owner)) }); } }
+    else if (t.command === "transfer") { const to = findAccountIn(s.accounts, t.to, s.owner); if (from && to && from !== to && from.currency === to.currency && amt > 0 && from.balance >= amt) { from.balance = round2(from.balance - amt); if (isOwnAccount(to, s.owner)) to.balance = round2(to.balance + amt); log({ kind: "transfer", amount: amt, from: accountAddr(from, s.owner), to: accountAddr(to, s.owner), note: t.note || accountAddr(to, s.owner) }); } }
+    else if (t.command === "pay") { const to = String(t.to || ""), dest = findAccountIn(s.accounts, to, s.owner); if (from && ADDR_RE.test(to) && amt > 0 && from.balance >= amt && (!dest || (dest !== from && dest.currency === from.currency))) { from.balance = round2(from.balance - amt); if (dest && isOwnAccount(dest, s.owner)) dest.balance = round2(dest.balance + amt); log({ kind: "send", amount: amt, from: accountAddr(from, s.owner), to, note: t.note || "" }); } }
+    else if (t.command === "billDue") { if (from && amt > 0) log({ kind: "bill", amount: amt, from: accountAddr(from, s.owner), to: String(t.to || ""), note: t.note || "" }); }
+    else if (t.command === "incomeExpected") { if (a && amt > 0) log({ kind: "income", amount: amt, to: accountAddr(a, s.owner), note: t.note || "" }); }
+    else if (t.command === "request") { if (amt > 0) { const self = s.holder || s.owner || "You"; const fromParty = String(t.from || t.name || "Requester").trim() || "Requester"; const toParty = String(t.to || self).trim() || self; s.requests.push({ id: "r" + (++n.r), from: fromParty, to: toParty, amount: amt, note: t.note || "", status: "pending", createdAt: ts }); } }
+    else if (t.command === "approveRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending") { if (requestWeReceive(rq, s)) { const acc = findAccountIn(s.accounts, t.account || t.to, s.owner); if (acc) { acc.balance = round2(acc.balance + rq.amount); rq.status = "paid"; log({ kind: "request", amount: rq.amount, to: accountAddr(acc, s.owner), name: rq.to, received: true, note: "Received from " + rq.to + (rq.note ? " · " + rq.note : "") }); } } else if (from && from.balance >= rq.amount) { from.balance = round2(from.balance - rq.amount); rq.status = "paid"; log({ kind: "request", amount: rq.amount, from: accountAddr(from, s.owner), name: rq.from, note: "Paid " + rq.from + (rq.note ? " · " + rq.note : "") }); } } }
+    else if (t.command === "declineRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending") { rq.status = "declined"; const who = requestWeReceive(rq, s) ? rq.to : rq.from; log({ kind: "request", amount: 0, name: who, note: "Declined " + who }); } }
     s.slips = s.slips.slice(0, 5000); // keep a full year of demo slips
    });
    return s;
@@ -1627,7 +1627,7 @@ script
   }
   // @@REDUCER-END
   // ===== Log <-> URL using Patch (https://breck.lol/patch.html) =====
-  // Each slip is one Patch row: action=key=value=key=value...
+  // Each slip is one Patch row: command=key=value=key=value...
   // "at" holds unix seconds and is only written when the time changes.
   // Rows are joined with "&", so the whole query string is the history file.
   class Patch {
@@ -1726,16 +1726,16 @@ script
   function logToPatch(txs) {
    let prev = null;
    return new Patch(txs.map(t => {
-    const row = [t.action], sec = Math.round(parseTime(t.time, 0) / 1000);
+    const row = [t.command], sec = Math.round(parseTime(t.time, 0) / 1000);
     if (sec !== prev) { row.push("at", String(sec)); prev = sec; }
-    Object.keys(t).forEach(k => { const v = t[k]; if (k !== "action" && k !== "time" && v !== undefined && v !== null && v !== "") row.push(k, txValue(v)); });
+    Object.keys(t).forEach(k => { const v = t[k]; if (k !== "command" && k !== "time" && v !== undefined && v !== null && v !== "") row.push(k, txValue(v)); });
     return row;
    })).uriEncodedString;
   }
   function patchToLog(str) {
    let prev = 0;
    return new Patch(String(str || "").replace(/^\?/, "")).array.filter(r => r[0]).map(r => {
-    const t = { action: r[0] };
+    const t = { command: r[0] };
     for (let i = 1; i + 1 < r.length; i += 2) { if (r[i] === "at") prev = Number(r[i + 1]) * 1000; else t[r[i] === "date" ? "time" : r[i]] = r[i + 1]; }
     t.time = formatHumanTime(prev);
     return t;
@@ -1785,7 +1785,7 @@ script
    const list = sortTiles().map(t => t.dataset.dragId.toLowerCase());
    const cur = orderedAccounts().map(a => accountAddr(a).toLowerCase());
    if (list.length === cur.length && list.every((x, i) => x === cur[i])) return;
-   txLog.push({ time: formatHumanTime(nowSec()), action: "changeAccountOrder", order: list.join(",") });
+   txLog.push({ time: formatHumanTime(nowSec()), command: "changeAccountOrder", order: list.join(",") });
    state = replay(fullLog());
    persist();
   }
@@ -2639,8 +2639,8 @@ script
     if (!fromAcct || fromAcct.balance < Math.abs(Number(t.amount) || 0)) return;
    }
    const li = Number(String(t.id || "").slice(1)) - 1, all = fullLog(), src = all[li];
-   if (!src || (src.action !== "billDue" && src.action !== "incomeExpected")) return;
-   const settled = Object.assign({}, src, { action: src.action === "billDue" ? "pay" : "deposit", time: formatHumanTime(nowSec()) });
+   if (!src || (src.command !== "billDue" && src.command !== "incomeExpected")) return;
+   const settled = Object.assign({}, src, { command: src.command === "billDue" ? "pay" : "deposit", time: formatHumanTime(nowSec()) });
    if (overrideSeed || li >= seedLog(seedNow).length) txLog[overrideSeed ? li : li - seedLog(seedNow).length] = settled;
    else { overrideSeed = true; txLog = all; txLog[li] = settled; }
    refresh();
@@ -3031,7 +3031,7 @@ script
    const addr = accountAddr({ id });
    closeModals();
    clearHash();
-   append({ action: "createAccount", id, currency: "USD" });
+   append({ command: "createAccount", id, currency: "USD" });
   }
   // ===== Account detail: click icon, owner, or id to edit inline =====
   let iconPickFor = "";
@@ -3063,7 +3063,7 @@ script
     const newAddr = isOwner ? nv + "." + a.id : accountOwner(a) + "." + nv;
     if (state.accounts.some(x => x !== a && accountAddr(x).toLowerCase() === newAddr.toLowerCase())) { input.focus(); return; }
     done = true;
-    append(isOwner ? { action: "updateAccount", account: addr, owner: nv } : { action: "updateAccount", account: addr, id: nv });
+    append(isOwner ? { command: "updateAccount", account: addr, owner: nv } : { command: "updateAccount", account: addr, id: nv });
     const fresh = getAccount(newAddr);
     if (!fresh) return restore();
     openAccountDetail(accountAddr(fresh));
@@ -3081,7 +3081,7 @@ script
    if (!a) return;
    const loc = btn.getAttribute("data-location");
    iconPickFor = "";
-   if ((loc === "none" ? "" : loc) !== (a.location || "")) append({ action: "updateAccount", account: accountAddr(a), location: loc });
+   if ((loc === "none" ? "" : loc) !== (a.location || "")) append({ command: "updateAccount", account: accountAddr(a), location: loc });
    openAccountDetail(accountAddr(a));
   }
   // ===== Detail views =====
@@ -3122,7 +3122,7 @@ script
    const a = getAccount(addr), tag = String(raw || "").trim();
    if (!a || !tag) return;
    if ((a.tags || []).some(x => x.toLowerCase() === tag.toLowerCase())) return openAccountDetail(accountAddr(a));
-   append({ action: "addTag", account: accountAddr(a), tag });
+   append({ command: "addTag", account: accountAddr(a), tag });
    openAccountDetail(accountAddr(a));
   }
   function startAddTag() {
@@ -3170,7 +3170,7 @@ script
     if (!a) return;
     if (!id || /\s/.test(id)) return;
     if (!(value >= 0) || val("asset-value").trim() === "") return;
-    append({ action: "addAsset", account: accountAddr(a), id, value });
+    append({ command: "addAsset", account: accountAddr(a), id, value });
     openAccountDetail(accountAddr(a));
     return;
    }
@@ -3178,7 +3178,7 @@ script
    if (name === "name") {
     const nm = val("name-input").trim();
     if (!nm) return;
-    append({ action: "setName", name: nm });
+    append({ command: "setName", name: nm });
     return closeAndClear();
    }
    if (name === "transfer" || name === "send") {
@@ -3196,7 +3196,7 @@ script
     if (dest) {
      const hops = findRoute(accountAddr(from), accountAddr(dest));
      if (!hops) return;
-     const txs = hops.map(h => ({ action: h.kind, from: accountAddr(h.from), to: accountAddr(h.to), amount, note }));
+     const txs = hops.map(h => ({ command: h.kind, from: accountAddr(h.from), to: accountAddr(h.to), amount, note }));
      const prevLen = txLog.length;
      append.apply(null, txs);
      const verb = isOwnAccount(dest) ? "Transferred " : "Sent ";
@@ -3204,7 +3204,7 @@ script
      return closeAndClear();
     }
     const prevLen = txLog.length;
-    append({ action: "pay", from: accountAddr(from), to: toRaw, amount, note });
+    append({ command: "pay", from: accountAddr(from), to: toRaw, amount, note });
     return closeAndClear();
    }
    if (name === "deposit") {
@@ -3212,7 +3212,7 @@ script
     const amount = round2(parseFloat(val("deposit-amount")));
     if (!acc) return;
     if (!(amount > 0)) return;
-    append({ action: "deposit", account: accountAddr(acc), amount });
+    append({ command: "deposit", account: accountAddr(acc), amount });
     return closeAndClear();
    }
    if (name === "new-request") {
@@ -3222,17 +3222,17 @@ script
     const toParty = toRaw || me;
     const amount = round2(parseFloat(val("request-amount")));
     if (!(amount > 0)) return;
-    append({ action: "request", from: fromParty, to: toParty, amount, note: val("request-note").trim() });
+    append({ command: "request", from: fromParty, to: toParty, amount, note: val("request-note").trim() });
     return closeAndClear();
    }
   }
-  // ===== Actions =====
+  // ===== Commands =====
   function closeAccount(id) {
    const a = getAccount(id);
    if (!a) return;
    if (isOwnAccount(a) && a.balance > 0.01) return;
    if (isOwnAccount(a) && assetsTotal(a) > 0.01) return;
-   append({ action: "closeAccount", account: accountAddr(a) });
+   append({ command: "closeAccount", account: accountAddr(a) });
    closeAndClear();
   }
   function approveRequest(id) {
@@ -3241,18 +3241,18 @@ script
    if (requestWeReceive(r, state)) {
     const acc = ownAccounts()[0];
     if (!acc) return;
-    append({ action: "approveRequest", request: id, account: accountAddr(acc) });
+    append({ command: "approveRequest", request: id, account: accountAddr(acc) });
    } else {
     const acc = ownAccounts().find(a => a.balance >= r.amount);
     if (!acc) return;
-    append({ action: "approveRequest", request: id, from: accountAddr(acc) });
+    append({ command: "approveRequest", request: id, from: accountAddr(acc) });
    }
    if (view && view.key === "requests") openRequestsModal();
   }
   function declineRequest(id) {
    const r = getRequest(id);
    if (!r || r.status !== "pending") return;
-   append({ action: "declineRequest", request: id });
+   append({ command: "declineRequest", request: id });
    if (view && view.key === "requests") openRequestsModal();
   }
   const KEY_WORDS = ["amber","anchor","banyan","beacon","breeze","canyon","cedar","cinder","clover","cobalt","comet","coral","crest","dawn","delta","drift","ember","falcon","fern","fjord","flint","forest","glacier","grove","harbor","haven","horizon","indigo","island","ivory","jade","jasper","lagoon","lantern","laurel","linden","lotus","maple","meadow","mesa","mist","nebula","ochre","olive","onyx","opal","orbit","orchid","pebble","pine","plume","quartz","reef","ridge","river","saffron","sage","sierra","solstice","spruce","summit","timber","vale","zephyr"];
@@ -3273,7 +3273,7 @@ script
    const owner = normOwnerName(raw);
    if (!OWNER_NAME_RE.test(owner)) return;
    const keys = generateFileKeys();
-   txLog = [{ action: "createFile", time: formatHumanTime(nowSec()), owner, publicKey: keys.publicKey, privateKeyPhrase: keys.privateKeyPhrase }];
+   txLog = [{ command: "createFile", time: formatHumanTime(nowSec()), owner, publicKey: keys.publicKey, privateKeyPhrase: keys.privateKeyPhrase }];
    overrideSeed = true;
    refresh();
    closeAndClear();
@@ -3319,8 +3319,8 @@ script
     return msg;
    }
   }
-  const VALID_ACTIONS = new Set(["createFile", "setName", "createAccount", "changeAccountOrder", "updateAccount", "closeAccount", "addLink", "removeLink", "addAsset", "removeAsset", "addTag", "removeTag", "deposit", "transfer", "pay", "billDue", "incomeExpected", "request", "receive", "approveRequest", "declineRequest"]);
-  const AMOUNT_ACTIONS = new Set(["deposit", "transfer", "pay", "billDue", "incomeExpected", "request", "receive"]);
+  const VALID_COMMANDS = new Set(["createFile", "setName", "createAccount", "changeAccountOrder", "updateAccount", "closeAccount", "addLink", "removeLink", "addAsset", "removeAsset", "addTag", "removeTag", "deposit", "transfer", "pay", "billDue", "incomeExpected", "request", "receive", "approveRequest", "declineRequest"]);
+  const AMOUNT_COMMANDS = new Set(["deposit", "transfer", "pay", "billDue", "incomeExpected", "request", "receive"]);
   const BINARY_EXT_RE = /\.(mp4|mov|m4v|mkv|avi|webm|wmv|flv|mp3|wav|m4a|flac|ogg|png|jpe?g|gif|webp|heic|svg|bmp|ico|pdf|zip|gz|tar|dmg|pkg|exe|app|docx?|xlsx?|pptx?)$/i;
   const MAX_TX_FILE_BYTES = 5 * 1024 * 1024;
   function showImportErrorModal(message, detail, showExample) {
@@ -3329,8 +3329,8 @@ script
     '<p style="margin:0 0 10px">' + esc(message) + "</p>" +
     (detail ? '<p class="muted" style="font-size:13px;margin:0 0 12px">' + esc(detail) + "</p>" : "") +
     (showExample
-     ? '<p class="muted" style="font-size:12.5px;margin:0 0 6px">A slips file is plain text with blocks separated by blank lines, each starting with <code>action</code>:</p>' +
-       '<pre style="font-size:12px;line-height:1.45;background:var(--surface-2);padding:10px 12px;border-radius:10px;margin:0 0 14px;font-family:var(--mono);overflow:auto">action createFile\ndate 12/20/26 5:27am Hawaii\nowner breckyunits\n\naction createAccount\nid checking\ncurrency USD\nlocation Money of a People</pre>'
+     ? '<p class="muted" style="font-size:12.5px;margin:0 0 6px">A slips file is plain text with blocks separated by blank lines, each starting with <code>command</code>:</p>' +
+       '<pre style="font-size:12px;line-height:1.45;background:var(--surface-2);padding:10px 12px;border-radius:10px;margin:0 0 14px;font-family:var(--mono);overflow:auto">command createFile\ndate 12/20/26 5:27am Hawaii\nowner breckyunits\n\ncommand createAccount\nid checking\ncurrency USD\nlocation Money of a People</pre>'
      : "") +
     '<div class="detail-actions"><button class="btn small" data-action="close">Close</button></div>';
    openModal("detail");
@@ -3348,16 +3348,16 @@ script
    if (sample.length && ctrl / sample.length > 0.05) return { error: "This looks like a binary file, not a plain-text slips file.", showExample: true };
    const blocks = str.replace(/\r\n?/g, "\n").split(/\n[ \t]*\n/).map(parseBlock).filter(o => Object.keys(o).length);
    if (!blocks.length) return { error: "This does not look like a slips file.", showExample: true };
-   const hasAnyAction = blocks.some(o => o.action);
-   if (!hasAnyAction) return { error: "This does not look like a slips file.", detail: "No slip blocks started with an \"action\" line.", showExample: true };
+   const hasAnyCommand = blocks.some(o => o.command);
+   if (!hasAnyCommand) return { error: "This does not look like a slips file.", detail: "No slip blocks started with a \"command\" line.", showExample: true };
    const errors = [];
    blocks.forEach((o, i) => {
     const num = i + 1;
-    if (!o.action) { errors.push("Slip " + num + " is missing an \"action\" line."); return; }
-    if (!VALID_ACTIONS.has(o.action)) { errors.push("Slip " + num + " has unknown action \"" + o.action + "\"."); return; }
-    if (AMOUNT_ACTIONS.has(o.action) && o.amount !== undefined && o.amount !== "") {
+    if (!o.command) { errors.push("Slip " + num + " is missing a \"command\" line."); return; }
+    if (!VALID_COMMANDS.has(o.command)) { errors.push("Slip " + num + " has unknown command \"" + o.command + "\"."); return; }
+    if (AMOUNT_COMMANDS.has(o.command) && o.amount !== undefined && o.amount !== "") {
      const amt = Number(o.amount);
-     if (!isFinite(amt) || amt <= 0) errors.push("Slip " + num + " (" + o.action + ") has an invalid amount \"" + o.amount + "\".");
+     if (!isFinite(amt) || amt <= 0) errors.push("Slip " + num + " (" + o.command + ") has an invalid amount \"" + o.amount + "\".");
     }
    });
    if (errors.length) {
@@ -3371,7 +3371,7 @@ script
   // ===== Merge imported slips files into the current bank: simple append (no dedupe), one createFile, chronological order =====
   const slipHandleOf = ref => isAddr(ref) ? addrOwnerOf(ref) : "";
   function incomingOwnHandle(list) {
-   const cf = list.find(t => t.action === "createFile" && (t.owner || t.handle));
+   const cf = list.find(t => t.command === "createFile" && (t.owner || t.handle));
    if (cf) return normOwnerName(cf.owner || cf.handle).toLowerCase();
    const counts = {};
    list.forEach(t => ["account", "from"].forEach(k => { const h = slipHandleOf(t[k]); if (h) counts[h] = (counts[h] || 0) + 1; }));
@@ -3384,17 +3384,17 @@ script
    ["account", "from", "to", "id"].forEach(k => {
     if (typeof o[k] !== "string") return;
     const v = o[k].trim();
-    if (k === "id" && (o.action === "createAccount" || o.action === "updateAccount")) return;
+    if (k === "id" && (o.command === "createAccount" || o.command === "updateAccount")) return;
     if (isAddr(v) && slipHandleOf(v) === fromH) o[k] = toH + "." + addrIdOf(v);
    });
-   if (o.action === "createAccount" && o.owner && cleanOwner(o.owner).toLowerCase() === fromH) o.owner = toH;
+   if (o.command === "createAccount" && o.owner && cleanOwner(o.owner).toLowerCase() === fromH) o.owner = toH;
    return o;
   }
   const slipTs = t => { const ts = parseTime(t.time, NaN); return typeof ts === "number" && isFinite(ts) ? ts : 0; };
   // Stable chronological sort; createFile stays first; a setup slip never lands after a later-written slip that depends on it.
   function sortSlipsChrono(list) {
-   const head = list.filter(t => t.action === "createFile").slice(0, 1);
-   const rest = list.filter(t => t.action !== "createFile").map((t, i) => ({ t, i }));
+   const head = list.filter(t => t.command === "createFile").slice(0, 1);
+   const rest = list.filter(t => t.command !== "createFile").map((t, i) => ({ t, i }));
    rest.sort((a, b) => (slipTs(a.t) - slipTs(b.t)) || (a.i - b.i));
    const acctKey = t => (cleanOwner(t.owner).toLowerCase() + "|" + String(t.id || "").trim().toLowerCase());
    const refsAcct = (t, ca) => {
@@ -3412,11 +3412,11 @@ script
     let moved = false;
     for (let k = 1; k < rest.length; k++) {
      const cur = rest[k];
-     if (cur.t.action !== "createAccount") continue;
+     if (cur.t.command !== "createAccount") continue;
      const key = acctKey(cur.t);
      let target = -1;
      for (let q = 0; q < k; q++) {
-      if (rest[q].t.action === "createAccount" && acctKey(rest[q].t) === key) { target = -1; break; }
+      if (rest[q].t.command === "createAccount" && acctKey(rest[q].t) === key) { target = -1; break; }
       if (refsAcct(rest[q].t, cur.t)) { target = q; break; }
      }
      if (target >= 0) { rest.splice(k, 1); rest.splice(target, 0, cur); moved = true; }
@@ -3429,14 +3429,14 @@ script
    incoming = normalizeSlips(incoming);
    const base = fullLog();
    const curHandle = normOwnerName((state && state.owner) || "breckyunits").toLowerCase();
-   const hasCreateFile = base.some(t => t.action === "createFile");
+   const hasCreateFile = base.some(t => t.command === "createFile");
    const inHandle = incomingOwnHandle(incoming);
    const rewrite = hasCreateFile && inHandle && curHandle && inHandle !== curHandle;
    const added = [];
    let keptCreateFile = hasCreateFile;
    incoming.forEach(raw => {
     const t = rewrite ? rewriteOwnHandle(raw, inHandle, curHandle) : Object.assign({}, raw);
-    if (t.action === "createFile") {
+    if (t.command === "createFile") {
      if (keptCreateFile) return;
      keptCreateFile = true;
     }
@@ -3446,12 +3446,12 @@ script
    const ownIds = new Set();
    const effHandle = hasCreateFile ? curHandle : (inHandle || curHandle);
    state.accounts.forEach(a => { if (isOwnAccount(a)) ownIds.add(a.id.toLowerCase()); });
-   added.forEach(t => { if (t.action === "createAccount") { const id = String(t.id || "").trim().toLowerCase(); const ow = cleanOwner(t.owner).toLowerCase(); if (id && (!ow || ow === effHandle)) ownIds.add(id); } });
+   added.forEach(t => { if (t.command === "createAccount") { const id = String(t.id || "").trim().toLowerCase(); const ow = cleanOwner(t.owner).toLowerCase(); if (id && (!ow || ow === effHandle)) ownIds.add(id); } });
    const synth = [];
    const refsOf = t => {
-    if (/^(deposit|receive|incomeExpected|addAsset|removeAsset|addTag|removeTag|updateAccount|closeAccount)$/.test(t.action)) return [t.account];
-    if (/^(pay|billDue|approveRequest)$/.test(t.action)) return [t.from];
-    if (/^(transfer|addLink|removeLink)$/.test(t.action)) return [t.from, t.to];
+    if (/^(deposit|receive|incomeExpected|addAsset|removeAsset|addTag|removeTag|updateAccount|closeAccount)$/.test(t.command)) return [t.account];
+    if (/^(pay|billDue|approveRequest)$/.test(t.command)) return [t.from];
+    if (/^(transfer|addLink|removeLink)$/.test(t.command)) return [t.from, t.to];
     return [];
    };
    added.forEach(t => refsOf(t).forEach(ref => {
@@ -3463,7 +3463,7 @@ script
     if (!ID_RE.test(id) || ownIds.has(idl)) return;
     ownIds.add(idl);
     const ts = slipTs(t);
-    synth.push({ action: "createAccount", time: formatHumanTime((ts || Date.now()) - 60000), id, currency: "USD", location: "" });
+    synth.push({ command: "createAccount", time: formatHumanTime((ts || Date.now()) - 60000), id, currency: "USD", location: "" });
    }));
    return { merged: sortSlipsChrono(base.concat(synth, added)), added: synth.length + added.length };
   }
@@ -3771,7 +3771,7 @@ script
    if (p === "rank" || p === "level") return openRank();
    closeModals();
   }
-  // ===== Form / Raw toggle: every action form can flip to the raw slip block(s) it will append =====
+  // ===== Form / Raw toggle: every slip form can flip to the raw slip block(s) it will append =====
   const RF = {
    "name": { setName: { name: "name-input" } },
    "transfer": { transfer: { from: "transfer-from", to: "transfer-to", amount: "transfer-amount", note: "transfer-note" }, pay: { from: "transfer-from", to: "transfer-to", amount: "transfer-amount", note: "transfer-note" } },
@@ -3785,15 +3785,15 @@ script
    const txs = rawCapture || [];
    rawCapture = null;
    if (txs.length) return txs;
-   if (name === "new-request") return [{ action: "request", from: val("request-from"), to: val("request-to"), amount: val("request-amount"), note: val("request-note") }];
-   const action = Object.keys(RF[name] || {})[0], o = { action };
-   Object.keys((RF[name] || {})[action] || {}).forEach(k => { o[k] = val(RF[name][action][k]); });
+   if (name === "new-request") return [{ command: "request", from: val("request-from"), to: val("request-to"), amount: val("request-amount"), note: val("request-note") }];
+   const command = Object.keys(RF[name] || {})[0], o = { command };
+   Object.keys((RF[name] || {})[command] || {}).forEach(k => { o[k] = val(RF[name][command][k]); });
    return [o];
   }
   function rawTxsToForm(form, txs) {
    const fname = form.getAttribute("data-form"), spec = RF[fname] || {};
    if (fname === "new-request") {
-    const t = txs.find(x => x.action === "request") || txs[0];
+    const t = txs.find(x => x.command === "request") || txs[0];
     if (t) {
      setVal("request-from", t.from || t.name || "");
      setVal("request-to", t.to || "");
@@ -3812,7 +3812,7 @@ script
     updateRoutePreview(fname);
     return;
    }
-   txs.forEach(t => { const m = spec[t.action]; if (m) Object.keys(m).forEach(k => { const el = document.getElementById(m[k]); if (el && t[k] != null) el.value = t[k]; }); });
+   txs.forEach(t => { const m = spec[t.command]; if (m) Object.keys(m).forEach(k => { const el = document.getElementById(m[k]); if (el && t[k] != null) el.value = t[k]; }); });
    if (fname === "transfer" || fname === "send") updateRoutePreview(fname);
   }
   function setRawMode(form, raw) {
@@ -3853,7 +3853,7 @@ script
    const grew = k => after[k].length === before[k].length + 1;
    const acc = (s, id) => findAccountIn(s.accounts, id, s.owner);
    const amt = round2(t.amount);
-   switch (t.action) {
+   switch (t.command) {
     case "setName": return after.holder === (t.name || "");
     case "createAccount": return grew("accounts");
     case "changeAccountOrder": return (after.accountOrder || []).join(",") === parseAccountOrder(t.order).join(",");
@@ -3864,7 +3864,7 @@ script
     case "addTag": { const a = acc(before, t.account), b = acc(after, t.account); return !!a && !!b && b.tags.length === a.tags.length + 1; }
     case "removeTag": { const a = acc(before, t.account), b = acc(after, t.account); return !!a && !!b && b.tags.length === a.tags.length - 1; }
     case "deposit": { const a = acc(before, t.account); return !!a && amt > 0 && Math.abs(acc(after, t.account).balance - a.balance - amt) < 0.005; }
-    case "transfer": case "pay": { const f = acc(before, t.from); let to; if (t.action === "pay") { const d = acc(before, t.to); to = ADDR_RE.test(t.to || "") && (!d || (d !== f && d.currency === (f && f.currency))); } else { const d = acc(before, t.to); to = d && d !== f && d.currency === (f && f.currency); } return !!f && !!to && amt > 0 && f.balance >= amt; }
+    case "transfer": case "pay": { const f = acc(before, t.from); let to; if (t.command === "pay") { const d = acc(before, t.to); to = ADDR_RE.test(t.to || "") && (!d || (d !== f && d.currency === (f && f.currency))); } else { const d = acc(before, t.to); to = d && d !== f && d.currency === (f && f.currency); } return !!f && !!to && amt > 0 && f.balance >= amt; }
     case "request": return amt > 0 && grew("requests");
     case "approveRequest": {
      const rq = before.requests.find(r => r.id === t.request), afterRq = after.requests.find(r => r.id === t.request);
@@ -3888,7 +3888,7 @@ script
     if (err.textContent) return;
     const before = replay(log);
     log = log.concat([txs[i]]);
-    if (!rawApplied(before, replay(log), txs[i])) { err.textContent = "Slip " + (i + 1) + " (" + txs[i].action + ") could not be applied. Check the ids, amounts, and balances."; return; }
+    if (!rawApplied(before, replay(log), txs[i])) { err.textContent = "Slip " + (i + 1) + " (" + txs[i].command + ") could not be applied. Check the ids, amounts, and balances."; return; }
    });
    if (err.textContent) return;
    txs.forEach(t => txLog.push(t));
@@ -3938,11 +3938,11 @@ script
     if (action === "acct-owner") { e.preventDefault(); return startInlineEdit(el, "owner"); }
     if (action === "acct-icon") { e.preventDefault(); const ad = el.getAttribute("data-account"); iconPickFor = iconPickFor === ad ? "" : ad; return openAccountDetail(ad); }
     if (action === "acct-pick-icon") { e.preventDefault(); return pickIcon(el); }
-    if (action === "add-link") { e.preventDefault(); const from = el.getAttribute("data-account"), to = val("link-target"); if (!from || !to) return; append({ action: "addLink", from, to }); openAccountDetail(from); return; }
-    if (action === "remove-tag") { e.preventDefault(); const ad = el.getAttribute("data-account"), tag = el.getAttribute("data-tag"); append({ action: "removeTag", account: ad, tag }); openAccountDetail(ad); return; }
+    if (action === "add-link") { e.preventDefault(); const from = el.getAttribute("data-account"), to = val("link-target"); if (!from || !to) return; append({ command: "addLink", from, to }); openAccountDetail(from); return; }
+    if (action === "remove-tag") { e.preventDefault(); const ad = el.getAttribute("data-account"), tag = el.getAttribute("data-tag"); append({ command: "removeTag", account: ad, tag }); openAccountDetail(ad); return; }
     if (action === "start-add-tag") { e.preventDefault(); return startAddTag(); }
-    if (action === "quick-link") { e.preventDefault(); const from = el.getAttribute("data-from"), to = el.getAttribute("data-to"), fk = el.getAttribute("data-form-kind"); append({ action: "addLink", from, to }); updateRoutePreview(fk); return; }
-    if (action === "remove-asset") { e.preventDefault(); const ad = el.getAttribute("data-account"), aid = el.getAttribute("data-asset"); append({ action: "removeAsset", account: ad, id: aid }); openAccountDetail(ad); return; }
+    if (action === "quick-link") { e.preventDefault(); const from = el.getAttribute("data-from"), to = el.getAttribute("data-to"), fk = el.getAttribute("data-form-kind"); append({ command: "addLink", from, to }); updateRoutePreview(fk); return; }
+    if (action === "remove-asset") { e.preventDefault(); const ad = el.getAttribute("data-account"), aid = el.getAttribute("data-asset"); append({ command: "removeAsset", account: ad, id: aid }); openAccountDetail(ad); return; }
    }
    if (e.target.classList && e.target.classList.contains("modal")) { if (e.target.id === "modal-detail" && accountModalOpen()) return closeAccountAnimated(); closeAndClear(); }
    else if (e.target.closest && e.target.closest("#modal-detail.slip-mode.open") && !e.target.closest(".hw-slip, button, a, input, select, textarea, label, [role=button]")) closeAndClear();

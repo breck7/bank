@@ -1,14 +1,14 @@
 // Parsers for the slips in demoSlipsFile.scroll.
-// Each slip is a ScrollSet concept that starts with an "action" line.
+// Each slip is a ScrollSet concept that starts with a "command" line.
 // The lines print nothing on the page. inlineText inlines demoSlipsFile.scroll into index.html.
 abstractTxMeasureParser
  extends abstractStringMeasureParser
  javascript
   buildHtml() { return "" }
-txActionParser
- cue action
+txCommandParser
+ cue command
  extends abstractTxMeasureParser
- description Slip action: createFile, setName, createAccount, changeAccountOrder, updateAccount, closeAccount, addLink, removeLink, addAsset, removeAsset, addTag, removeTag, deposit, transfer, pay, billDue, incomeExpected, request, receive, approveRequest, declineRequest
+ description Slip command: createFile, setName, createAccount, changeAccountOrder, updateAccount, closeAccount, addLink, removeLink, addAsset, removeAsset, addTag, removeTag, deposit, transfer, pay, billDue, incomeExpected, request, receive, approveRequest, declineRequest
  float sortIndex 1
  boolean isMeasureRequired true
  boolean isConceptDelimiter true

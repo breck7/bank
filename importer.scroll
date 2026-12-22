@@ -277,7 +277,7 @@ script
     if (!slug) slug = dir === "in" ? "deposit" : "merchant";
     return slug + "." + (dir === "in" ? "payer" : "payee");
    }
-   function impIsSlipsText(s) { const head = String(s).slice(0, 4000); return /^\s*action\s/m.test(head) && /^\s*time\s/m.test(head); }
+   function impIsSlipsText(s) { const head = String(s).slice(0, 4000); return /^\s*command\s/m.test(head) && /^\s*time\s/m.test(head); }
    function impLooksTabular(text) {
     const s = String(text || "").replace(/^\uFEFF/, "").trim();
     if (!s || impIsSlipsText(s)) return false;
@@ -538,9 +538,9 @@ script
      if (!p || !t.amount) return;
      const amt = impNumStr(Math.abs(Number(t.amount) || 0));
      let acct = "", dir = "";
-     if (t.action === "deposit") { acct = String(t.account || "").toLowerCase(); if (mine.has(acct)) dir = "in"; }
-     else if (t.action === "pay") { acct = String(t.from || "").toLowerCase(); if (mine.has(acct)) dir = "out"; }
-     else if (t.action === "transfer") {
+     if (t.command === "deposit") { acct = String(t.account || "").toLowerCase(); if (mine.has(acct)) dir = "in"; }
+     else if (t.command === "pay") { acct = String(t.from || "").toLowerCase(); if (mine.has(acct)) dir = "out"; }
+     else if (t.command === "transfer") {
       const f = String(t.from || "").toLowerCase(), to = String(t.to || "").toLowerCase();
       if (mine.has(f)) { acct = f; dir = "out"; }
       else if (mine.has(to)) { acct = to; dir = "in"; }
@@ -580,7 +580,7 @@ script
      });
      const slips = [];
      accounts.forEach(info => {
-      if (!info.existing || replacing) slips.push({ action: "createAccount", time: mkTime(tCreate), id: info.id, currency: info.currency, location: info.location || "" });
+      if (!info.existing || replacing) slips.push({ command: "createAccount", time: mkTime(tCreate), id: info.id, currency: info.currency, location: info.location || "" });
      });
      const addrs = new Set(Array.from(accounts.values()).map(a => a.addr.toLowerCase()));
      const seen = replacing ? new Map() : impExistingKeys(baseLog, addrs);
@@ -597,11 +597,11 @@ script
       if (seen.get(k) > 0) { seen.set(k, seen.get(k) - 1); dupN++; return; }
       const time = mkTime(row.date);
       if (row.dir === "in") {
-       body.push({ action: "deposit", time, account: info.addr, amount: amtStr, note, _src: info.addr });
+       body.push({ command: "deposit", time, account: info.addr, amount: amtStr, note, _src: info.addr });
        inN++;
       } else {
        const to = row.counterparty || impCounterparty(row.desc, "out");
-       body.push({ action: "pay", time, from: info.addr, to, amount: amtStr, note, _src: info.addr });
+       body.push({ command: "pay", time, from: info.addr, to, amount: amtStr, note, _src: info.addr });
        outN++;
       }
      });
@@ -612,13 +612,13 @@ script
      body.forEach(t => {
       const amt = Number(t.amount) || 0;
       const src = String(t._src).toLowerCase();
-      if (t.action === "deposit") { bal[src] = (bal[src] || 0) + amt; return; }
+      if (t.command === "deposit") { bal[src] = (bal[src] || 0) + amt; return; }
       bal[src] = (bal[src] || 0) - amt;
       if (bal[src] < -0.00000001) need[src] = Math.max(need[src] || 0, -bal[src]);
      });
      const openings = Object.keys(need).map(k => {
       const info = Array.from(accounts.values()).find(a => a.addr.toLowerCase() === k);
-      return { action: "deposit", time: mkTime(tOpen), account: info ? info.addr : k, amount: impNumStr(Math.ceil(need[k] * 1e8 - 1e-6) / 1e8), note: "Opening balance for imported slips" };
+      return { command: "deposit", time: mkTime(tOpen), account: info ? info.addr : k, amount: impNumStr(Math.ceil(need[k] * 1e8 - 1e-6) / 1e8), note: "Opening balance for imported slips" };
      });
      body.forEach(t => { delete t._src; });
      const vals = Array.from(accounts.values());
@@ -635,7 +635,7 @@ script
     const ownForMatch = replacing ? [] : own;
     const slips = [], body = [];
     let inN = 0, outN = 0, trN = 0, dupN = 0;
-    if (targetId && (!existingTarget || replacing)) slips.push({ action: "createAccount", time: mkTime(tCreate), id: targetId, currency: targetCurrency, location: providerLabel });
+    if (targetId && (!existingTarget || replacing)) slips.push({ command: "createAccount", time: mkTime(tCreate), id: targetId, currency: targetCurrency, location: providerLabel });
     const seen = replacing ? new Map() : impExistingKeys(baseLog, targetAddr);
     const amtOut = v => isFiat(targetCurrency) ? impAmtStr(v) : impNumStr(v);
     parsed.rows.forEach(row => {
@@ -646,13 +646,13 @@ script
      if (seen.get(k) > 0) { seen.set(k, seen.get(k) - 1); dupN++; return; }
      const time = mkTime(row.date);
      if (other) {
-      body.push(row.dir === "in" ? { action: "transfer", time, from: other.addr, to: targetAddr, amount: amtOut(row.amount), note, _src: other.addr } : { action: "transfer", time, from: targetAddr, to: other.addr, amount: amtOut(row.amount), note, _src: targetAddr });
+      body.push(row.dir === "in" ? { command: "transfer", time, from: other.addr, to: targetAddr, amount: amtOut(row.amount), note, _src: other.addr } : { command: "transfer", time, from: targetAddr, to: other.addr, amount: amtOut(row.amount), note, _src: targetAddr });
       trN++;
      } else if (row.dir === "in") {
-      body.push({ action: "deposit", time, account: targetAddr, amount: amtOut(row.amount), note });
+      body.push({ command: "deposit", time, account: targetAddr, amount: amtOut(row.amount), note });
       inN++;
      } else {
-      body.push({ action: "pay", time, from: targetAddr, to: impCounterparty(row.desc, "out"), amount: amtOut(row.amount), note, _src: targetAddr });
+      body.push({ command: "pay", time, from: targetAddr, to: impCounterparty(row.desc, "out"), amount: amtOut(row.amount), note, _src: targetAddr });
       outN++;
      }
     });
@@ -661,16 +661,16 @@ script
     const need = {};
     body.forEach(t => {
      const amt = Number(t.amount);
-     if (t.action === "deposit") { const k = t.account.toLowerCase(); bal[k] = (bal[k] || 0) + amt; return; }
+     if (t.command === "deposit") { const k = t.account.toLowerCase(); bal[k] = (bal[k] || 0) + amt; return; }
      const src = String(t._src || t.from).toLowerCase();
      bal[src] = (bal[src] || 0) - amt;
      if (bal[src] < -0.00000001) need[src] = Math.max(need[src] || 0, -bal[src]);
-     if (t.action === "transfer") { const k = t.to.toLowerCase(); bal[k] = (bal[k] || 0) + amt; }
+     if (t.command === "transfer") { const k = t.to.toLowerCase(); bal[k] = (bal[k] || 0) + amt; }
     });
     const openings = Object.keys(need).map(k => {
      const info = own.find(o => o.addr.toLowerCase() === k);
      const addr = info ? info.addr : (k === targetAddr.toLowerCase() ? targetAddr : k);
-     return { action: "deposit", time: mkTime(tOpen), account: addr, amount: amtOut(Math.ceil(need[k] * 100 - 1e-6) / 100), note: "Opening balance for imported slips" };
+     return { command: "deposit", time: mkTime(tOpen), account: addr, amount: amtOut(Math.ceil(need[k] * 100 - 1e-6) / 100), note: "Opening balance for imported slips" };
     });
     body.forEach(t => { delete t._src; });
     const all = slips.concat(openings, body);
@@ -748,7 +748,7 @@ script
     const multi = !!st.parsed.multiAccount;
     const own = impOwnedList();
     const opts = own.map(a => '<option value="' + esc(a.id) + '"' + (st.target === a.id ? " selected" : "") + ">" + esc(a.id) + (a.location ? " · " + esc(a.location) : "") + "</option>").join("") + '<option value="__new__"' + (st.target === "__new__" ? " selected" : "") + ">New account…</option>";
-    const preview = b.slips.filter(t => t.action !== "createAccount").slice(0, 3).map(t => esc(serializeTx(t))).join("\n\n");
+    const preview = b.slips.filter(t => t.command !== "createAccount").slice(0, 3).map(t => esc(serializeTx(t))).join("\n\n");
     const acctField = multi
      ? '<label class="imp-field"><span>Account prefix</span><input id="imp-new" type="text" maxlength="20" placeholder="e.g. coinbase" value="' + esc(st.newName) + '"></label><div class="imp-field"><span>Subaccounts</span><span class="imp-hint" id="imp-subaccounts">' + esc((b.accountIds || []).join(", ") || "—") + "</span></div>"
      : '<label class="imp-field"><span>Target account</span><select id="imp-target">' + opts + "</select></label>" + (st.target === "__new__" ? '<label class="imp-field"><span>New account name</span><input id="imp-new" type="text" maxlength="32" placeholder="e.g. navyfed" value="' + esc(st.newName) + '"></label>' : "");
@@ -777,7 +777,7 @@ script
      const go = $("#imp-go"); if (go) { go.textContent = "Import " + b.count.toLocaleString("en-US") + " slip" + (b.count === 1 ? "" : "s"); go.disabled = !(b.count && b.targetId); }
      const sm = $(".imp-summary"); if (sm) sm.innerHTML = impSummaryHtml(b);
      const sub = $("#imp-subaccounts"); if (sub) sub.textContent = (b.accountIds || []).join(", ") || "—";
-     const pv = $(".imp-preview"); if (pv) pv.textContent = b.slips.filter(t => t.action !== "createAccount").slice(0, 3).map(serializeTx).join("\n\n") || "No new slips to import.";
+     const pv = $(".imp-preview"); if (pv) pv.textContent = b.slips.filter(t => t.command !== "createAccount").slice(0, 3).map(serializeTx).join("\n\n") || "No new slips to import.";
     });
     $$("[data-imp-mode]").forEach(btn => btn.addEventListener("click", () => { impState.mode = btn.getAttribute("data-imp-mode"); impRender(); }));
     const pa = $("#imp-paste");
@@ -836,7 +836,7 @@ script
     if (!b.count) return fail("Every row is already in your slips.");
     const prevLog = app.txLog, prevOverride = app.overrideSeed;
     // Keep the file identity (createFile / setName) so the owner stays the same and imported addresses still resolve.
-    if (st.mode === "replace") { app.txLog = fullLog().filter(t => t.action === "createFile" || t.action === "setName").concat(b.slips); app.overrideSeed = true; }
+    if (st.mode === "replace") { app.txLog = fullLog().filter(t => t.command === "createFile" || t.command === "setName").concat(b.slips); app.overrideSeed = true; }
     else { app.txLog = fullLog().concat(b.slips); app.overrideSeed = true; }
     try { refresh(); }
     catch (e) { app.txLog = prevLog; app.overrideSeed = prevOverride; refresh(); return fail("Could not import: " + (e.message || e)); }

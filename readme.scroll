@@ -10,7 +10,7 @@ favicon favicon.svg
 keywords bank, virtual bank, money of a people, accounts, currencies, ScrollSet, front-end
 metaTags
 
-businesses.scroll
+inlineJs businesses.js
 importer.scroll
 
 // ===== Demo slips file =====
@@ -1296,7 +1296,22 @@ script
   }
   // ===== Muted monochrome SVG pictograph library (24 locations + UI) =====
   // Account icons come from the account location/type for every account, own or other.
-  // Business names, domains, aliases, locations, and icons live in businesses.scroll.
+  // Business directory is a ScrollSet in businesses.scroll; buildConcepts compiles it to businesses.js.
+  const BUSINESS_ICONS = {}, BUSINESS_LOCATIONS = [], BUSINESS_LOC_MAP = {}, BUSINESS_STEMS = [];
+  businesses.forEach(c => {
+   if (c.path) {
+    BUSINESS_ICONS[c.id] = c.path;
+    if (c.name) {
+     BUSINESS_LOCATIONS.push(c.name);
+     String(c.aliases || "").split(",").filter(Boolean).forEach(k => { BUSINESS_LOC_MAP[k] = c.id; });
+    }
+   }
+   if (c.stem) String(c.stem).split(",").filter(Boolean).forEach(s => BUSINESS_STEMS.push(s.trim()));
+  });
+  const BUSINESSES = businesses.filter(c => !c.path && !c.stem).map(c => {
+   const domain = c.id, host = domain.split("/")[0];
+   return { domain, name: c.name || "", icon: c.icon || "", keys: [host.split(".")[0].toLowerCase().replace(/[^a-z0-9]/g, "")].filter(k => !BUSINESS_STEMS.includes(k)).concat(c.aliases ? c.aliases.split(",") : []) };
+  });
   const ALL_LOCATIONS = BUSINESS_LOCATIONS;
   const ICONS = {
    ...BUSINESS_ICONS,
@@ -1315,7 +1330,7 @@ script
   };
   const LOC_MAP = Object.assign({ man:"man", boy:"man", woman:"woman", girl:"woman" }, BUSINESS_LOC_MAP);
   function svgIcon(name) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.default) + "</svg>"; }
-  // ===== Provider directory (data in businesses.scroll): domain|name|icon|extra alias keys (stem of the domain is always a key) =====
+  // ===== Provider directory (ScrollSet in businesses.scroll; domain, name, icon, aliases) =====
   const PROVIDERS = BUSINESSES;
   const PROVIDER_KEYS = (() => { const m = {}; PROVIDERS.forEach(p => p.keys.forEach(k => { if (!m[k]) m[k] = p; })); return m; })();
   const providerKey = v => String(v || "").toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[^a-z0-9]/g, "");

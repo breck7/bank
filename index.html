@@ -6725,6 +6725,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
  // ===== Zoom + 3D flip: the clicked calendar slip / account tile (front = summary) zooms up and flips to its detail (back) =====
  let flipSource = null, flipStage = null;
  document.addEventListener("click", e => {
+  if (suppressClick) return;
   const t = e.target;
   const paper = t.closest && t.closest(".paper[data-paper]");
   const tile = !paper && t.closest && t.closest('#accounts-grid a.picto-box[data-drag-kind="account"]');

@@ -3625,6 +3625,12 @@ html[data-theme="wood"] .cal-search-wrap,html[data-theme="wood"] .cal-flt,html[d
 .modal.flip-away{animation:none!important;background-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .modal.flip-blur::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:rgba(19,34,28,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;animation:flip-blur-in 550ms ease-out forwards}
 @keyframes flip-blur-in{from{opacity:0}to{opacity:1}}
+@keyframes flip-blur-out{from{opacity:1}to{opacity:0}}
+.modal.flip-closing::before{animation:flip-blur-out 550ms ease-in forwards}
+.modal.flip-closing>.modal-card{opacity:0!important;animation:none!important}
+.modal.flip-closing.flip-cycle::before{animation:none;opacity:1}
+.flip-close-stage{perspective:1400px}
+.flip-close-stage .flip-front>.modal-card{width:100%!important;height:100%!important;max-height:none!important;margin:0!important;animation:none!important}
 .modal.flip-done::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:rgba(19,34,28,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .modal.flip-done .modal-card,.modal.flip-done .hw-viewer,.modal.flip-done .hw-slip{animation:none!important}
 .modal.flip-done.open{animation:none!important}
@@ -4712,6 +4718,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
   grid.innerHTML = boxes.join("");
   grid.classList.toggle("sorting", sortMode);
   const done = $("#sort-done"); if (done) done.hidden = !sortMode;
+  syncLiftedTile();
  }
  function renderSecondary() {
   const el = $("#sec-strip");
@@ -5441,7 +5448,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
   const paper = t.closest && t.closest(".paper[data-paper]");
   const tile = !paper && t.closest && t.closest('#accounts-grid a.picto-box[data-drag-kind="account"]');
   if (paper && !paper.closest(".cal-ghost")) flipSource = { kind: "slip", el: paper, rect: paper.getBoundingClientRect(), clone: paper.cloneNode(true), at: Date.now() };
-  else if (tile && !sortMode) flipSource = { kind: "account", el: tile, rect: tile.getBoundingClientRect(), clone: tile.cloneNode(true), at: Date.now() };
+  else if (tile && !sortMode && !accountModalOpen()) { flipSource = { kind: "account", el: tile, rect: tile.getBoundingClientRect(), clone: tile.cloneNode(true), at: Date.now() }; liftTile(tile.getAttribute("data-drag-id")); }
  }, true);
  let flipLive = null;
  function clearFlipStage() {
@@ -5520,12 +5527,118 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
    extras.forEach(n => { n.style.transition = "opacity 320ms ease-out 260ms"; n.style.opacity = "1"; });
   }));
  }
- function closeModals() { $$(".modal.flip-done").forEach(m => m.classList.remove("flip-done")); if (!flipLive && !$("#modal-detail").classList.contains("flip-away")) clearFlipStage(); iconPickFor = ""; view = null; $$(".modal.open").forEach(m => m.classList.remove("open", "slip-mode", "rank-mode")); }
+ function closeModals() { if (!flipClose) dropLiftedTile(); if (flipClose) { const f = flipClose; flipClose = null; if (f.stage) f.stage.remove(); if (f.tile) f.tile.style.visibility = ""; liftedAddr = ""; syncLiftedTile(); $("#modal-detail").classList.remove("flip-closing", "flip-cycle"); } $$(".modal.flip-done").forEach(m => m.classList.remove("flip-done")); if (!flipLive && !$("#modal-detail").classList.contains("flip-away")) clearFlipStage(); iconPickFor = ""; view = null; $$(".modal.open").forEach(m => m.classList.remove("open", "slip-mode", "rank-mode")); }
  function clearHash() { routeHash = ""; }
  // Nothing is ever written to the URL: the slips log lives in localStorage and the view lives in memory (routeHash).
  let routeHash = "";
  function cleanUrl() { if (location.search || location.hash) { try { history.replaceState(null, "", location.pathname); } catch (e) {} } }
  function goHash(h) { routeHash = h || ""; route(); }
+ function stepAccount(dir) {
+  const list = [...document.querySelectorAll('#accounts-grid a.picto-box[data-drag-kind="account"]')].map(t => t.getAttribute("data-drag-id")).filter(Boolean);
+  if (list.length < 2 || !view) return;
+  const cur = String(view.arg || "").toLowerCase();
+  let i = list.findIndex(x => x.toLowerCase() === cur);
+  if (i < 0) { const acc = getAccount(view.arg); if (acc) i = list.findIndex(x => x.toLowerCase() === accountAddr(acc).toLowerCase()); }
+  const next = list[((i < 0 ? 0 : i + dir) + list.length) % list.length];
+  iconPickFor = "";
+  if (flipClose) { flipClose.next = next; return; }
+  if (flipLive && flipLive.kind === "account") clearFlipStage();
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return openAccountDetail(next);
+  closeAccountAnimated(next);
+ }
+ // ===== Reverse 3D flip: closing an account modal flies the card back onto its tile (mirror of runFlipOpen) =====
+ // The close flyer lives inside #modal-detail so its cloned card keeps the modal styling.
+ let flipClose = null, forceAccountFlip = false, liftedAddr = "";
+ function syncLiftedTile() {
+  $$('#accounts-grid a.picto-box[data-drag-kind="account"]').forEach(t => {
+   const on = !!liftedAddr && String(t.getAttribute("data-drag-id") || "").toLowerCase() === liftedAddr;
+   if (on) { if (t.style.visibility !== "hidden") t.style.visibility = "hidden"; }
+   else if (t.style.visibility === "hidden" && !(flipClose && flipClose.tile === t)) t.style.visibility = "";
+  });
+ }
+ function liftTile(addr) { liftedAddr = String(addr || "").toLowerCase(); syncLiftedTile(); }
+ function dropLiftedTile() { liftedAddr = ""; syncLiftedTile(); }
+ const accountModalOpen = () => { const md = $("#modal-detail"); return !!(view && view.key === "account" && md && md.classList.contains("open")); };
+ function tileForAccount(addr) {
+  const want = String(addr || "").toLowerCase();
+  return [...document.querySelectorAll('#accounts-grid a.picto-box[data-drag-kind="account"]')].find(t => String(t.getAttribute("data-drag-id") || "").toLowerCase() === want) || null;
+ }
+ function finishFlipClose() {
+  if (!flipClose) return;
+  const f = flipClose; flipClose = null;
+  if (f.stage) f.stage.remove();
+  liftedAddr = "";
+  if (f.tile) f.tile.style.visibility = "";
+  syncLiftedTile();
+  const md = $("#modal-detail");
+  md.classList.remove("flip-closing", "flip-done", "flip-blur", "flip-cycle");
+  if (f.next && getAccount(f.next)) {
+   const nt = tileForAccount(f.next);
+   view = null;
+   if (nt) flipSource = { kind: "account", el: nt, rect: nt.getBoundingClientRect(), clone: nt.cloneNode(true), at: Date.now() };
+   forceAccountFlip = true;
+   openAccountDetail(f.next);
+   forceAccountFlip = false;
+   return;
+  }
+  closeAndClear();
+ }
+ function closeAccountAnimated(nextAddr) {
+  if (flipClose) return;
+  const md = $("#modal-detail");
+  if (!accountModalOpen() || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return closeAndClear();
+  if (flipLive) clearFlipStage();
+  const card = md.querySelector(".modal-card");
+  const tile = tileForAccount(view.arg);
+  if (!card || !tile) return closeAndClear();
+  const from = card.getBoundingClientRect(), to = tile.getBoundingClientRect();
+  if (!from.width || !from.height || !to.width || !to.height) return closeAndClear();
+  const stage = document.createElement("div");
+  stage.className = "flip-stage flip-close-stage";
+  stage.setAttribute("aria-hidden", "true");
+  stage.style.left = from.left + "px"; stage.style.top = from.top + "px";
+  stage.style.width = from.width + "px"; stage.style.height = from.height + "px";
+  const inner = document.createElement("div");
+  inner.className = "flip-inner";
+  const front = document.createElement("div");
+  front.className = "flip-face flip-front";
+  const srcBody = card.querySelector(".modal-body"), srcCardScroll = card.scrollTop;
+  const bodyScroll = srcBody ? srcBody.scrollTop : 0;
+  const cardClone = card.cloneNode(true);
+  cardClone.removeAttribute("id");
+  cardClone.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+  cardClone.style.setProperty("transform", "none", "important");
+  front.appendChild(cardClone);
+  const back = document.createElement("div");
+  back.className = "flip-face flip-back";
+  const tileClone = tile.cloneNode(true);
+  tileClone.removeAttribute("id");
+  tileClone.style.setProperty("width", to.width + "px", "important"); tileClone.style.setProperty("height", to.height + "px", "important");
+  tileClone.style.setProperty("transform", "scale(" + (from.width / to.width) + "," + (from.height / to.height) + ")", "important");
+  back.appendChild(tileClone);
+  inner.appendChild(front); inner.appendChild(back);
+  const cloneBody = cardClone.querySelector(".modal-body");
+  stage.appendChild(inner);
+  md.appendChild(stage); // inside #modal-detail so every #modal-detail / .modal scoped style applies to the flyer
+  cardClone.scrollTop = srcCardScroll; if (cloneBody) cloneBody.scrollTop = bodyScroll;
+  md.classList.remove("flip-blur");
+  md.classList.add("flip-done", "flip-closing");
+  const tileVis = tile.style.visibility;
+  tile.style.visibility = "hidden";
+  flipClose = { stage, inner, tile, tileVis, next: typeof nextAddr === "string" ? nextAddr : "" };
+  if (flipClose.next) md.classList.add("flip-cycle");
+  const dx = (to.left + to.width / 2) - (from.left + from.width / 2), dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+  const end = "translate(" + dx + "px," + dy + "px) scale(" + (to.width / from.width) + "," + (to.height / from.height) + ") rotateY(180deg)";
+  inner.style.transform = "translate(0px,0px) scale(1,1) rotateY(0deg)";
+  void inner.offsetWidth;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+   if (!flipClose || flipClose.inner !== inner) return;
+   inner.style.transition = "transform 680ms cubic-bezier(0.64, 0, 0.78, 0)";
+   inner.style.transform = end;
+  }));
+  inner.addEventListener("transitionend", ev => { if (ev.target === inner && ev.propertyName === "transform") finishFlipClose(); });
+  setTimeout(() => { if (flipClose && flipClose.inner === inner) finishFlipClose(); }, 1100);
+ }
  function closeAndClear() { if (rawCapture) return; slipDayScope = ""; closeModals(); clearHash(); }
  // ===== URL state: every form field in an open view is mirrored into the hash =====
  // Param names per view. Values equal to the view's defaults are left out of the URL.
@@ -5674,7 +5787,8 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
   const reopen = view && view.path === "account";
   openModal("detail", null, { path: "account", arg: addr, key: "account" });
   if (reopen && flipLive && flipLive.kind === "account") { flipLive.el.appendChild(flipLive.face); if (!flipLive.started) startFlipLive(); }
-  else if (!reopen) runFlipOpen("account");
+  else if (!reopen || forceAccountFlip) runFlipOpen("account");
+  liftTile(addr);
  }
  function addTagTo(addr, raw) {
   const a = getAccount(addr), tag = String(raw || "").trim();
@@ -6437,7 +6551,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
    if (action === "imp-file") { e.preventDefault(); const fi = $("#imp-file-input"); if (fi) fi.click(); return; }
    if (action === "import-slips") { e.preventDefault(); const fi = $("#history-file-input"); if (fi) fi.click(); return; }
    if (action === "run-cmd") { e.preventDefault(); return runShortcut(SHORTCUTS[Number(el.getAttribute("data-cmd"))]); }
-   if (action === "close") { e.preventDefault(); return closeAndClear(); }
+   if (action === "close") { e.preventDefault(); if (accountModalOpen() && el.closest("#modal-detail")) return closeAccountAnimated(); return closeAndClear(); }
    if (action === "amount-max") { e.preventDefault(); return fillMaxAmount(el); }
    if (action === "acct-rename") { e.preventDefault(); return startInlineEdit(el, "id"); }
    if (action === "acct-owner") { e.preventDefault(); return startInlineEdit(el, "owner"); }
@@ -6449,12 +6563,12 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
    if (action === "quick-link") { e.preventDefault(); const from = el.getAttribute("data-from"), to = el.getAttribute("data-to"), fk = el.getAttribute("data-form-kind"); append({ action: "addLink", from, to }); updateRoutePreview(fk); return; }
    if (action === "remove-asset") { e.preventDefault(); const ad = el.getAttribute("data-account"), aid = el.getAttribute("data-asset"); append({ action: "removeAsset", account: ad, id: aid }); openAccountDetail(ad); return; }
   }
-  if (e.target.classList && e.target.classList.contains("modal")) closeAndClear();
+  if (e.target.classList && e.target.classList.contains("modal")) { if (e.target.id === "modal-detail" && accountModalOpen()) return closeAccountAnimated(); closeAndClear(); }
   else if (e.target.closest && e.target.closest("#modal-detail.slip-mode.open") && !e.target.closest(".hw-slip, button, a, input, select, textarea, label, [role=button]")) closeAndClear();
  });
  document.addEventListener("focusout", e => { if (e.target && e.target.id === "tag-input" && !e.target.value.trim()) cancelAddTag(); });
  document.addEventListener("keydown", e => {
-  if (e.key === "Escape") { if (e.target && e.target.id === "tag-input") { e.preventDefault(); e.stopPropagation(); cancelAddTag(); return; } if (e.target && e.target.id === "cal-search") { e.preventDefault(); if (calQuery || e.target.value) { e.target.value = ""; setCalQuery(""); } e.target.blur(); return; } if (sortMode && !document.querySelector(".modal.open")) return setSortMode(false); if (calRange !== "1mo" && !document.querySelector(".modal.open")) return setCalRange("1mo"); return closeAndClear(); }
+  if (e.key === "Escape") { if (e.target && e.target.id === "tag-input") { e.preventDefault(); e.stopPropagation(); cancelAddTag(); return; } if (e.target && e.target.id === "cal-search") { e.preventDefault(); if (calQuery || e.target.value) { e.target.value = ""; setCalQuery(""); } e.target.blur(); return; } if (sortMode && !document.querySelector(".modal.open")) return setSortMode(false); if (calRange !== "1mo" && !document.querySelector(".modal.open")) return setCalRange("1mo"); if (accountModalOpen()) return closeAccountAnimated(); return closeAndClear(); }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if ((e.key === "z" || e.key === "Z") && !e.shiftKey && !document.querySelector(".modal.open")) {
    const zt = e.target;
@@ -6473,6 +6587,12 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
    if (st && (st.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(st.tagName))) return;
    e.preventDefault();
    return stepSlip(e.key === "ArrowLeft" ? -1 : 1);
+  }
+  if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && accountModalOpen()) {
+   const ct = e.target;
+   if (ct && (ct.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(ct.tagName))) return;
+   e.preventDefault();
+   return stepAccount(e.key === "ArrowLeft" ? -1 : 1);
   }
   if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !sortMode && !document.querySelector(".modal.open")) {
    const at = e.target;

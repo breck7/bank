@@ -2219,12 +2219,29 @@ script
   // Day-only scope: clicking a day (or one of its slips) with no query filters zooms a stack of just that day's slips.
   let slipDayScope = "";
   const calFiltersActive = () => !!calQuery.trim() || !calFilter.in || !calFilter.out || !calFilter.neu;
+  // Same order as the board stacks: per day, top green inflow first, then red outflows, then white transfers at the bottom (stable within a colour).
+  function boardStackOrder(list) {
+   const days = [], byDay = {};
+   list.forEach(o => { const k = dayKey(o.t.ts); if (!byDay[k]) { byDay[k] = []; days.push(k); } byDay[k].push(o); });
+   const rank = o => { const sg = txMeta(o.t).sign; return sg > 0 ? 2 : sg < 0 ? 1 : 0; };
+   return days.reduce((acc, k) => acc.concat(byDay[k].map((o, i) => ({ o, i })).sort((a, b) => rank(b.o) - rank(a.o) || a.i - b.i).map(x => x.o)), []);
+  }
+  // Lifted slips: while a zoomed slip stack is open, its slips are hidden on the calendar board (layout preserved).
+  let liftedSlipIdxs = null;
+  function syncLiftedSlips() {
+   document.querySelectorAll(".paper[data-paper]").forEach(p => {
+    const e = calPapers[Number(p.dataset.paper)];
+    const on = !!(liftedSlipIdxs && e && liftedSlipIdxs.has(e.idx));
+    if (on) { if (p.style.visibility !== "hidden") p.style.visibility = "hidden"; }
+    else if (p.style.visibility === "hidden") p.style.visibility = "";
+   });
+  }
   function slipStackOrdered(idx) {
    const vis = visibleSlipOrdered();
    const base = vis.some(o => o.idx === idx) ? vis : slipOrdered();
-   if (!slipDayScope || calFiltersActive()) return base;
+   if (!slipDayScope || calFiltersActive()) return boardStackOrder(base);
    const day = base.filter(o => dayKey(o.t.ts) === slipDayScope);
-   return day.some(o => o.idx === idx) ? day : base;
+   return boardStackOrder(day.some(o => o.idx === idx) ? day : base);
   }
   function openDaySlip(dayEl, idx) {
    slipDayScope = dayEl && !calFiltersActive() ? (dayEl.getAttribute("data-day") || "") : "";
@@ -2301,6 +2318,8 @@ script
    hwBusy = null;
    hwThrownEls.forEach(n => n.remove()); hwThrownEls = [];
    const ordered = slipStackOrdered(idx), pos = ordered.findIndex(o => o.idx === idx);
+   liftedSlipIdxs = new Set(ordered.map(o => o.idx));
+   syncLiftedSlips();
    $("#detail-title").textContent = "Slip";
    $("#detail-body").innerHTML = '<div class="hw-viewer"><button type="button" class="hw-nav-btn hw-prev" data-action="slip-prev" title="Previous slip (←)" aria-label="Previous slip"' + (pos <= 0 ? ' disabled aria-disabled="true"' : '') + '>←</button><div class="hw-stack" data-slip="' + idx + '"></div><button type="button" class="hw-nav-btn hw-next" data-action="slip-next" title="Next slip (→)" aria-label="Next slip"' + (pos >= ordered.length - 1 ? ' disabled aria-disabled="true"' : '') + '>→</button></div>';
    const stack = $("#detail-body .hw-stack");
@@ -2439,7 +2458,7 @@ script
    b.title = text + " (k)";
    b.setAttribute("aria-label", text);
   }
-  function render() { renderTopIcons(); renderGreeting(); renderLevelButton(); renderTotals(); renderAccounts(); renderChart(); renderSecondary(); }
+  function render() { renderTopIcons(); renderGreeting(); renderLevelButton(); renderTotals(); renderAccounts(); renderChart(); renderSecondary(); syncLiftedSlips(); }
   // ===== Selects + prefill =====
   function accountOptions(selected, list) {
    const accs = list || ownAccounts();
@@ -2585,7 +2604,7 @@ script
     extras.forEach(n => { n.style.transition = "opacity 320ms ease-out 260ms"; n.style.opacity = "1"; });
    }));
   }
-  function closeModals() { if (!flipClose) dropLiftedTile(); if (flipClose) { const f = flipClose; flipClose = null; if (f.stage) f.stage.remove(); if (f.tile) f.tile.style.visibility = ""; liftedAddr = ""; syncLiftedTile(); $("#modal-detail").classList.remove("flip-closing", "flip-cycle"); } $$(".modal.flip-done").forEach(m => m.classList.remove("flip-done")); if (!flipLive && !$("#modal-detail").classList.contains("flip-away")) clearFlipStage(); iconPickFor = ""; view = null; $$(".modal.open").forEach(m => m.classList.remove("open", "slip-mode", "rank-mode")); }
+  function closeModals() { if (liftedSlipIdxs) { liftedSlipIdxs = null; syncLiftedSlips(); } if (!flipClose) dropLiftedTile(); if (flipClose) { const f = flipClose; flipClose = null; if (f.stage) f.stage.remove(); if (f.tile) f.tile.style.visibility = ""; liftedAddr = ""; syncLiftedTile(); $("#modal-detail").classList.remove("flip-closing", "flip-cycle"); } $$(".modal.flip-done").forEach(m => m.classList.remove("flip-done")); if (!flipLive && !$("#modal-detail").classList.contains("flip-away")) clearFlipStage(); iconPickFor = ""; view = null; $$(".modal.open").forEach(m => m.classList.remove("open", "slip-mode", "rank-mode")); }
   function clearHash() { routeHash = ""; }
   // Nothing is ever written to the URL: the slips log lives in localStorage and the view lives in memory (routeHash).
   let routeHash = "";

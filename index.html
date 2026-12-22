@@ -12551,9 +12551,6 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
  // ===== The history file: a ScrollSet of slips =====
  // One concept per slip, concepts separated by blank lines,
  // each line is "key value". All app state is derived by replaying it.
- // 1-word verbs; legacy *Money verbs are normalized on read.
- const ACTION_ALIASES = { sendMoney: "pay", payMoney: "pay", depositMoney: "deposit", transferMoney: "transfer", requestMoney: "request", receiveMoney: "receive" };
- const canonAction = v => ACTION_ALIASES[v] || v;
  function parseBlock(block) {
   const o = {};
   String(block).split("\n").forEach(line => {
@@ -12561,8 +12558,8 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
    if (!line) return;
    const i = line.indexOf(" ");
    let k = i < 0 ? line : line.slice(0, i);
-   if (k === "date") k = "time"; // "date" is the written name; legacy "time" still parses
-   if (k === "action") { o.action = canonAction(line.slice(i + 1)); return; }
+   if (k === "date") k = "time";
+   if (k === "action") { o.action = i < 0 ? "" : line.slice(i + 1); return; }
    o[k] = i < 0 ? "" : line.slice(i + 1);
   });
   return o;
@@ -12653,7 +12650,6 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
  const normAddrText = s => String(s).replace(/(^|[^A-Za-z0-9_.@\/])@?([A-Za-z][A-Za-z0-9_]*)\/([A-Za-z0-9]+(?:\.[A-Za-z0-9]+)?)/g, (all, pre, o, id) => pre + legacyOwnerName(o) + "." + id).replace(/(^|[^A-Za-z0-9_.])@([A-Za-z0-9_]+)/g, (all, pre, o) => pre + legacyOwnerName(o));
  function normalizeSlip(t) {
   const o = Object.assign({}, t);
-  if (typeof o.action === "string") o.action = canonAction(o.action);
   if (typeof o.location === "string" && /^(boy|girl)$/i.test(o.location.trim())) o.location = o.location.trim().toLowerCase() === "boy" ? "Man" : "Woman";
   if (o.action === "createFile") { const raw = o.owner || o.handle; delete o.handle; if (raw) o.owner = normOwnerName(raw); return o; }
   ["account", "from", "to"].forEach(k => { if (typeof o[k] === "string") o[k] = normAddr(o[k]); });
@@ -13865,7 +13861,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
    const short = a => isOwnAccount(a) ? a.id : accountAddr(a);
    box.hidden = false;
    box.innerHTML = '<div class="route-head"><span>Proposed route</span><span class="muted">' + hops.length + ' steps</span></div>' +
-    '<div class="route-steps">' + hops.map((h, i) => '<div class="route-step"><span>' + (i + 1) + '. ' + esc(short(h.from)) + ' → ' + esc(short(h.to)) + '</span><span class="step-kind">' + (h.kind === "sendMoney" ? "Pay" : "Move") + '</span></div>').join("") + '</div>';
+    '<div class="route-steps">' + hops.map((h, i) => '<div class="route-step"><span>' + (i + 1) + '. ' + esc(short(h.from)) + ' → ' + esc(short(h.to)) + '</span><span class="step-kind">' + (h.kind === "pay" ? "Pay" : "Move") + '</span></div>').join("") + '</div>';
    if (sub) sub.textContent = baseLabel + " in " + hops.length + " steps";
    return;
   }

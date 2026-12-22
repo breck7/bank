@@ -12062,6 +12062,10 @@ html[data-theme="wood"] .cal-search-wrap,html[data-theme="wood"] .cal-flt,html[d
 .raw-fields[hidden],.raw-editor[hidden]{display:none}
 .raw-tx{width:100%;min-height:160px;resize:vertical;font-family:var(--mono);font-size:12px;line-height:1.45;padding:10px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2)}
 .raw-tx:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.history-search-wrap{display:flex;align-items:center;gap:8px;margin:12px 0 0}
+.history-search{flex:1;min-width:0;font-family:var(--mono);font-size:12.5px;padding:8px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink)}
+.history-search:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.history-count{font-size:12px;color:var(--muted);white-space:nowrap}
 .raw-err{color:var(--danger);font-size:12.5px}
 .raw-err:empty{display:none}
 .modal-body .raw-toggle,.modal-body .raw-editor{padding:0}
@@ -12354,14 +12358,14 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
  .imp-stat b{font-size:12.5px}
  .imp-preview{font-size:10px;max-height:170px}
 }</style>
-<header id="particle52" class="topbar"><div id="particle1" class="topbar-inner wrap" class="topbar-inner wrap"><a id="particle1" href="#about" title="About" class="brand"><span id="particle3" class="brand-mark">M</span></a>
+<header id="particle53" class="topbar"><div id="particle1" class="topbar-inner wrap" class="topbar-inner wrap"><a id="particle1" href="#about" title="About" class="brand"><span id="particle3" class="brand-mark">M</span></a>
 <button id="holder-name" data-action="edit-name" title="Edit name (n)" class="holder-btn">Money of a People</button>
 <span id="total-balance" class="top-total">$0.00</span>
 <div id="particle4" class="top-actions"><div id="sec-strip" class="sec-strip"></div>
 <button class="btn small sort-done" id="sort-done" data-action="sort-done" class="btn small sort-done">Done</button>
 <a id="btn-history" href="#history" title="Slips file (f)" aria-label="Slips file" aria-label="Links" class="ico-btn"></a>
 <a id="btn-help" href="#shortcuts" title="Commands (?)" aria-label="Commands" class="ico-btn"></a></div></div></header>
-<main id="particle54" class="stage wrap" class="stage wrap"><div id="accounts-grid" class="accounts-grid"></div>
+<main id="particle55" class="stage wrap" class="stage wrap"><div id="accounts-grid" class="accounts-grid"></div>
 <section id="sec-chart" class="chart-card"><div id="chart-wrap" ></div></section></main>
 <div id="modal-transfer" data-modal="transfer" class="modal"><div id="particle3" class="modal-card"><div id="particle1" class="modal-head"><h3 id="particle1" >Move</h3>
 <button id="particle2" data-action="close" aria-label="Close" class="icon-btn">×</button></div>
@@ -12719,11 +12723,12 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
   }
   return null;
  }
+ const parseAccountOrder = v => Array.from(new Set(String(v || "").split(",").map(x => normAddr(x.trim()).toLowerCase()).filter(Boolean)));
  // Pure reducer: log in, state out. Account ids are user-chosen; request IDs are sequential (r1, r2, ...),
  // randomness is seeded from each slip, so replay is identical everywhere.
  // Invalid slips (e.g. overdrafts) are skipped.
  function replay(txs) {
-  const s = { version: 2, owner: "breckyunits", file: { publicKey: "", privateKeyPhrase: "" }, holder: "", accounts: [], links: [], requests: [], slips: [], settings: {} };
+  const s = { version: 2, owner: "breckyunits", file: { publicKey: "", privateKeyPhrase: "" }, holder: "", accounts: [], accountOrder: [], links: [], requests: [], slips: [], settings: {} };
   const n = { r: 0 };
   const find = (list, id) => list.find(x => x.id === id);
   txs.forEach((t, i) => {
@@ -12739,8 +12744,14 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
     const effOwner = owner && owner.toLowerCase() !== cleanOwner(s.owner).toLowerCase() ? owner : "";
     const cand = { id, owner: effOwner };
     const addr = accountAddr(cand, s.owner).toLowerCase();
-    if (ID_RE.test(id) && !s.accounts.some(x => accountAddr(x, s.owner).toLowerCase() === addr)) s.accounts.push({ id, owner: effOwner, currency, location: t.location || "", number: t.number || dg(4), balance: 0, assets: [], tags: [], createdAt: ts });
+    if (ID_RE.test(id) && !s.accounts.some(x => accountAddr(x, s.owner).toLowerCase() === addr)) {
+     s.accounts.push({ id, owner: effOwner, currency, location: t.location || "", number: t.number || dg(4), balance: 0, assets: [], tags: [], createdAt: ts });
+     const rank = x => { const i = s.accountOrder.indexOf(x); return i < 0 ? Infinity : i; };
+     const others = s.accounts.slice(0, -1).map((x, i) => ({ k: accountAddr(x, s.owner).toLowerCase(), i, r: rank(accountAddr(x, s.owner).toLowerCase()) })).sort((x, y) => x.r === y.r ? x.i - y.i : x.r - y.r).map(x => x.k);
+     s.accountOrder = others.filter(k => k !== addr).concat([addr]);
+    }
    }
+   else if (t.action === "changeAccountOrder") { s.accountOrder = parseAccountOrder(t.order); }
    else if (t.action === "updateAccount") { if (a) {
     if (t.location != null) a.location = t.location === "none" ? "" : t.location;
     if (t.currency) a.currency = t.currency;
@@ -12753,11 +12764,12 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
      a.aliases = (a.aliases || []).concat([oldAddr]);
      a.id = nid;
      a.owner = nowOwner;
+     s.accountOrder = s.accountOrder.map(x => x === oldAddr.toLowerCase() ? newAddr.toLowerCase() : x);
      s.slips.forEach(x => ["from", "to", "note"].forEach(k => { if (typeof x[k] === "string" && x[k].includes(oldAddr)) x[k] = x[k].split(oldAddr).join(newAddr); }));
      s.links.forEach(l => { if (l.from.toLowerCase() === oldAddr.toLowerCase()) l.from = newAddr; if (l.to.toLowerCase() === oldAddr.toLowerCase()) l.to = newAddr; });
     }
    } }
-   else if (t.action === "closeAccount") { if (a && (!isOwnAccount(a, s.owner) || (a.balance <= 0.01 && assetsTotal(a) <= 0.01))) { const ad = accountAddr(a, s.owner).toLowerCase(); s.accounts.splice(s.accounts.indexOf(a), 1); s.links = s.links.filter(l => l.from.toLowerCase() !== ad && l.to.toLowerCase() !== ad); } }
+   else if (t.action === "closeAccount") { if (a && (!isOwnAccount(a, s.owner) || (a.balance <= 0.01 && assetsTotal(a) <= 0.01))) { const ad = accountAddr(a, s.owner).toLowerCase(); s.accounts.splice(s.accounts.indexOf(a), 1); s.accountOrder = s.accountOrder.filter(x => x !== ad); s.links = s.links.filter(l => l.from.toLowerCase() !== ad && l.to.toLowerCase() !== ad); } }
    else if (t.action === "addLink") { const fa = findAccountIn(s.accounts, t.from, s.owner), fb = findAccountIn(s.accounts, t.to, s.owner); const ca = fa ? accountAddr(fa, s.owner) : String(t.from || "").trim(), cb = fb ? accountAddr(fb, s.owner) : String(t.to || "").trim(); if (ADDR_RE.test(ca) && ADDR_RE.test(cb) && ca.toLowerCase() !== cb.toLowerCase() && !s.links.some(l => linkMatch(l, ca, cb))) s.links.push({ from: ca, to: cb }); }
    else if (t.action === "removeLink") { const fa = findAccountIn(s.accounts, t.from, s.owner), fb = findAccountIn(s.accounts, t.to, s.owner); const ca = fa ? accountAddr(fa, s.owner) : String(t.from || "").trim(), cb = fb ? accountAddr(fb, s.owner) : String(t.to || "").trim(); s.links = s.links.filter(l => !linkMatch(l, ca, cb)); }
    else if (t.action === "addAsset") { if (a) { const aid = String(t.id || "").trim(), aval = round2(t.value); if (aid && !/\s/.test(aid) && aval >= 0) { const ex = a.assets.find(x => x.id.toLowerCase() === aid.toLowerCase()); if (ex) { ex.id = aid; ex.value = aval; } else a.assets.push({ id: aid, value: aval }); } } }
@@ -12938,16 +12950,20 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
   const el = $("#total-balance");
   if (el) el.textContent = money(cash);
  }
- // ===== Account order + sort mode: custom grid order lives in localStorage, not in the slips file =====
- const ORDER_KEY = "moneyOfAPeople.accountOrder";
+ // ===== Account order + sort mode: replayed from changeAccountOrder slips; new accounts go last =====
  let sortMode = false, sortDrag = null;
- const orderKeys = a => [accountAddr(a)].concat(a.aliases || []).map(x => x.toLowerCase());
- function loadOrder() { try { const v = JSON.parse(localStorage.getItem(ORDER_KEY) || "[]"); return Array.isArray(v) ? v.map(x => String(x).toLowerCase()) : []; } catch (e) { return []; } }
- function saveOrder(list) { try { localStorage.setItem(ORDER_KEY, JSON.stringify(list)); } catch (e) {} }
  function orderedAccounts() {
-  const order = loadOrder();
-  const rank = a => { let r = Infinity; orderKeys(a).forEach(k => { const i = order.indexOf(k); if (i >= 0 && i < r) r = i; }); return r; };
-  return state.accounts.map((a, i) => ({ a, i, r: rank(a) })).sort((x, y) => (x.r - y.r) || (x.i - y.i)).map(x => x.a);
+  const order = (state.accountOrder || []).map(x => String(x).toLowerCase());
+  const rank = a => { const i = order.indexOf(accountAddr(a).toLowerCase()); return i < 0 ? Infinity : i; };
+  return state.accounts.map((a, i) => ({ a, i, r: rank(a) })).sort((x, y) => x.r === y.r ? x.i - y.i : x.r - y.r).map(x => x.a);
+ }
+ function commitAccountOrder() {
+  const list = sortTiles().map(t => t.dataset.dragId.toLowerCase());
+  const cur = orderedAccounts().map(a => accountAddr(a).toLowerCase());
+  if (list.length === cur.length && list.every((x, i) => x === cur[i])) return;
+  txLog.push({ time: formatHumanTime(nowSec()), action: "changeAccountOrder", order: list.join(",") });
+  state = replay(fullLog());
+  persist();
  }
  let sortClone = null, sortSettleTimer = 0;
  function clearSortClone() { if (sortSettleTimer) { clearTimeout(sortSettleTimer); sortSettleTimer = 0; } if (sortClone) { sortClone.remove(); sortClone = null; } $$(".sort-placeholder").forEach(t => t.classList.remove("sort-placeholder")); }
@@ -12979,7 +12995,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
  }
  function settleSortTile(d) {
   const el = d.el, clone = sortClone;
-  saveOrder(sortTiles().map(t => t.dataset.dragId.toLowerCase()));
+  commitAccountOrder();
   updateAccountSizes();
   if (!clone) { el.classList.remove("sort-placeholder"); return; }
   const r = el.getBoundingClientRect();
@@ -14450,6 +14466,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
  const isHistoryEditable = () => { try { return localStorage.getItem(EDIT_KEY) === "1"; } catch (e) { return false; } };
  const setHistoryEditable = on => { try { if (on) localStorage.setItem(EDIT_KEY, "1"); else localStorage.removeItem(EDIT_KEY); } catch (e) {} };
  let historyNewestFirst = true;
+ let historyQuery = "";
  let historyTimer = null;
  function showHistoryError(msg) {
   const el = $("#history-error");
@@ -14478,7 +14495,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
    return msg;
   }
  }
- const VALID_ACTIONS = new Set(["createFile", "setName", "createAccount", "updateAccount", "closeAccount", "addLink", "removeLink", "addAsset", "removeAsset", "addTag", "removeTag", "deposit", "transfer", "pay", "billDue", "incomeExpected", "request", "receive", "approveRequest", "declineRequest"]);
+ const VALID_ACTIONS = new Set(["createFile", "setName", "createAccount", "changeAccountOrder", "updateAccount", "closeAccount", "addLink", "removeLink", "addAsset", "removeAsset", "addTag", "removeTag", "deposit", "transfer", "pay", "billDue", "incomeExpected", "request", "receive", "approveRequest", "declineRequest"]);
  const AMOUNT_ACTIONS = new Set(["deposit", "transfer", "pay", "billDue", "incomeExpected", "request", "receive"]);
  const BINARY_EXT_RE = /\.(mp4|mov|m4v|mkv|avi|webm|wmv|flv|mp3|wav|m4a|flac|ogg|png|jpe?g|gif|webp|heic|svg|bmp|ico|pdf|zip|gz|tar|dmg|pkg|exe|app|docx?|xlsx?|pptx?)$/i;
  const MAX_TX_FILE_BYTES = 5 * 1024 * 1024;
@@ -14661,18 +14678,45 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
   }
   file.text().then(text => importSlipsText(text, name)).catch(() => showImportErrorModal("Could not read " + name + ".", "", false));
  }
+ function historyLogParts(editable) {
+  const displayLog = historyNewestFirst ? fullLog().slice().reverse() : fullLog();
+  const terms = historyQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = terms.length ? displayLog.filter(t => { const text = serializeTx(t).toLowerCase(); return terms.every(term => text.includes(term)); }) : displayLog;
+  const box = "max-height:50vh;overflow:auto;font-size:12px;line-height:1.45;white-space:pre-wrap;background:var(--surface-2);padding:12px;border-radius:11px;margin:12px 0;width:100%;box-sizing:border-box;font-family:var(--mono)";
+  const count = (terms.length ? shown.length + " of " + displayLog.length : displayLog.length) + " block" + (displayLog.length === 1 ? "" : "s");
+  let html;
+  if (editable && !terms.length) html = '<textarea id="history-text" spellcheck="false" style="' + box + ';border:1px solid var(--line-2);min-height:240px;resize:vertical">' + esc(logToText(displayLog)) + "</textarea>";
+  else if (!shown.length) html = '<p class="muted" style="font-size:12.5px;margin:12px 0 0">No blocks match that search.</p>';
+  else html = '<pre style="' + box + '">' + esc(logToText(shown)) + "</pre>" + (editable ? '<p class="muted" style="font-size:12px;margin:-6px 0 0">Clear the search to edit blocks.</p>' : "");
+  return { html, count };
+ }
  function fillHistoryBody() {
   const editable = isHistoryEditable();
-  const displayLog = historyNewestFirst ? fullLog().slice().reverse() : fullLog();
-  const box = "max-height:50vh;overflow:auto;font-size:12px;line-height:1.45;white-space:pre-wrap;background:var(--surface-2);padding:12px;border-radius:11px;margin:12px 0;width:100%;box-sizing:border-box;font-family:var(--mono)";
+  const part = historyLogParts(editable);
   $("#detail-body").innerHTML =
    '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px"><label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;user-select:none"><input type="checkbox" id="history-editable"' + (editable ? " checked" : "") + '> Editable</label><button type="button" class="btn ghost small" id="history-order">' + (historyNewestFirst ? "Newest up top ↕" : "Oldest up top ↕") + "</button></div>" +
+   '<div class="history-search-wrap"><input id="history-search" class="history-search" type="search" placeholder="Search blocks…" autocomplete="off" spellcheck="false" value="' + esc(historyQuery) + '"><span id="history-count" class="history-count">' + esc(part.count) + "</span></div>" +
    '<p id="history-error" style="display:none;color:var(--danger);font-size:13px;margin:8px 0 0"></p>' +
-   (editable
-     ? '<textarea id="history-text" spellcheck="false" style="' + box + ';border:1px solid var(--line-2);min-height:240px;resize:vertical">' + esc(logToText(displayLog)) + "</textarea>"
-     : '<pre style="' + box + '">' + esc(logToText(displayLog)) + "</pre>") +
+   '<div id="history-log">' + part.html + "</div>" +
    '<p class="muted" style="font-size:12.5px;margin:0 0 10px">Or drag and drop or paste a slips file, or a CSV, TSV, or JSON export to turn into slips.</p>' +
    '<div class="detail-actions"><button class="btn small" data-action="download-log">Download slips.scroll</button><button class="btn small" data-action="import-slips">Import slips</button><input type="file" id="history-file-input" accept=".scroll,.csv,.tsv,.json,.ndjson,.jsonl,.txt,text/csv,text/tab-separated-values,application/json,text/plain" style="display:none"></div>';
+  const bindTextarea = () => {
+   const ta = $("#history-text");
+   if (ta) ta.addEventListener("input", () => {
+    clearTimeout(historyTimer);
+    historyTimer = setTimeout(() => applyHistoryEdit(ta.value, historyNewestFirst), 300);
+   });
+  };
+  bindTextarea();
+  const search = $("#history-search");
+  if (search) search.addEventListener("input", () => {
+   if (historyTimer) { clearTimeout(historyTimer); historyTimer = null; const ta = $("#history-text"); if (ta) applyHistoryEdit(ta.value, historyNewestFirst); }
+   historyQuery = search.value;
+   const next = historyLogParts(isHistoryEditable());
+   const logEl = $("#history-log"); if (logEl) logEl.innerHTML = next.html;
+   const countEl = $("#history-count"); if (countEl) countEl.textContent = next.count;
+   bindTextarea();
+  });
   const toggle = $("#history-editable");
   if (toggle) toggle.addEventListener("change", () => {
    const ta = $("#history-text");
@@ -14689,11 +14733,6 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
    historyNewestFirst = !historyNewestFirst;
    fillHistoryBody();
   });
-  const ta = $("#history-text");
-  if (ta) ta.addEventListener("input", () => {
-   clearTimeout(historyTimer);
-   historyTimer = setTimeout(() => applyHistoryEdit(ta.value, historyNewestFirst), 300);
-  });
   const fi = $("#history-file-input");
   if (fi) fi.addEventListener("change", () => {
    if (fi.files && fi.files[0]) impHandleFile(fi.files[0]);
@@ -14701,6 +14740,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
   });
  }
  function openHistory() {
+  historyQuery = "";
   $("#detail-title").textContent = "Slips file";
   fillHistoryBody();
   openModal("detail", null, { path: "history", arg: "", key: "history" });
@@ -14993,6 +15033,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
   switch (t.action) {
    case "setName": return after.holder === (t.name || "");
    case "createAccount": return grew("accounts");
+   case "changeAccountOrder": return (after.accountOrder || []).join(",") === parseAccountOrder(t.order).join(",");
    case "closeAccount": { const a = acc(before, t.account); return !!a && !acc(after, accountAddr(a, after.owner)); }
    case "addLink": return after.links.length === before.links.length + 1;
    case "removeLink": return after.links.length === before.links.length - 1;

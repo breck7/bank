@@ -1227,7 +1227,8 @@ script
    if (isFiat(c)) return (n < 0 ? "-" : "") + "$" + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
    return trimNum(n, c === "USDC" ? 6 : 8) + " " + c;
   }
-  // ===== Muted monochrome SVG pictograph library (24 locations + boy/girl + UI) =====
+  // ===== Muted monochrome SVG pictograph library (24 locations + UI) =====
+  // Account icons come from the account location/type for every account, own or other.
   const ALL_LOCATIONS = ["X Money","Square","Stripe","Bank of America","Bank of Hawaii","Central Pacific Bank","PayPal","Venmo","Coinbase","near.com","pump.fun","bags.fm","Cash App","First Hawaiian Bank","Cash","Coins","Fun Factory","Dave & Buster's","Target","Walmart","Starbucks","Navy Federal","USAA","Chase","Bank of Breck"];
   const ICONS = {
    xmoney: '<path d="M4 4l6.5 8L4 20h2.5l5-6.2L16.5 20H20l-6.8-8.4L19.5 4H17l-4.6 5.7L7.8 4H4z" fill="currentColor" stroke="none"/>',
@@ -1255,9 +1256,6 @@ script
    usaa: '<path d="M5 4.5h14V12c0 4.5-7 7.5-7 7.5S5 16.5 5 12V4.5z"/><path d="M12 7.5l1.2 2.5 2.7.3-2 1.9.5 2.7L12 13.6l-2.4 1.3.5-2.7-2-1.9 2.7-.3z" fill="currentColor" stroke="none"/>',
    chase: '<path d="M8 3.5h8v5H8zM15.5 8h5v8h-5zM8 15.5h8v5H8zM3.5 8h5v8h-5z" fill="currentColor" stroke="none"/>',
    default: '<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 18h18M2 20h20"/>',
-   person: '<circle cx="12" cy="8" r="3.6"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/>',
-   boy: '<circle cx="12" cy="8.5" r="3.8"/><path d="M8.4 7.5c.8-2 2.2-3 3.6-3 1.8 0 3 1 3.6 2.8"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/>',
-   girl: '<circle cx="12" cy="8.5" r="3.6"/><path d="M8.4 8.5c-.5 2.4-.9 4-1.4 5M15.6 8.5c.5 2.4.9 4 1.4 5"/><path d="M6 20l2.4-6h7.2L18 20H6z"/>',
    plus: '<path d="M12 5v14M5 12h14"/>',
    sort: '<path d="M8 4v16M8 4L5 7M8 4l3 3"/><path d="M16 20V4M16 20l-3-3M16 20l3-3"/>',
    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -1705,7 +1703,7 @@ script
    const grid = $("#accounts-grid");
    if (!grid) return;
    const boxes = orderedAccounts().map(a => {
-    const own = isOwnAccount(a), addr = accountAddr(a), ico = own ? locationIcon(a.location, a.currency) : "person";
+    const own = isOwnAccount(a), addr = accountAddr(a), ico = locationIcon(a.location, a.currency);
     const tip = addr + (a.location ? " · " + a.location : "") + " · " + a.currency;
     return '<a class="picto-box' + (own ? "" : " picto-ext") + '" href="#account/' + addr + '" title="' + esc(tip) + '" data-icon="' + ico + '" draggable="false" data-drag-kind="account" data-drag-own="' + (own ? "1" : "0") + '" data-drag-id="' + esc(addr) + '" data-drag-label="' + esc(own ? a.id : addr) + '">' +
      '<span class="picto-ico">' + svgIcon(ico) + '</span>' +

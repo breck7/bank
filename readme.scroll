@@ -1319,7 +1319,7 @@ script
   const PROVIDER_KEYS = (() => { const m = {}; PROVIDERS.forEach(p => p.keys.forEach(k => { if (!m[k]) m[k] = p; })); return m; })();
   const providerKey = v => String(v || "").toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[^a-z0-9]/g, "");
   const domainOf = v => { const mm = String(v || "").trim().match(/^(?:https?:\/\/)?(?:www\.)?([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})(\/[^\s]*)?$/i); return mm ? (mm[1] + (mm[2] || "")).replace(/\/$/, "") : ""; };
-  // Resolve an account to a provider: explicit domain/provider location first, then the account id, then the owner name.
+  // Resolve an account to a provider: explicit domain/provider location first, then the account id's provider segment, then the owner name.
   function matchProvider(a) {
    if (!a) return null;
    const loc = String(a.location || "").trim();
@@ -1330,7 +1330,8 @@ script
     const p = PROVIDER_KEYS[providerKey(loc)];
     if (p) return { provider: p, url: "https://" + p.domain, label: p.domain };
    }
-   for (const cand of [a.id, accountOwner(a)]) {
+   const providerSegment = String(a.id || "").split(".")[0];
+   for (const cand of [providerSegment, accountOwner(a)]) {
     const p = PROVIDER_KEYS[providerKey(cand)];
     if (p) return { provider: p, url: "https://" + p.domain, label: p.domain };
    }
@@ -1447,15 +1448,17 @@ script
   const logToText = txs => txs.map(serializeTx).join("\n\n") + "\n";
   function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-  const OWNER_NAME_RE = /^[A-Za-z0-9_]+$/, OWNER_RE = /^[A-Za-z0-9_]+$/, ID_RE = /^[A-Za-z0-9]+$/, ADDR_RE = /^[A-Za-z0-9_]+\.[A-Za-z0-9]+$/;
-  // Owners are plain names (no "@"); account addresses are owner.account. Legacy "@owner/account" and "owner/account" forms are accepted and normalized.
+  const OWNER_NAME_RE = /^[A-Za-z0-9_]+$/, OWNER_RE = /^[A-Za-z0-9_]+$/, ID_RE = /^[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)?$/, ADDR_RE = /^[A-Za-z0-9_]+\.[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)?$/;
+  // Owners are plain names (no "@"); account addresses are owner.account, and an account id may contain one dot (owner.provider.account).
+  // Legacy "@owner/account" and "owner/account" forms are accepted and normalized.
   const legacyOwnerName = o => o.toLowerCase() === "davesdoors" ? "dave" : o;
   const normOwnerName = h => legacyOwnerName(String(h || "").replace(/\s+/g, "").replace(/^@*/, ""));
-  const normAddr = ref => { let v = String(ref == null ? "" : ref).trim().replace(/^@+/, ""); const mm = v.match(/^([A-Za-z0-9_]+)[\/.]([A-Za-z0-9]+)$/); return mm ? legacyOwnerName(mm[1]) + "." + mm[2] : v; };
-  const isAddr = ref => /^@?[A-Za-z0-9_]+[\/.][A-Za-z0-9]+$/.test(String(ref || "").trim());
+  const normAddr = ref => { let v = String(ref == null ? "" : ref).trim().replace(/^@+/, ""); const mm = v.match(/^([A-Za-z0-9_]+)[\/.]([A-Za-z0-9]+(?:\.[A-Za-z0-9]+)?)$/); return mm ? legacyOwnerName(mm[1]) + "." + mm[2] : v; };
+  const isAddr = ref => /^@?[A-Za-z0-9_]+[\/.][A-Za-z0-9]+(?:\.[A-Za-z0-9]+)?$/.test(String(ref || "").trim());
   const addrOwnerOf = ref => { const mm = String(ref || "").trim().match(/^@?([A-Za-z0-9_]+)[\/.]/); return mm ? legacyOwnerName(mm[1]).toLowerCase() : ""; };
   const addrIdOf = ref => String(ref || "").trim().replace(/^@?[A-Za-z0-9_]+[\/.]/, "");
-  const normAddrText = s => String(s).replace(/(^|[^A-Za-z0-9_.@\/])@?([A-Za-z][A-Za-z0-9_]*)\/([A-Za-z0-9]+)/g, (all, pre, o, id) => pre + legacyOwnerName(o) + "." + id).replace(/(^|[^A-Za-z0-9_.])@([A-Za-z0-9_]+)/g, (all, pre, o) => pre + legacyOwnerName(o));
+  const oneDot = s => { let seen = false; return String(s == null ? "" : s).replace(/\./g, () => { if (seen) return ""; seen = true; return "."; }); };
+  const normAddrText = s => String(s).replace(/(^|[^A-Za-z0-9_.@\/])@?([A-Za-z][A-Za-z0-9_]*)\/([A-Za-z0-9]+(?:\.[A-Za-z0-9]+)?)/g, (all, pre, o, id) => pre + legacyOwnerName(o) + "." + id).replace(/(^|[^A-Za-z0-9_.])@([A-Za-z0-9_]+)/g, (all, pre, o) => pre + legacyOwnerName(o));
   function normalizeSlip(t) {
    const o = Object.assign({}, t);
    if (typeof o.action === "string") o.action = canonAction(o.action);
@@ -1490,7 +1493,8 @@ script
    if (!ref) return null;
    if (isAddr(ref)) {
     const r = normAddr(ref).toLowerCase();
-    return list.find(a => accountAddr(a, h).toLowerCase() === r) || list.find(a => (a.aliases || []).some(al => normAddr(al).toLowerCase() === r));
+    const hit = list.find(a => accountAddr(a, h).toLowerCase() === r) || list.find(a => (a.aliases || []).some(al => normAddr(al).toLowerCase() === r));
+    if (hit) return hit;
    }
    const rl = ref.replace(/^@+/, "").toLowerCase();
    return list.find(a => isOwnAccount(a, h) && a.id.toLowerCase() === rl) || list.find(a => a.id.toLowerCase() === rl) || list.find(a => isOwnAccount(a, h) && (a.aliases || []).some(al => al.toLowerCase() === rl || normAddr(al).toLowerCase().endsWith("." + rl)));
@@ -3018,7 +3022,7 @@ script
    input.setAttribute("aria-label", isOwner ? "Account owner" : "Account id");
    input.spellcheck = false;
    input.autocomplete = "off";
-   input.setAttribute("data-id-pattern", isOwner ? "owner" : "alnum");
+   input.setAttribute("data-id-pattern", isOwner ? "owner" : "accountid");
    btn.replaceWith(input);
    let done = false;
    const restore = () => { done = true; openAccountDetail(accountAddr(a)); };
@@ -3351,6 +3355,7 @@ script
    ["account", "from", "to", "id"].forEach(k => {
     if (typeof o[k] !== "string") return;
     const v = o[k].trim();
+    if (k === "id" && (o.action === "createAccount" || o.action === "editAccount")) return;
     if (isAddr(v) && slipHandleOf(v) === fromH) o[k] = toH + "." + addrIdOf(v);
    });
    if (o.action === "createAccount" && o.owner && cleanOwner(o.owner).toLowerCase() === fromH) o.owner = toH;
@@ -3362,14 +3367,14 @@ script
    const head = list.filter(t => t.action === "createFile").slice(0, 1);
    const rest = list.filter(t => t.action !== "createFile").map((t, i) => ({ t, i }));
    rest.sort((a, b) => (slipTs(a.t) - slipTs(b.t)) || (a.i - b.i));
-   const acctKey = t => (cleanOwner(t.owner).toLowerCase() + "|" + addrIdOf(t.id).toLowerCase());
+   const acctKey = t => (cleanOwner(t.owner).toLowerCase() + "|" + String(t.id || "").trim().toLowerCase());
    const refsAcct = (t, ca) => {
-    const id = addrIdOf(ca.id).toLowerCase();
+    const id = String(ca.id || "").trim().toLowerCase();
     if (!id) return false;
     return [t.account, t.from, t.to].some(ref => {
      ref = String(ref || "").trim().toLowerCase();
      if (!ref) return false;
-     if (isAddr(ref)) return addrIdOf(ref).toLowerCase() === id;
+     if (isAddr(ref) && addrIdOf(ref).toLowerCase() === id) return true;
      return ref === id;
     });
    };
@@ -3412,7 +3417,7 @@ script
    const ownIds = new Set();
    const effHandle = hasCreateFile ? curHandle : (inHandle || curHandle);
    state.accounts.forEach(a => { if (isOwnAccount(a)) ownIds.add(a.id.toLowerCase()); });
-   added.forEach(t => { if (t.action === "createAccount") { const id = addrIdOf(t.id).toLowerCase(); const ow = cleanOwner(t.owner).toLowerCase(); if (id && (!ow || ow === effHandle)) ownIds.add(id); } });
+   added.forEach(t => { if (t.action === "createAccount") { const id = String(t.id || "").trim().toLowerCase(); const ow = cleanOwner(t.owner).toLowerCase(); if (id && (!ow || ow === effHandle)) ownIds.add(id); } });
    const synth = [];
    const refsOf = t => {
     if (/^(deposit|receive|incomeExpected|addAsset|removeAsset|addTag|removeTag|editAccount|closeAccount)$/.test(t.action)) return [t.account];
@@ -4377,7 +4382,9 @@ script
    const st = impState, parsed = st.parsed;
    const own = impOwnedList();
    const replacing = st.mode === "replace";
-   const typed = addrIdOf(impClean(st.newName)).replace(/[^A-Za-z0-9]/g, "");
+   const rawName = impClean(st.newName).replace(/[^A-Za-z0-9.]/g, "");
+   const ownPrefix = (cleanOwner(state.owner || "breckyunits") + ".").toLowerCase();
+   const typed = oneDot(rawName.toLowerCase().startsWith(ownPrefix) ? rawName.slice(ownPrefix.length) : rawName);
    const isNew = st.target === "__new__";
    const targetId = isNew ? typed : st.target;
    const owner = state.owner || "breckyunits";
@@ -4552,19 +4559,22 @@ script
   }
   // ===== Boot: read the history file from the URL and replay it =====
   // ===== Live ID filtering: every id input declares data-id-pattern; bad characters are stripped as you type or paste =====
-  const ID_BAD = { alnum: /[^A-Za-z0-9]/g, owner: /[^A-Za-z0-9_]/g, addr: /[^A-Za-z0-9_@.\/-]/g, nospace: /\s/g };
+  const ID_BAD = { accountid: /[^A-Za-z0-9.]/g, alnum: /[^A-Za-z0-9]/g, owner: /[^A-Za-z0-9_]/g, addr: /[^A-Za-z0-9_@.\/-]/g, nospace: /\s/g };
   const idBadRe = el => el && el.getAttribute && ID_BAD[el.getAttribute("data-id-pattern")];
   function cleanIdInput(el) {
    const bad = idBadRe(el);
    if (!bad) return;
-   const v = el.value, c = v.replace(bad, "");
+   const pat = el.getAttribute("data-id-pattern");
+   const clean = s => { const out = s.replace(bad, ""); return pat === "accountid" ? oneDot(out) : out; };
+   const v = el.value, c = clean(v);
    if (c === v) return;
-   const st = el.selectionStart, d = st == null ? 0 : v.slice(0, st).length - v.slice(0, st).replace(bad, "").length;
+   const st = el.selectionStart, d = st == null ? 0 : st - clean(v.slice(0, st)).length;
    el.value = c;
    if (st != null) { try { el.setSelectionRange(st - d, st - d); } catch (err) {} }
   }
-  document.addEventListener("beforeinput", e => { const bad = idBadRe(e.target); if (bad && e.data && !e.data.replace(bad, "")) e.preventDefault(); });
-  document.addEventListener("keydown", e => { const bad = idBadRe(e.target); if (bad && e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey && bad.test(e.key)) e.preventDefault(); });
+  const dotBlocked = (el, data) => el && el.getAttribute && el.getAttribute("data-id-pattern") === "accountid" && data === "." && String(el.value || "").includes(".");
+  document.addEventListener("beforeinput", e => { const bad = idBadRe(e.target); if (bad && e.data && (!e.data.replace(bad, "") || dotBlocked(e.target, e.data))) e.preventDefault(); });
+  document.addEventListener("keydown", e => { const bad = idBadRe(e.target); if (bad && e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey && (bad.test(e.key) || dotBlocked(e.target, e.key))) e.preventDefault(); });
   document.addEventListener("input", e => cleanIdInput(e.target));
   document.addEventListener("paste", e => { if (idBadRe(e.target)) setTimeout(() => cleanIdInput(e.target), 0); });
   async function boot() {

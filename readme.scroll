@@ -484,7 +484,7 @@ css
  .picto-mini .mini-badge{font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--muted);margin-left:1px}
  .picto-mini .mini-badge.alert{color:var(--danger)}
  @media(max-width:1100px){.sec-strip .mini-lbl{display:none}.picto-mini{padding:0 7px;gap:3px}.topbar-inner{gap:8px}}
- @media(max-width:480px){.topbar .holder-btn{display:none}.top-actions{gap:3px}.picto-mini{position:relative;padding:0 4px;gap:0}.sec-strip{gap:2px}.topbar .wrap{width:calc(100% - 12px)}.picto-mini .mini-badge{position:absolute;top:-4px;right:-3px;margin:0;font-size:9px;line-height:1;padding:1px 3px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}.rank-btn{width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:0}.rank-btn .rank-lbl{display:none}.rank-btn::before{content:'';width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M8%204h8v5a4%204%200%200%201-8%200V4z%27/%3E%3Cpath%20d%3D%27M8%206H5.5a2.5%202.5%200%200%200%202.5%204M16%206h2.5a2.5%202.5%200%200%201-2.5%204M12%2013v4M9%2020h6%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M8%204h8v5a4%204%200%200%201-8%200V4z%27/%3E%3Cpath%20d%3D%27M8%206H5.5a2.5%202.5%200%200%200%202.5%204M16%206h2.5a2.5%202.5%200%200%201-2.5%204M12%2013v4M9%2020h6%27/%3E%3C/svg%3E") center/contain no-repeat}}
+ @media(max-width:480px){.topbar .holder-btn{display:none}.top-actions{gap:3px}.picto-mini{position:relative;padding:0 4px;gap:0}.sec-strip{gap:2px}.topbar .wrap{width:calc(100% - 12px)}.picto-mini .mini-badge{position:absolute;top:-4px;right:-3px;margin:0;font-size:9px;line-height:1;padding:1px 3px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}.rank-btn{min-width:30px;height:30px;padding:0 7px;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600}.rank-btn .rank-lbl{display:inline;font-size:0}.rank-btn .rank-lbl::after{content:attr(data-level);font-size:12.5px}}
  /* ===== modal & detail ===== */
  .modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(19,34,28,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
  .modal.open{display:flex;animation:fade .15s ease}
@@ -1202,7 +1202,7 @@ script
   // ============================================================
   // Bank of Breck — a front-end-only bank.
   // All state is derived by replaying a ScrollSet history file of
-  // slips. The file lives in the URL query string (Patch format); the view lives in the hash.
+  // slips. The file is stored in localStorage; an incoming URL with a log or deep link is read once on load.
   // To add a backend later, sync the history file instead of the state.
   // ============================================================
   const DAY = 86400000;
@@ -1604,7 +1604,7 @@ script
    const body = txLog.length ? logToPatch(txLog) : "";
    const qs = overrideSeed ? (body ? "fullHistory&" + body : "fullHistory") : body;
    // The full history lives in localStorage only; never write it into the URL.
-   if (location.search) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {} }
+   cleanUrl();
    try { if (qs) localStorage.setItem(LAST_KEY, qs); else localStorage.removeItem(LAST_KEY); } catch (e) {}
   }
   // ===== Model helpers =====
@@ -2329,6 +2329,7 @@ script
    const nw = netWorth();
    const cur = nw < 0 ? WEALTH_LEVELS[0] : WEALTH_LEVELS.filter(l => l.threshold >= 0 && nw >= l.threshold).pop();
    const lbl = $(".rank-lbl", b), text = "Level " + cur.level;
+   if (lbl && lbl.getAttribute("data-level") !== String(cur.level)) lbl.setAttribute("data-level", String(cur.level));
    if (lbl && lbl.textContent !== text) lbl.textContent = text;
    b.title = text + " (k)";
    b.setAttribute("aria-label", text);
@@ -2480,7 +2481,11 @@ script
    }));
   }
   function closeModals() { $$(".modal.flip-done").forEach(m => m.classList.remove("flip-done")); if (!flipLive && !$("#modal-detail").classList.contains("flip-away")) clearFlipStage(); iconPickFor = ""; view = null; $$(".modal.open").forEach(m => m.classList.remove("open", "slip-mode", "rank-mode")); }
-  function clearHash() { if (location.hash) history.replaceState(null, "", location.pathname + location.search); }
+  function clearHash() { routeHash = ""; }
+  // Nothing is ever written to the URL: the slips log lives in localStorage and the view lives in memory (routeHash).
+  let routeHash = "";
+  function cleanUrl() { if (location.search || location.hash) { try { history.replaceState(null, "", location.pathname); } catch (e) {} } }
+  function goHash(h) { routeHash = h || ""; route(); }
   function closeAndClear() { if (rawCapture) return; closeModals(); clearHash(); }
   // ===== URL state: every form field in an open view is mirrored into the hash =====
   // Param names per view. Values equal to the view's defaults are left out of the URL.
@@ -2515,7 +2520,7 @@ script
    const cur = snapshot(view.key), parts = [];
    Object.keys(cur).forEach(k => { if (cur[k] !== "" && cur[k] !== viewDefaults[k]) parts.push(encodeURIComponent(k) + "=" + encodeURIComponent(cur[k])); });
    const hash = "#" + view.path + (view.arg ? "/" + view.arg : "") + (parts.length ? "?" + parts.join("&") : "");
-   if (location.hash !== hash) history.replaceState(null, "", location.pathname + location.search + hash);
+   routeHash = hash;
   }
   function openModal(name, opts, v) {
    closeModals();
@@ -3067,8 +3072,8 @@ script
   function runShortcut(sc) {
    if (!sc) return;
    if (sc.hash) {
-    if (location.hash === sc.hash && sc.key === "?") return closeAndClear();
-    if (location.hash !== sc.hash) { history.pushState(null, "", location.pathname + location.search + sc.hash); route(); }
+    if (routeHash === sc.hash && sc.key === "?") return closeAndClear();
+    if (routeHash !== sc.hash) goHash(sc.hash);
     return;
    }
    if (sc.fn) { if (sc.key === "m" && view && view.key === "rank" && $("#modal-detail").classList.contains("open")) { sc.fn(); return; } closeAndClear(); sc.fn(); }
@@ -3215,7 +3220,7 @@ script
   });
   // ===== Routing: deep links for every view =====
   function parseHash() {
-   const raw = location.hash.replace(/^#\/?/, "");
+   const raw = routeHash.replace(/^#\/?/, "");
    const qi = raw.indexOf("?");
    const path = qi >= 0 ? raw.slice(0, qi) : raw;
    const query = qi >= 0 ? raw.slice(qi + 1) : "";
@@ -3366,14 +3371,14 @@ script
    const mname = e.target.closest && e.target.closest(".cal-month-name[data-goto-month]");
    if (mname && !mname.closest(".cal-ghost")) { e.preventDefault(); const ym = mname.getAttribute("data-goto-month").split("-").map(Number); calRange = "1mo"; calYear = ym[0]; calMonth = ym[1]; calZoomAnim = "zoom-in"; calSlideDir = 0; renderChart(); return; }
    const paper = e.target.closest && e.target.closest(".paper[data-paper]");
-   if (paper) { e.preventDefault(); const pe = calPapers[Number(paper.dataset.paper)]; if (pe) { history.pushState(null, "", location.pathname + location.search + "#slip/" + pe.idx); route(); } return; }
+   if (paper) { e.preventDefault(); const pe = calPapers[Number(paper.dataset.paper)]; if (pe) goHash("#slip/" + pe.idx); return; }
    const el = e.target.closest("[data-action]");
    if (el) {
     const action = el.getAttribute("data-action");
     if (action === "approve-request") { e.preventDefault(); return approveRequest(el.getAttribute("data-request")); }
     if (action === "decline-request") { e.preventDefault(); return declineRequest(el.getAttribute("data-request")); }
     if (action === "close-account") { e.preventDefault(); el.style.display = "none"; const sl = $("#slide-close"); if (sl) sl.hidden = false; return; }
-    if (action === "edit-name") { e.preventDefault(); return history.pushState(null, "", location.pathname + location.search + "#name"), route(); }
+    if (action === "edit-name") { e.preventDefault(); return goHash("#name"); }
     if (action === "settle-slip") { e.preventDefault(); return tickSettle(el); }
     if (action === "slip-prev") { e.preventDefault(); return stepSlip(-1); }
     if (action === "slip-next") { e.preventDefault(); return stepSlip(1); }
@@ -3575,16 +3580,22 @@ script
    const dst = tileAt(e.clientX, e.clientY);
    if (!dropOk(d, dst)) return;
    const did = dst.dataset.dragId, dstOwn = dst.dataset.dragOwn === "1";
-   if (!d.own) location.hash = "#new-request?name=" + enc(d.id) + "&note=" + enc(dst.dataset.dragLabel || "");
-   else if (dstOwn) location.hash = "#transfer?from=" + enc(d.id) + "&to=" + enc(did);
-   else location.hash = "#send?from=" + enc(d.id) + "&to=" + enc(did);
+   if (!d.own) goHash("#new-request?name=" + enc(d.id) + "&note=" + enc(dst.dataset.dragLabel || ""));
+   else if (dstOwn) goHash("#transfer?from=" + enc(d.id) + "&to=" + enc(did));
+   else goHash("#send?from=" + enc(d.id) + "&to=" + enc(did));
   });
   document.addEventListener("pointercancel", e => { if (sortDrag && e.pointerId === sortDrag.pid) { const d = sortDrag; endSortDrag(); if (d.active) settleSortTile(d); } endDrag(); });
   window.addEventListener("blur", endDrag);
   document.addEventListener("click", e => { if (sortMode && e.target.closest && e.target.closest('#accounts-grid a.picto-box:not(.picto-add)')) { e.preventDefault(); e.stopPropagation(); return; } if (sortMode && !suppressClick && e.target.closest && !e.target.closest('.picto-box, button, a, input, select, textarea, .modal')) return setSortMode(false); if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopPropagation(); } }, true);
   document.addEventListener("dragstart", e => { if (e.target.closest && e.target.closest("[data-drag-kind]")) e.preventDefault(); });
-  window.addEventListener("hashchange", route);
-  window.addEventListener("popstate", route);
+  // Hash links navigate in memory only, so the URL stays clean.
+  document.addEventListener("click", e => {
+   if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+   const a = e.target.closest && e.target.closest('a[href^="#"]');
+   if (!a) return;
+   e.preventDefault();
+   goHash(a.getAttribute("href"));
+  });
   ["input", "change"].forEach(t => document.addEventListener(t, e => { if (view && e.target.closest && e.target.closest(".modal.open")) syncUrl(); }));
   { const dl = document.createElement("datalist"); dl.id = "send-to-list"; document.body.appendChild(dl); }
   ["transfer-from", "transfer-to"].forEach(id => { const el = document.getElementById(id); if (el) { el.addEventListener("input", () => updateRoutePreview("transfer")); el.addEventListener("change", () => updateRoutePreview("transfer")); } });
@@ -4068,6 +4079,7 @@ script
   document.addEventListener("input", e => cleanIdInput(e.target));
   document.addEventListener("paste", e => { if (idBadRe(e.target)) setTimeout(() => cleanIdInput(e.target), 0); });
   async function boot() {
+   const incomingHash = location.hash; // captured before persist() clears the URL
    let qs = location.search.replace(/^\?/, "");
    if (!qs) { try { qs = localStorage.getItem(LAST_KEY) || ""; } catch (e) {} } // an old shared ?... URL is still read once, then stripped by persist()
    if (qs) {
@@ -4082,6 +4094,9 @@ script
    state = replay(fullLog());
    render();
    persist();
+   // Load an incoming deep link once, then clear the URL.
+   routeHash = incomingHash;
+   cleanUrl();
    route();
   }
   boot();

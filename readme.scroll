@@ -520,6 +520,13 @@ css
  .amount-max:hover{color:var(--accent);text-decoration:underline}
  .modal-actions{display:flex;gap:8px;justify-content:flex-end;padding:0 18px 16px}
  .modal-actions.inline{padding:0;justify-content:flex-start}
+ .about-wrap{display:grid;gap:14px}
+ .about-photo{display:block;width:100%;height:auto;border-radius:18px;object-fit:cover;border:1px solid var(--line);box-shadow:0 10px 24px -16px rgba(19,34,28,.4)}
+ .about-caption{font-size:13px;line-height:1.3;color:var(--muted);text-align:center;margin-top:-5px}
+ .about-handles{display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;line-height:1.3;color:var(--muted);margin-top:-8px}
+ .about-handles a{color:var(--accent-dark);font-weight:600;text-decoration:none}
+ .about-handles a:hover{text-decoration:underline}
+ .about-text{font-size:16px;line-height:1.55;color:var(--ink)}
  /* ===== rank ===== */
  .rank-btn{padding:6px 11px;border-radius:10px;font-size:12.5px}
  #modal-detail.wide .modal-card{width:min(760px,100%)}
@@ -855,7 +862,8 @@ header
   class topbar-inner wrap
   a
    addClass brand
-   href #/
+   href #about
+   title About
    span M
     addClass brand-mark
   button Money of a People
@@ -1116,11 +1124,19 @@ div
     div
      addClass field
      label From
-      for request-name
+      for request-from
      input
-      id request-name
+      id request-from
       type text
-      placeholder e.g. X or Cap.so
+      placeholder e.g. Rockler
+    div
+     addClass field
+     label To
+      for request-to
+     input
+      id request-to
+      type text
+      placeholder e.g. dave
     div
      addClass field
      label For
@@ -1129,8 +1145,6 @@ div
       id request-note
       type text
       placeholder Monthly subscription
-    p Simulates a company or person asking you for money. Nothing is paid until you approve it.
-     addClass muted
    div
     addClass modal-actions
     button Cancel
@@ -1140,6 +1154,43 @@ div
     button Add request
      class btn primary
      type submit
+
+div
+ addClass modal
+ id modal-about
+ data-modal about
+ div
+  addClass modal-card
+  div
+   addClass modal-head
+   h3 About
+   button ×
+    addClass icon-btn
+    data-action close
+    aria-label Close
+  div
+   addClass modal-body
+   div
+    addClass about-wrap
+    img
+     src founders.jpg
+     alt Breck and Steph, founders of Money of a People
+     addClass about-photo
+    p Breck and Steph
+     addClass about-caption
+    div
+     addClass about-handles
+     a @breckyunits
+      href https://x.com/breckyunits
+      target _blank
+      rel noopener noreferrer
+     span and
+     a @ballotshaker
+      href https://x.com/ballotshaker
+      target _blank
+      rel noopener noreferrer
+    p Money of a people is made by two people in Hawai'i who don't care about money.
+     addClass about-text
 
 div
  addClass modal
@@ -1409,8 +1460,8 @@ script
   // Slip field order: verb, amount, from, to (account on deposits), date, then any other fields.
   const SLIP_FIELD_ORDER = ["action", "amount", "from", "to", "account", "time"];
   const slipFieldName = k => k === "time" ? "date" : k;
-  // request names its payer in "name"; show it where "from" goes.
-  const slipOrderKeys = t => t.action === "request" ? SLIP_FIELD_ORDER.map(k => k === "from" ? "name" : k) : SLIP_FIELD_ORDER;
+  // legacy requests name their counterparty in "name"; show it where "from" goes.
+  const slipOrderKeys = t => t.action === "request" && t.name && !t.from && !t.to ? SLIP_FIELD_ORDER.map(k => k === "from" ? "name" : k) : SLIP_FIELD_ORDER;
   const serializeTx = t => { const O = slipOrderKeys(t); return O.concat(Object.keys(t).filter(k => !SLIP_FIELD_ORDER.includes(k) && k !== "date" && !O.includes(k))).filter((k, i, arr) => arr.indexOf(k) === i && t[k] !== undefined && t[k] !== null && t[k] !== "").map(k => slipFieldName(k) + " " + txValue(t[k]).replace(/[\r\n]+/g, " ")).join("\n"); };
   const txValue = v => typeof v === "number" ? v.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: 20 }) : String(v);
   const logToText = txs => txs.map(serializeTx).join("\n\n") + "\n";
@@ -1437,6 +1488,16 @@ script
   }
   const normalizeSlips = list => (list || []).map(normalizeSlip);
   const cleanOwner = v => String(v || "").replace(/[^A-Za-z0-9_]/g, "");
+  const requestPartyIsSelf = (party, s) => {
+   const p = String(party || "").trim().toLowerCase().replace(/^@+/, "");
+   if (!p) return false;
+   if (p === "me" || p === "you" || p === "self") return true;
+   const owner = cleanOwner(s && s.owner ? s.owner : "").toLowerCase();
+   const holder = String((s && s.holder) || "").trim().toLowerCase();
+   if (owner && (p === owner || addrOwnerOf(party) === owner)) return true;
+   return !!(holder && p === holder);
+  };
+  const requestWeReceive = (r, s) => requestPartyIsSelf(r.from, s) && !requestPartyIsSelf(r.to, s);
   const accountOwner = (a, h) => cleanOwner(a && a.owner) || cleanOwner(h || (state && state.owner) || "breckyunits");
   const accountAddr = (a, h) => accountOwner(a, h) + "." + a.id;
   const isOwnAccount = (a, h) => !!a && accountOwner(a, h).toLowerCase() === cleanOwner(h || (state && state.owner) || "breckyunits").toLowerCase();
@@ -1537,9 +1598,9 @@ script
     else if (t.action === "pay") { const to = String(t.to || ""), dest = findAccountIn(s.accounts, to, s.owner); if (from && ADDR_RE.test(to) && amt > 0 && from.balance >= amt && (!dest || (dest !== from && dest.currency === from.currency))) { from.balance = round2(from.balance - amt); if (dest && isOwnAccount(dest, s.owner)) dest.balance = round2(dest.balance + amt); log({ kind: "send", amount: amt, from: accountAddr(from, s.owner), to, note: t.note || "" }); } }
     else if (t.action === "billDue") { if (from && amt > 0) log({ kind: "bill", amount: amt, from: accountAddr(from, s.owner), to: String(t.to || ""), note: t.note || "" }); }
     else if (t.action === "incomeExpected") { if (a && amt > 0) log({ kind: "income", amount: amt, to: accountAddr(a, s.owner), note: t.note || "" }); }
-    else if (t.action === "request") { if (amt > 0) s.requests.push({ id: "r" + (++n.r), name: t.name || "Requester", amount: amt, note: t.note || "", status: "pending", createdAt: ts }); }
-    else if (t.action === "approveRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending" && from && from.balance >= rq.amount) { from.balance = round2(from.balance - rq.amount); rq.status = "paid"; log({ kind: "request", amount: rq.amount, from: accountAddr(from, s.owner), note: "Paid " + rq.name + (rq.note ? " · " + rq.note : "") }); } }
-    else if (t.action === "declineRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending") { rq.status = "declined"; log({ kind: "request", amount: 0, note: "Declined " + rq.name }); } }
+    else if (t.action === "request") { if (amt > 0) { const self = s.holder || s.owner || "You"; const fromParty = String(t.from || t.name || "Requester").trim() || "Requester"; const toParty = String(t.to || self).trim() || self; s.requests.push({ id: "r" + (++n.r), from: fromParty, to: toParty, amount: amt, note: t.note || "", status: "pending", createdAt: ts }); } }
+    else if (t.action === "approveRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending") { if (requestWeReceive(rq, s)) { const acc = findAccountIn(s.accounts, t.account || t.to, s.owner); if (acc) { acc.balance = round2(acc.balance + rq.amount); rq.status = "paid"; log({ kind: "request", amount: rq.amount, to: accountAddr(acc, s.owner), name: rq.to, received: true, note: "Received from " + rq.to + (rq.note ? " · " + rq.note : "") }); } } else if (from && from.balance >= rq.amount) { from.balance = round2(from.balance - rq.amount); rq.status = "paid"; log({ kind: "request", amount: rq.amount, from: accountAddr(from, s.owner), name: rq.from, note: "Paid " + rq.from + (rq.note ? " · " + rq.note : "") }); } } }
+    else if (t.action === "declineRequest") { const rq = find(s.requests, t.request); if (rq && rq.status === "pending") { rq.status = "declined"; const who = requestWeReceive(rq, s) ? rq.to : rq.from; log({ kind: "request", amount: 0, name: who, note: "Declined " + who }); } }
     s.slips = s.slips.slice(0, 5000); // keep a full year of demo slips
    });
    return s;
@@ -1792,7 +1853,7 @@ script
    if (t.kind === "deposit") return { icon: "↓", desc: t.note || ("Deposit · " + accountName(t.to)), sign: 1 };
    if (t.kind === "bill") return { icon: "◷", desc: "Bill due" + (t.to ? " · " + t.to : "") + (t.note ? " · " + t.note : ""), sign: -1 };
    if (t.kind === "income") return { icon: "◷", desc: "Expected income" + (t.note ? " · " + t.note : " · " + accountName(t.to)), sign: 1 };
-   if (t.kind === "request") return { icon: "!", desc: t.note || "Money request", sign: t.amount ? -1 : 0 };
+   if (t.kind === "request") return { icon: "!", desc: t.note || "Money request", sign: t.received ? 1 : (t.amount ? -1 : 0) };
    return { icon: "•", desc: t.note || t.kind, sign: 1 };
   }
   function timeAgo(ts) {
@@ -2481,6 +2542,13 @@ script
    opts = opts || {};
    const my = ownAccounts();
    if (name === "name") { setVal("name-input", state.holder); return; }
+   if (name === "new-request") {
+    const me = state.holder || state.owner || "You";
+    const rf = $("#request-from"), rt = $("#request-to");
+    if (rf) rf.placeholder = "e.g. " + me + " or Rockler";
+    if (rt) rt.placeholder = "e.g. " + me + " or Alice";
+    return;
+   }
    if (name === "transfer") {
     $("#transfer-from").innerHTML = accountOptions(opts.from || (my[0] && accountAddr(my[0])), my);
     $("#transfer-to").innerHTML = allAccountOptions(opts.to || (my[1] && accountAddr(my[1])));
@@ -2745,7 +2813,7 @@ script
    "transfer": { from: "transfer-from", to: "transfer-to", amount: "transfer-amount", note: "transfer-note" },
    "send": { to: "send-to", from: "send-from", amount: "send-amount", note: "send-note" },
    "deposit": { account: "deposit-account", amount: "deposit-amount" },
-   "new-request": { name: "request-name", amount: "request-amount", note: "request-note" },
+   "new-request": { from: "request-from", to: "request-to", amount: "request-amount", note: "request-note" },
   };
   let view = null, viewDefaults = {};
   const snapshot = key => { const out = {}, f = FIELDS[key] || {}; Object.keys(f).forEach(k => { out[k] = val(f[k]); }); return out; };
@@ -2986,10 +3054,13 @@ script
     return closeAndClear();
    }
    if (name === "new-request") {
-    const nm = val("request-name").trim() || "Requester";
+    const me = state.holder || state.owner || "You";
+    const fromRaw = val("request-from").trim(), toRaw = val("request-to").trim();
+    const fromParty = fromRaw || (toRaw ? me : "Requester");
+    const toParty = toRaw || me;
     const amount = round2(parseFloat(val("request-amount")));
     if (!(amount > 0)) return;
-    append({ action: "request", name: nm, amount, note: val("request-note").trim() });
+    append({ action: "request", from: fromParty, to: toParty, amount, note: val("request-note").trim() });
     return closeAndClear();
    }
   }
@@ -3005,9 +3076,15 @@ script
   function approveRequest(id) {
    const r = getRequest(id);
    if (!r || r.status !== "pending") return;
-   const acc = ownAccounts().find(a => a.balance >= r.amount);
-   if (!acc) return;
-   append({ action: "approveRequest", request: id, from: accountAddr(acc) });
+   if (requestWeReceive(r, state)) {
+    const acc = ownAccounts()[0];
+    if (!acc) return;
+    append({ action: "approveRequest", request: id, account: accountAddr(acc) });
+   } else {
+    const acc = ownAccounts().find(a => a.balance >= r.amount);
+    if (!acc) return;
+    append({ action: "approveRequest", request: id, from: accountAddr(acc) });
+   }
    if (view && view.key === "requests") openRequestsModal();
   }
   function declineRequest(id) {
@@ -3404,12 +3481,13 @@ script
   }
   function openRequestsModal() {
    $("#detail-title").textContent = "Requests";
-   const body = state.requests.length ? state.requests.slice().reverse().map(r =>
-    '<div class="list-item"><div class="list-item-main"><div class="list-item-title">' + esc(r.name) + '</div><div class="list-item-sub">' + esc(r.note || "Request") + " · " + timeAgo(r.createdAt) + '</div></div>' +
+   const body = state.requests.length ? state.requests.slice().reverse().map(r => {
+    const receive = requestWeReceive(r, state);
+    return '<div class="list-item"><div class="list-item-main"><div class="list-item-title">From ' + esc(r.from) + " to " + esc(r.to) + '</div><div class="list-item-sub">' + esc(r.note || "Request") + " · " + timeAgo(r.createdAt) + '</div></div>' +
     (r.status === "pending"
-     ? '<div class="detail-actions"><button class="btn primary small" data-action="approve-request" data-request="' + r.id + '">Approve ' + money(r.amount) + '</button><button class="btn ghost small" data-action="decline-request" data-request="' + r.id + '">Decline</button></div>'
-     : '<span class="pill">' + (r.status === "paid" ? "Paid" : "Declined") + "</span>") + "</div>"
-   ).join("") : empty("No requests.");
+     ? '<div class="detail-actions"><button class="btn primary small" data-action="approve-request" data-request="' + r.id + '">' + (receive ? "Receive " : "Approve ") + money(r.amount) + '</button><button class="btn ghost small" data-action="decline-request" data-request="' + r.id + '">Decline</button></div>'
+     : '<span class="pill">' + (r.status === "paid" ? (receive ? "Received" : "Paid") : "Declined") + "</span>") + "</div>";
+   }).join("") : empty("No requests.");
    $("#detail-body").innerHTML = body + '<div class="detail-actions"><a class="btn primary small" href="#new-request">New request</a></div>';
    openModal("detail", null, { path: "requests", arg: "", key: "requests" });
   }
@@ -3497,6 +3575,7 @@ script
    if (p === "new-account") return createAccountNow();
    if (p === "new-request") return openModal("new-request", r.params);
    if (p === "name") return openModal("name");
+   if (p === "about") return openModal("about");
    if (p === "transfer") return openModal("transfer", r.params);
    if (p === "send") return openModal("send", r.params);
    if (p === "deposit") return openModal("deposit", r.params);
@@ -3512,7 +3591,7 @@ script
    "transfer": { transfer: { from: "transfer-from", to: "transfer-to", amount: "transfer-amount", note: "transfer-note" }, pay: { from: "transfer-from", to: "transfer-to", amount: "transfer-amount", note: "transfer-note" } },
    "send": { pay: { to: "send-to", from: "send-from", amount: "send-amount", note: "send-note" }, transfer: { to: "send-to", from: "send-from", amount: "send-amount", note: "send-note" } },
    "deposit": { deposit: { account: "deposit-account", amount: "deposit-amount" } },
-   "new-request": { request: { name: "request-name", amount: "request-amount", note: "request-note" } }
+   "new-request": { request: {} }
   };
   function rawTxsFromForm(form) {
    const name = form.getAttribute("data-form");
@@ -3520,12 +3599,23 @@ script
    const txs = rawCapture || [];
    rawCapture = null;
    if (txs.length) return txs;
+   if (name === "new-request") return [{ action: "request", from: val("request-from"), to: val("request-to"), amount: val("request-amount"), note: val("request-note") }];
    const action = Object.keys(RF[name] || {})[0], o = { action };
    Object.keys((RF[name] || {})[action] || {}).forEach(k => { o[k] = val(RF[name][action][k]); });
    return [o];
   }
   function rawTxsToForm(form, txs) {
    const fname = form.getAttribute("data-form"), spec = RF[fname] || {};
+   if (fname === "new-request") {
+    const t = txs.find(x => x.action === "request") || txs[0];
+    if (t) {
+     setVal("request-from", t.from || t.name || "");
+     setVal("request-to", t.to || "");
+     setVal("request-amount", t.amount != null ? t.amount : "");
+     setVal("request-note", t.note || "");
+    }
+    return;
+   }
    if ((fname === "transfer" || fname === "send") && txs.length > 1) {
     const first = txs[0], last = txs[txs.length - 1];
     const set = (id, v) => { const el = document.getElementById(id); if (el && v != null) el.value = v; };
@@ -3589,7 +3679,13 @@ script
     case "deposit": { const a = acc(before, t.account); return !!a && amt > 0 && Math.abs(acc(after, t.account).balance - a.balance - amt) < 0.005; }
     case "transfer": case "pay": { const f = acc(before, t.from); let to; if (t.action === "pay") { const d = acc(before, t.to); to = ADDR_RE.test(t.to || "") && (!d || (d !== f && d.currency === (f && f.currency))); } else { const d = acc(before, t.to); to = d && d !== f && d.currency === (f && f.currency); } return !!f && !!to && amt > 0 && f.balance >= amt; }
     case "request": return amt > 0 && grew("requests");
-    case "approveRequest": case "declineRequest": return before.requests.some(r => r.id === t.request && r.status === "pending") && after.requests.some(r => r.id === t.request && r.status === (t.action === "approveRequest" ? "paid" : "declined"));
+    case "approveRequest": {
+     const rq = before.requests.find(r => r.id === t.request), afterRq = after.requests.find(r => r.id === t.request);
+     if (!rq || rq.status !== "pending" || !afterRq || afterRq.status !== "paid") return false;
+     if (requestWeReceive(rq, before)) { const b = acc(before, t.account || t.to), a2 = acc(after, t.account || t.to); return !!b && !!a2 && Math.abs(a2.balance - b.balance - rq.amount) < 0.005; }
+     const f = acc(before, t.from); return !!f && f.balance >= rq.amount;
+    }
+    case "declineRequest": return before.requests.some(r => r.id === t.request && r.status === "pending") && after.requests.some(r => r.id === t.request && r.status === "declined");
    }
    return true;
   }
@@ -3842,7 +3938,7 @@ script
    const dst = tileAt(e.clientX, e.clientY);
    if (!dropOk(d, dst)) return;
    const did = dst.dataset.dragId, dstOwn = dst.dataset.dragOwn === "1";
-   if (!d.own) goHash("#new-request?name=" + enc(d.id) + "&note=" + enc(dst.dataset.dragLabel || ""));
+   if (!d.own) goHash("#new-request?from=" + enc(d.id) + "&note=" + enc(dst.dataset.dragLabel || ""));
    else if (dstOwn) goHash("#transfer?from=" + enc(d.id) + "&to=" + enc(did));
    else goHash("#send?from=" + enc(d.id) + "&to=" + enc(did));
   });

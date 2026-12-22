@@ -60,13 +60,18 @@ css
  /* ===== main above-the-fold stage ===== */
  main.stage{flex:1;min-height:0;display:grid;grid-template-rows:auto auto;align-content:start;gap:18px;padding:14px 0}
  /* ===== accounts pictograph grid ===== */
- .accounts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;align-content:start;overflow:auto;min-height:0;padding:2px}
- .picto-box{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 8px 8px;min-height:76px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);transition:border-color .14s,transform .12s}
+ .accounts-grid{--acct-min:98px;--acct-gap:8px;display:grid;grid-template-columns:repeat(calc(var(--acct-cols,4)*2),minmax(0,1fr));grid-auto-rows:37px;gap:var(--acct-gap);align-content:start;overflow:auto;min-height:0;padding:2px}
+ .picto-box{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 8px 8px;min-height:76px;grid-column:span 2;grid-row:span 2;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);transition:border-color .14s,transform .12s}
  .picto-box:hover{border-color:var(--line-2);transform:translateY(-1px)}
  .picto-ico{width:24px;height:24px;display:grid;place-items:center;color:var(--icon)}
  .picto-ico svg{width:22px;height:22px;display:block}
  .picto-id{font-weight:700;font-size:12px;letter-spacing:-.01em;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .picto-bal{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .picto-box.picto-sm{grid-column:span 1;grid-row:span 1;gap:1px;padding:2px 3px 1px;min-height:0;border-radius:7px}
+ .picto-box.picto-sm .picto-ico{width:12px;height:12px}
+ .picto-box.picto-sm .picto-ico svg{width:11px;height:11px}
+ .picto-box.picto-sm .picto-id{font-size:8px;line-height:1.1}
+ .picto-box.picto-sm .picto-bal{font-size:7px;line-height:1.1}
  .picto-ext{border-style:dashed;background:rgba(255,254,251,.65);box-shadow:none}
  .picto-add{border-style:dashed;background:transparent;box-shadow:none;color:var(--icon)}
  .picto-add:hover{background:rgba(255,254,251,.6);color:var(--ink)}
@@ -648,7 +653,7 @@ css
  .topbar-inner{gap:8px}
  .holder-btn{white-space:nowrap}
  .top-total{white-space:nowrap}
- .accounts-grid{grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px}
+ .accounts-grid{--acct-min:82px;--acct-gap:6px}
  .chart-head{flex-wrap:wrap;gap:6px}
  .range-pills{max-width:100%;flex-wrap:wrap}
  .range-pills button{padding:2px 7px}
@@ -666,7 +671,7 @@ css
  .rank-table th:nth-child(3),.rank-table td:nth-child(3){width:19%}
  .rank-table .lvl{width:17px;height:17px;border-radius:5px}
   #modal-detail.wide .modal-body{padding:12px 10px}}
- @media(max-width:360px){.holder-btn{display:none}.topbar-inner{gap:6px}.holder-btn{padding:4px 2px}.accounts-grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}.top-total{font-size:13px}.range-pills button{padding:2px 5px;font-size:11px}}
+ @media(max-width:360px){.holder-btn{display:none}.topbar-inner{gap:6px}.holder-btn{padding:4px 2px}.accounts-grid{--acct-min:84px}.top-total{font-size:13px}.range-pills button{padding:2px 5px;font-size:11px}}
  /* ===== rank modal styled per theme (wood plaque / frosted sea glass) ===== */
  #modal-detail.rank-mode .modal-card{position:relative;border-radius:18px;overflow:auto;max-height:96vh}
  #modal-detail.rank-mode .modal-head{background:transparent;border-bottom:1px solid transparent;padding:14px 20px 12px}
@@ -1783,11 +1788,30 @@ script
   function settleSortTile(d) {
    const el = d.el, clone = sortClone;
    saveOrder(sortTiles().map(t => t.dataset.dragId.toLowerCase()));
+   updateAccountSizes();
    if (!clone) { el.classList.remove("sort-placeholder"); return; }
    const r = el.getBoundingClientRect();
    clone.style.transform = "translate3d(" + r.left + "px," + r.top + "px,0) scale(1)";
    clone.style.boxShadow = "0 0 0 rgba(0,0,0,0)";
    sortSettleTimer = setTimeout(() => { sortSettleTimer = 0; if (sortClone === clone) { clone.remove(); sortClone = null; } el.classList.remove("sort-placeholder"); }, 210);
+  }
+  let acctResizeObserved = false;
+  function updateAccountSizes() {
+   const grid = $("#accounts-grid");
+   if (!grid) return;
+   const cs = getComputedStyle(grid);
+   const min = parseFloat(cs.getPropertyValue("--acct-min")) || 98;
+   const gap = parseFloat(cs.getPropertyValue("--acct-gap")) || 8;
+   const inner = Math.max(0, grid.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0));
+   const cols = Math.max(1, Math.floor((inner + gap) / (min + gap)));
+   grid.style.setProperty("--acct-cols", cols);
+   const limit = cols * 2;
+   Array.from(grid.children).forEach((el, i) => el.classList.toggle("picto-sm", i >= limit));
+   if (!acctResizeObserved) {
+    acctResizeObserved = true;
+    if (window.ResizeObserver) new ResizeObserver(updateAccountSizes).observe(grid);
+    else window.addEventListener("resize", updateAccountSizes);
+   }
   }
   function renderAccounts() {
    const grid = $("#accounts-grid");
@@ -1804,6 +1828,7 @@ script
    boxes.push('<a class="picto-box picto-add" href="#new-account" title="Create account (a)" aria-label="Create account"><span class="picto-ico">' + svgIcon("plus") + '</span></a>');
    grid.innerHTML = boxes.join("");
    grid.classList.toggle("sorting", sortMode);
+   updateAccountSizes();
    const done = $("#sort-done"); if (done) done.hidden = !sortMode;
    syncLiftedTile();
   }

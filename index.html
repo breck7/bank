@@ -4083,13 +4083,12 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
 <button id="holder-name" data-action="edit-name" title="Edit name (n)" class="holder-btn">Money of a People</button>
 <span id="total-balance" class="top-total">$0.00</span>
 <div id="particle4" class="top-actions"><div id="sec-strip" class="sec-strip"></div>
-<a class="btn small rank-btn" id="btn-rank" href="#rank" title="Level (k)" aria-label="Level" class="btn small rank-btn"><span id="particle1" class="rank-lbl">Level</span></a>
 <button class="btn small sort-done" id="sort-done" data-action="sort-done" class="btn small sort-done">Done</button>
 <a id="btn-history" href="#history" title="Slips file (f)" aria-label="Slips file" aria-label="Links" class="ico-btn"></a>
 <a id="btn-help" href="#shortcuts" title="Commands (?)" aria-label="Commands" class="ico-btn"></a></div></div></header>
 <main id="particle49" class="stage wrap" class="stage wrap"><div id="accounts-grid" class="accounts-grid"></div>
 <section id="sec-chart" class="chart-card"><div id="chart-wrap" ></div></section></main>
-<div id="modal-transfer" data-modal="transfer" class="modal"><div id="particle3" class="modal-card"><div id="particle1" class="modal-head"><h3 id="particle1" >Transfer money</h3>
+<div id="modal-transfer" data-modal="transfer" class="modal"><div id="particle3" class="modal-card"><div id="particle1" class="modal-head"><h3 id="particle1" >Move</h3>
 <button id="particle2" data-action="close" aria-label="Close" class="icon-btn">×</button></div>
 <form id="particle2" data-form="transfer" ><div id="particle1" class="modal-body"><div id="particle1" class="field"><div id="particle1" class="amount-label"><label id="particle1" for="transfer-amount" >Amount</label>
 <button id="particle2" class="amount-max" type="button" data-action="amount-max" data-amount="transfer-amount" aria-label="Fill maximum amount" class="amount-max">Max</button></div>
@@ -4102,8 +4101,8 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
 <div id="particle5" class="field"><label id="particle1" for="transfer-note" >Note</label>
 <input id="transfer-note" type="text" placeholder="What is it for?"  /></div></div>
 <div id="particle2" class="modal-actions"><button id="particle1" class="btn ghost" type="button" data-action="close" class="btn ghost">Cancel</button>
-<button id="transfer-submit" class="btn primary" type="submit" class="btn primary">Transfer</button></div></form></div></div>
-<div id="modal-send" data-modal="send" class="modal"><div id="particle3" class="modal-card"><div id="particle1" class="modal-head"><h3 id="particle1" >Send money</h3>
+<button id="transfer-submit" class="btn primary" type="submit" class="btn primary">Move</button></div></form></div></div>
+<div id="modal-send" data-modal="send" class="modal"><div id="particle3" class="modal-card"><div id="particle1" class="modal-head"><h3 id="particle1" >Pay</h3>
 <button id="particle2" data-action="close" aria-label="Close" class="icon-btn">×</button></div>
 <form id="particle2" data-form="send" ><div id="particle1" class="modal-body"><div id="particle1" class="field"><div id="particle1" class="amount-label"><label id="particle1" for="send-amount" >Amount</label>
 <button id="particle2" class="amount-max" type="button" data-action="amount-max" data-amount="send-amount" aria-label="Fill maximum amount" class="amount-max">Max</button></div>
@@ -4111,12 +4110,12 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
 <div id="particle2" class="field"><label id="particle1" for="send-from" >From</label>
 <select id="send-from" ></select></div>
 <div id="particle3" class="field"><label id="particle1" for="send-to" >To</label>
-<input id="send-to" data-id-pattern="addr" type="text" placeholder="maya.checking"  /><p id="particle4" class="scrollParagraph">list send-to-list</p></div>
+<input id="send-to" data-id-pattern="addr" type="text" placeholder="maya.checking"  /></div>
 <div id="send-route" class="route-box"></div>
 <div id="particle5" class="field"><label id="particle1" for="send-note" >Note</label>
 <input id="send-note" type="text" placeholder="Thanks for dinner"  /></div></div>
 <div id="particle2" class="modal-actions"><button id="particle1" class="btn ghost" type="button" data-action="close" class="btn ghost">Cancel</button>
-<button id="send-submit" class="btn primary" type="submit" class="btn primary">Send</button></div></form></div></div>
+<button id="send-submit" class="btn primary" type="submit" class="btn primary">Pay</button></div></form></div></div>
 <div id="modal-deposit" data-modal="deposit" class="modal"><div id="particle3" class="modal-card"><div id="particle1" class="modal-head"><h3 id="particle1" >Add money</h3>
 <button id="particle2" data-action="close" aria-label="Close" class="icon-btn">×</button></div>
 <form id="particle2" data-form="deposit" ><div id="particle1" class="modal-body"><div id="particle1" class="field"><label id="particle1" for="deposit-amount" >Amount</label>
@@ -4738,7 +4737,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
  const txCurrency = t => { const a = getAccount(t.kind === "transfer" ? t.from : t.to) || getAccount(t.from); return a ? a.currency : "USD"; };
  function txMeta(t) {
   if (t.kind === "send") return { icon: "↗", desc: "Sent to " + t.to + (t.note ? " · " + t.note : ""), sign: -1 };
-  if (t.kind === "transfer") return { icon: "⇄", desc: "Transfer" + (t.note ? " · " + t.note : ""), sign: 0 };
+  if (t.kind === "transfer") return { icon: "⇄", desc: "Move" + (t.note ? " · " + t.note : ""), sign: 0 };
   if (t.kind === "deposit") return { icon: "↓", desc: t.note || ("Deposit · " + accountName(t.to)), sign: 1 };
   if (t.kind === "bill") return { icon: "◷", desc: "Bill due" + (t.to ? " · " + t.to : "") + (t.note ? " · " + t.note : ""), sign: -1 };
   if (t.kind === "income") return { icon: "◷", desc: "Expected income" + (t.note ? " · " + t.note : " · " + accountName(t.to)), sign: 1 };
@@ -4851,7 +4850,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
    const pills = CAL_RANGES.map(r => '<button type="button" class="' + (calRange === r ? "on" : "") + '" data-action="cal-range" data-range="' + r + '" aria-pressed="' + (calRange === r) + '">' + r + "</button>").join("");
    const fltBtn = (cat, cls, tip) => '<button type="button" class="cal-flt ' + cls + (calFilter[cat] ? " on" : " off") + '" data-action="cal-filter" data-filter="' + cat + '" aria-pressed="' + calFilter[cat] + '" title="' + tip + '" aria-label="' + tip + '"><span class="flt-slip"></span></button>';
    const searchHtml = '<div class="cal-search-wrap"><svg class="cal-search-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.8 10.8L14 14"/></svg><input id="cal-search" type="search" placeholder="Search…" autocomplete="off" spellcheck="false" aria-label="Search slips" value="' + esc(calQuery) + '"><button type="button" id="cal-search-clear" class="cal-search-clear' + (calQuery ? " show" : "") + '" data-action="cal-search-clear" aria-label="Clear search" title="Clear">×</button></div>';
-   wrap.innerHTML = '<div id="cal-bar-slot"><div class="cal-bar"><div class="chart-stats" aria-label="Totals in view"><span class="chart-in" id="cal-stat-in">$0</span><span class="chart-out" id="cal-stat-out">$0</span><span class="chart-cnt" id="cal-stat-cnt">0 slips</span></div><div class="cal-bar-right">' + searchHtml + '<div class="cal-filters" role="group" aria-label="Filter slips">' + fltBtn("in", "flt-in", "Inflows (deposits & expected income)") + fltBtn("out", "flt-out", "Outflows (payments & bills due)") + fltBtn("neu", "flt-neu", "Transfers") + '</div><div class="range-pills" role="group" aria-label="Calendar range">' + pills + '</div></div></div></div><div id="cal-scene-slot"></div>';
+   wrap.innerHTML = '<div id="cal-bar-slot"><div class="cal-bar"><div class="chart-stats" aria-label="Totals in view"><span class="chart-in" id="cal-stat-in">$0</span><span class="chart-out" id="cal-stat-out">$0</span><span class="chart-cnt" id="cal-stat-cnt">0 slips</span></div><div class="cal-bar-right">' + searchHtml + '<div class="cal-filters" role="group" aria-label="Filter slips">' + fltBtn("in", "flt-in", "Inflows (deposits & expected income)") + fltBtn("out", "flt-out", "Outflows (payments & bills due)") + fltBtn("neu", "flt-neu", "Moves") + '</div><div class="range-pills" role="group" aria-label="Calendar range">' + pills + '</div></div></div></div><div id="cal-scene-slot"></div>';
    const inp = $("#cal-search", wrap);
    if (inp) inp.addEventListener("input", () => setCalQuery(inp.value));
    bar = $("#cal-bar-slot", wrap);
@@ -5390,18 +5389,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
   if (fh && !fh.innerHTML) fh.innerHTML = svgIcon("file");
   if (hh && !hh.innerHTML) hh.innerHTML = svgIcon("help");
  }
- function renderLevelButton() {
-  const b = $("#btn-rank");
-  if (!b || typeof netWorth !== "function") return;
-  const nw = netWorth();
-  const cur = nw < 0 ? WEALTH_LEVELS[0] : WEALTH_LEVELS.filter(l => l.threshold >= 0 && nw >= l.threshold).pop();
-  const lbl = $(".rank-lbl", b), text = "Level " + cur.level;
-  if (lbl && lbl.getAttribute("data-level") !== String(cur.level)) lbl.setAttribute("data-level", String(cur.level));
-  if (lbl && lbl.textContent !== text) lbl.textContent = text;
-  b.title = text + " (k)";
-  b.setAttribute("aria-label", text);
- }
- function render() { renderTopIcons(); renderGreeting(); renderLevelButton(); renderTotals(); renderAccounts(); renderChart(); renderSecondary(); syncLiftedSlips(); }
+ function render() { renderTopIcons(); renderGreeting(); renderTotals(); renderAccounts(); renderChart(); renderSecondary(); syncLiftedSlips(); }
  // ===== Selects + prefill =====
  function accountOptions(selected, list) {
   const accs = list || ownAccounts();
@@ -5419,7 +5407,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
   if (!box) return;
   const fromRef = val(kind + "-from"), toRef = val(kind + "-to").trim();
   const from = getAccount(fromRef), to = getAccount(toRef);
-  const baseLabel = kind === "send" ? "Send" : "Transfer";
+  const baseLabel = kind === "send" ? "Pay" : "Move";
   box.classList.remove("unlinked");
   if (!from || !to || from === to) { box.hidden = true; box.innerHTML = ""; if (sub) sub.textContent = baseLabel; return; }
   if (from.currency !== to.currency) { box.hidden = true; box.innerHTML = ""; if (sub) sub.textContent = baseLabel; return; }
@@ -5429,7 +5417,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
    const short = a => isOwnAccount(a) ? a.id : accountAddr(a);
    box.hidden = false;
    box.innerHTML = '<div class="route-head"><span>Proposed route</span><span class="muted">' + hops.length + ' steps</span></div>' +
-    '<div class="route-steps">' + hops.map((h, i) => '<div class="route-step"><span>' + (i + 1) + '. ' + esc(short(h.from)) + ' → ' + esc(short(h.to)) + '</span><span class="step-kind">' + (h.kind === "sendMoney" ? "Send" : "Transfer") + '</span></div>').join("") + '</div>';
+    '<div class="route-steps">' + hops.map((h, i) => '<div class="route-step"><span>' + (i + 1) + '. ' + esc(short(h.from)) + ' → ' + esc(short(h.to)) + '</span><span class="step-kind">' + (h.kind === "sendMoney" ? "Pay" : "Move") + '</span></div>').join("") + '</div>';
    if (sub) sub.textContent = baseLabel + " in " + hops.length + " steps";
    return;
   }
@@ -5839,8 +5827,8 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
    ).join("") + '</div>' : "") +
    '<form class="detail-inline" data-form="add-asset" data-account="' + esc(addr) + '"><input id="asset-id" data-id-pattern="nospace" type="text" placeholder="breck.lol" aria-label="Asset ID"><input id="asset-value" type="number" min="0" step="0.01" placeholder="Value" aria-label="Asset value"><button type="submit" class="btn small">+ Add</button></form></div>' : "";
   const actionsHtml = own
-   ? '<div class="detail-actions"><a class="btn small" href="#transfer?from=' + enc(addr) + '">Transfer out</a><a class="btn small" href="#deposit?account=' + enc(addr) + '">Add money</a><button type="button" class="btn small" data-action="view-account-slips" data-account="' + esc(addr) + '">View slips</button><button class="btn ghost small" data-action="close-account" data-account="' + esc(addr) + '">Close account</button></div>'
-   : '<div class="detail-actions"><a class="btn small" href="#send?to=' + enc(addr) + '">Send money</a><button type="button" class="btn small" data-action="view-account-slips" data-account="' + esc(addr) + '">View slips</button><button class="btn ghost small" data-action="close-account" data-account="' + esc(addr) + '">Close account</button></div>';
+   ? '<div class="detail-actions"><a class="btn small" href="#transfer?from=' + enc(addr) + '">Move out</a><a class="btn small" href="#deposit?account=' + enc(addr) + '">Add money</a><button type="button" class="btn small" data-action="view-account-slips" data-account="' + esc(addr) + '">View slips</button><button class="btn ghost small" data-action="close-account" data-account="' + esc(addr) + '">Close account</button></div>'
+   : '<div class="detail-actions"><a class="btn small" href="#send?to=' + enc(addr) + '">Pay</a><button type="button" class="btn small" data-action="view-account-slips" data-account="' + esc(addr) + '">View slips</button><button class="btn ghost small" data-action="close-account" data-account="' + esc(addr) + '">Close account</button></div>';
   $("#detail-body").innerHTML = (iconPickFor === addr ? iconPickHtml(a) : "") + heroHtml + tagsHtml + assetsHtml + actionsHtml +
    '<div class="slide-close" id="slide-close" data-account="' + esc(addr) + '" hidden><span class="slide-fill"></span><span class="slide-label">Slide to confirm</span><span class="slide-thumb">→</span></div>';
   const reopen = view && view.path === "account";
@@ -6268,16 +6256,16 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
  }
  const SHORTCUTS = [
   { key: "a", label: "Create account", hash: "#new-account" },
-  { key: "s", label: "Send money", hash: "#send" },
-  { key: "t", label: "Transfer", hash: "#transfer" },
+  { key: "p", label: "Pay", hash: "#send" },
+  { key: "m", label: "Move", hash: "#transfer" },
   { key: "d", label: "Deposit", hash: "#deposit" },
   { key: "r", label: "Request money", hash: "#new-request" },
   { key: "n", label: "Edit name", hash: "#name" },
   { key: "f", label: "Slips file", hash: "#history" },
   { key: "i", label: "Import CSV / TSV / JSON", fn: () => openImportPicker() },
-  { key: "k", label: "Level", hash: "#rank" },
-  { key: "o", label: "Sort accounts", fn: () => setSortMode(true) },
-  { key: "m", label: "Switch theme", fn: () => cycleTheme() },
+  { key: "l", label: "Level", hash: "#rank" },
+  { key: "s", label: "Sort accounts", fn: () => setSortMode(true) },
+  { key: "t", label: "Switch theme", fn: () => cycleTheme() },
   { key: "Shift+N", match: "N", label: "Create new file", fn: () => createNewFile() },
   { key: "Shift+D", match: "D", label: "Create from Demo", fn: () => createFromDemo() },
   { key: "?", label: "Help", hash: "#shortcuts" },
@@ -6290,7 +6278,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
    if (routeHash !== sc.hash) goHash(sc.hash);
    return;
   }
-  if (sc.fn) { if (sc.key === "m" && view && view.key === "rank" && $("#modal-detail").classList.contains("open")) { sc.fn(); return; } closeAndClear(); sc.fn(); }
+  if (sc.fn) { if (sc.key === "t" && view && view.key === "rank" && $("#modal-detail").classList.contains("open")) { sc.fn(); return; } closeAndClear(); sc.fn(); }
  }
  // ===== Rank: wealth levels, same columns + data as wealthLevels src/data/wealthLevels.js + src/ui/overview.js =====
  const WEALTH_LEVELS = [
@@ -6635,7 +6623,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
    e.preventDefault();
    return cycleCalRange();
   }
-  if ((e.key === "m" || e.key === "M") && !e.shiftKey && !document.querySelector(".modal.open")) {
+  if ((e.key === "t" || e.key === "T") && !e.shiftKey && !document.querySelector(".modal.open")) {
    const mt = e.target;
    if (mt && (mt.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(mt.tagName))) return;
    e.preventDefault();
@@ -6737,7 +6725,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
   const hops = findRoute(d.id, dst.dataset.dragId);
   if (!hops) return { label: "Link", unlinked: true };
   if (hops.length > 1) return { label: hops.length + " steps", unlinked: false };
-  return { label: dst.dataset.dragOwn === "1" ? "Transfer" : "Send", unlinked: false };
+  return { label: dst.dataset.dragOwn === "1" ? "Move" : "Pay", unlinked: false };
  }
  function dimUnreachable(d) {
   $$('a.picto-box[data-drag-kind="account"]').forEach(t => {
@@ -6820,7 +6808,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
   goHash(a.getAttribute("href"));
  });
  ["input", "change"].forEach(t => document.addEventListener(t, e => { if (view && e.target.closest && e.target.closest(".modal.open")) syncUrl(); }));
- { const dl = document.createElement("datalist"); dl.id = "send-to-list"; document.body.appendChild(dl); }
+ { const dl = document.createElement("datalist"); dl.id = "send-to-list"; document.body.appendChild(dl); const sti = document.getElementById("send-to"); if (sti) sti.setAttribute("list", "send-to-list"); }
  ["transfer-from", "transfer-to"].forEach(id => { const el = document.getElementById(id); if (el) { el.addEventListener("input", () => updateRoutePreview("transfer")); el.addEventListener("change", () => updateRoutePreview("transfer")); } });
  ["send-from", "send-to"].forEach(id => { const el = document.getElementById(id); if (el) { el.addEventListener("input", () => updateRoutePreview("send")); el.addEventListener("change", () => updateRoutePreview("send")); } });
  // ===== Import CSV / TSV / JSON exports as slips =====
@@ -7173,7 +7161,7 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
   const fmt = p => p.m + "/" + p.d + "/" + String(p.y).slice(-2);
   const range = rows.length ? fmt(rows[0].date) + " – " + fmt(rows[rows.length - 1].date) : "—";
   const stat = (v, label, cls) => '<div class="imp-stat' + (cls ? " " + cls : "") + '"><b>' + v + '</b><span>' + label + "</span></div>";
-  return stat(rows.length.toLocaleString("en-US"), "rows") + stat(esc(range), "dates") + stat(b.inN.toLocaleString("en-US"), "in", "in") + stat(b.outN.toLocaleString("en-US"), "out", "out") + stat(b.trN.toLocaleString("en-US"), "transfers") + (b.dupN ? stat(b.dupN.toLocaleString("en-US"), "duplicates skipped", "dup") : "");
+  return stat(rows.length.toLocaleString("en-US"), "rows") + stat(esc(range), "dates") + stat(b.inN.toLocaleString("en-US"), "in", "in") + stat(b.outN.toLocaleString("en-US"), "out", "out") + stat(b.trN.toLocaleString("en-US"), "moves") + (b.dupN ? stat(b.dupN.toLocaleString("en-US"), "duplicates skipped", "dup") : "");
  }
  const impPasteHtml = () => '<textarea id="imp-paste" class="imp-paste" spellcheck="false" rows="1" placeholder="Or paste CSV, TSV, or JSON here"></textarea>';
  const impFileHtml = label => '<button class="btn small" data-action="imp-file">' + label + '</button><input type="file" id="imp-file-input" accept=".scroll,.csv,.tsv,.json,.ndjson,.jsonl,.txt,text/csv,text/tab-separated-values,application/json,text/plain" style="display:none">';

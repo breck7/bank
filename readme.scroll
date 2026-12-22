@@ -1553,7 +1553,7 @@ script
      const addr = accountAddr(cand, s.owner).toLowerCase();
      if (ID_RE.test(id) && !s.accounts.some(x => accountAddr(x, s.owner).toLowerCase() === addr)) s.accounts.push({ id, owner: effOwner, currency, location: t.location || "", number: t.number || dg(4), balance: 0, assets: [], tags: [], createdAt: ts });
     }
-    else if (t.action === "editAccount") { if (a) {
+    else if (t.action === "updateAccount") { if (a) {
      if (t.location != null) a.location = t.location === "none" ? "" : t.location;
      if (t.currency) a.currency = t.currency;
      const oldAddr = accountAddr(a, s.owner);
@@ -3035,7 +3035,7 @@ script
     const newAddr = isOwner ? nv + "." + a.id : accountOwner(a) + "." + nv;
     if (state.accounts.some(x => x !== a && accountAddr(x).toLowerCase() === newAddr.toLowerCase())) { input.focus(); return; }
     done = true;
-    append(isOwner ? { action: "editAccount", account: addr, owner: nv } : { action: "editAccount", account: addr, id: nv });
+    append(isOwner ? { action: "updateAccount", account: addr, owner: nv } : { action: "updateAccount", account: addr, id: nv });
     const fresh = getAccount(newAddr);
     if (!fresh) return restore();
     openAccountDetail(accountAddr(fresh));
@@ -3053,7 +3053,7 @@ script
    if (!a) return;
    const loc = btn.getAttribute("data-location");
    iconPickFor = "";
-   if ((loc === "none" ? "" : loc) !== (a.location || "")) append({ action: "editAccount", account: accountAddr(a), location: loc });
+   if ((loc === "none" ? "" : loc) !== (a.location || "")) append({ action: "updateAccount", account: accountAddr(a), location: loc });
    openAccountDetail(accountAddr(a));
   }
   // ===== Detail views =====
@@ -3290,7 +3290,7 @@ script
     return msg;
    }
   }
-  const VALID_ACTIONS = new Set(["createFile", "setName", "createAccount", "editAccount", "closeAccount", "addLink", "removeLink", "addAsset", "removeAsset", "addTag", "removeTag", "deposit", "transfer", "pay", "billDue", "incomeExpected", "request", "receive", "approveRequest", "declineRequest"]);
+  const VALID_ACTIONS = new Set(["createFile", "setName", "createAccount", "updateAccount", "closeAccount", "addLink", "removeLink", "addAsset", "removeAsset", "addTag", "removeTag", "deposit", "transfer", "pay", "billDue", "incomeExpected", "request", "receive", "approveRequest", "declineRequest"]);
   const AMOUNT_ACTIONS = new Set(["deposit", "transfer", "pay", "billDue", "incomeExpected", "request", "receive"]);
   const BINARY_EXT_RE = /\.(mp4|mov|m4v|mkv|avi|webm|wmv|flv|mp3|wav|m4a|flac|ogg|png|jpe?g|gif|webp|heic|svg|bmp|ico|pdf|zip|gz|tar|dmg|pkg|exe|app|docx?|xlsx?|pptx?)$/i;
   const MAX_TX_FILE_BYTES = 5 * 1024 * 1024;
@@ -3355,7 +3355,7 @@ script
    ["account", "from", "to", "id"].forEach(k => {
     if (typeof o[k] !== "string") return;
     const v = o[k].trim();
-    if (k === "id" && (o.action === "createAccount" || o.action === "editAccount")) return;
+    if (k === "id" && (o.action === "createAccount" || o.action === "updateAccount")) return;
     if (isAddr(v) && slipHandleOf(v) === fromH) o[k] = toH + "." + addrIdOf(v);
    });
    if (o.action === "createAccount" && o.owner && cleanOwner(o.owner).toLowerCase() === fromH) o.owner = toH;
@@ -3420,7 +3420,7 @@ script
    added.forEach(t => { if (t.action === "createAccount") { const id = String(t.id || "").trim().toLowerCase(); const ow = cleanOwner(t.owner).toLowerCase(); if (id && (!ow || ow === effHandle)) ownIds.add(id); } });
    const synth = [];
    const refsOf = t => {
-    if (/^(deposit|receive|incomeExpected|addAsset|removeAsset|addTag|removeTag|editAccount|closeAccount)$/.test(t.action)) return [t.account];
+    if (/^(deposit|receive|incomeExpected|addAsset|removeAsset|addTag|removeTag|updateAccount|closeAccount)$/.test(t.action)) return [t.account];
     if (/^(pay|billDue|approveRequest)$/.test(t.action)) return [t.from];
     if (/^(transfer|addLink|removeLink)$/.test(t.action)) return [t.from, t.to];
     return [];

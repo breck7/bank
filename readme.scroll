@@ -388,12 +388,13 @@ css
  .flip-back>.hw-viewer,.flip-back>.modal-card{width:100%!important;height:100%!important;max-height:none!important;margin:0!important;animation:none!important}
  .flip-front .paper::after{display:none}
  .flip-front>.paper,.flip-front>.picto-box{position:absolute!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;margin:0!important;transform-origin:0 0!important}
+ .flip-back>.picto-box{position:absolute!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;margin:0!important;transform-origin:0 0!important}
  .modal.flip-away>.modal-card,.modal.flip-away .hw-viewer{opacity:0!important;animation:none!important}
  .modal.flip-away{animation:none!important;background-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
  .modal.flip-blur::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:rgba(19,34,28,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;animation:flip-blur-in 550ms ease-out forwards}
  @keyframes flip-blur-in{from{opacity:0}to{opacity:1}}
  @keyframes flip-blur-out{from{opacity:1}to{opacity:0}}
- .modal.flip-closing::before{animation:flip-blur-out 550ms ease-in forwards}
+ .modal.flip-closing::before{animation:flip-blur-out 420ms ease-out forwards}
  .modal.flip-closing>.modal-card{opacity:0!important;animation:none!important}
  .modal.flip-closing.flip-cycle::before{animation:none;opacity:1}
  .flip-close-stage{perspective:1400px}
@@ -2548,8 +2549,9 @@ script
    if (!modal.classList.contains("open")) return;
    const el = kind === "slip" ? modal.querySelector(".hw-slip.hw-top") : modal.querySelector(".modal-card");
    if (!el) return;
+   const keepBlur = !!(flipClose && flipClose.cycle && flipCycleOpening);
    clearFlipStage();
-   modal.classList.remove("flip-done");
+   if (!keepBlur) modal.classList.remove("flip-done");
    const rest = kind === "slip" ? " rotate(-0.65deg)" : "";
    el.style.transition = "none";
    el.style.transform = kind === "slip" ? "rotate(-0.65deg)" : "none";
@@ -2567,7 +2569,7 @@ script
    el.classList.add("flip-live");
    const extras = kind === "slip" ? [...modal.querySelectorAll(".hw-stack .hw-slip:not(.hw-top)"), ...modal.querySelectorAll(".hw-nav-btn")] : [];
    extras.forEach(n => { n.style.transition = "none"; n.style.opacity = "0"; });
-   modal.classList.add("flip-blur");
+   if (!keepBlur) modal.classList.add("flip-blur");
    const dx = (from.left + from.width / 2) - (to.left + to.width / 2), dy = (from.top + from.height / 2) - (to.top + to.height / 2);
    const sx = from.width / to.width, sy = from.height / to.height;
    const start = "translate(" + dx + "px," + dy + "px) scale(" + sx + "," + sy + ") rotateY(180deg)";
@@ -2605,7 +2607,17 @@ script
     extras.forEach(n => { n.style.transition = "opacity 320ms ease-out 260ms"; n.style.opacity = "1"; });
    }));
   }
-  function closeModals() { if (liftedSlipIdxs) { liftedSlipIdxs = null; syncLiftedSlips(); } if (!flipClose) dropLiftedTile(); if (flipClose) { const f = flipClose; flipClose = null; if (f.stage) f.stage.remove(); if (f.tile) f.tile.style.visibility = ""; liftedAddr = ""; syncLiftedTile(); $("#modal-detail").classList.remove("flip-closing", "flip-cycle"); } $$(".modal.flip-done").forEach(m => m.classList.remove("flip-done")); if (!flipLive && !$("#modal-detail").classList.contains("flip-away")) clearFlipStage(); iconPickFor = ""; view = null; $$(".modal.open").forEach(m => m.classList.remove("open", "slip-mode", "rank-mode")); }
+  function closeModals() {
+   if (liftedSlipIdxs) { liftedSlipIdxs = null; syncLiftedSlips(); }
+   const keepCycleClose = !!(flipClose && flipClose.cycle && flipCycleOpening);
+   if (!keepCycleClose) {
+    if (!flipClose) dropLiftedTile();
+    if (flipClose) { const f = flipClose; flipClose = null; if (f.stage) f.stage.remove(); if (f.tile) f.tile.style.visibility = ""; liftedAddr = ""; syncLiftedTile(); $("#modal-detail").classList.remove("flip-closing", "flip-cycle"); }
+    $$(".modal.flip-done").forEach(m => m.classList.remove("flip-done"));
+   }
+   if (!flipLive && !$("#modal-detail").classList.contains("flip-away")) clearFlipStage();
+   iconPickFor = ""; view = null; $$(".modal.open").forEach(m => m.classList.remove("open", "slip-mode", "rank-mode"));
+  }
   function clearHash() { routeHash = ""; }
   // Nothing is ever written to the URL: the slips log lives in localStorage and the view lives in memory (routeHash).
   let routeHash = "";
@@ -2626,7 +2638,7 @@ script
   }
   // ===== Reverse 3D flip: closing an account modal flies the card back onto its tile (mirror of runFlipOpen) =====
   // The close flyer lives inside #modal-detail so its cloned card keeps the modal styling.
-  let flipClose = null, forceAccountFlip = false, liftedAddr = "";
+  let flipClose = null, forceAccountFlip = false, liftedAddr = "", flipCycleOpening = false;
   function syncLiftedTile() {
    $$('#accounts-grid a.picto-box[data-drag-kind="account"]').forEach(t => {
     const on = !!liftedAddr && String(t.getAttribute("data-drag-id") || "").toLowerCase() === liftedAddr;
@@ -2641,14 +2653,29 @@ script
    const want = String(addr || "").toLowerCase();
    return [...document.querySelectorAll('#accounts-grid a.picto-box[data-drag-kind="account"]')].find(t => String(t.getAttribute("data-drag-id") || "").toLowerCase() === want) || null;
   }
+  function continueFlipCycle(next) {
+   if (!next || !getAccount(next) || !accountModalOpen()) return;
+   const cur = getAccount(view.arg);
+   if (cur && accountAddr(cur).toLowerCase() === String(next).toLowerCase()) return;
+   if (flipClose) { flipClose.next = next; return; }
+   if (flipLive && flipLive.kind === "account") { setTimeout(() => continueFlipCycle(next), 40); return; }
+   closeAccountAnimated(next);
+  }
   function finishFlipClose() {
    if (!flipClose) return;
    const f = flipClose; flipClose = null;
    if (f.stage) f.stage.remove();
+   const md = $("#modal-detail");
+   if (f.cycle) {
+    if (f.tile) f.tile.style.visibility = "";
+    md.classList.remove("flip-cycle");
+    syncLiftedTile();
+    if (f.next) continueFlipCycle(f.next);
+    return;
+   }
    liftedAddr = "";
    if (f.tile) f.tile.style.visibility = "";
    syncLiftedTile();
-   const md = $("#modal-detail");
    md.classList.remove("flip-closing", "flip-done", "flip-blur", "flip-cycle");
    if (f.next && getAccount(f.next)) {
     const nt = tileForAccount(f.next);
@@ -2691,6 +2718,7 @@ script
    back.className = "flip-face flip-back";
    const tileClone = tile.cloneNode(true);
    tileClone.removeAttribute("id");
+   tileClone.style.removeProperty("visibility");
    tileClone.style.setProperty("width", to.width + "px", "important"); tileClone.style.setProperty("height", to.height + "px", "important");
    tileClone.style.setProperty("transform", "scale(" + (from.width / to.width) + "," + (from.height / to.height) + ")", "important");
    back.appendChild(tileClone);
@@ -2699,23 +2727,35 @@ script
    stage.appendChild(inner);
    md.appendChild(stage); // inside #modal-detail so every #modal-detail / .modal scoped style applies to the flyer
    cardClone.scrollTop = srcCardScroll; if (cloneBody) cloneBody.scrollTop = bodyScroll;
-   md.classList.remove("flip-blur");
-   md.classList.add("flip-done", "flip-closing");
+   const cycleNext = typeof nextAddr === "string" && !!nextAddr && !!getAccount(nextAddr) && !!tileForAccount(nextAddr) ? nextAddr : "";
+   if (cycleNext) {
+    // Keep the backdrop blurred while the old card flies home and the next card opens underneath it.
+    md.classList.add("flip-done", "flip-cycle");
+   } else {
+    md.classList.remove("flip-blur");
+    md.classList.add("flip-done", "flip-closing");
+   }
    const tileVis = tile.style.visibility;
    tile.style.visibility = "hidden";
-   flipClose = { stage, inner, tile, tileVis, next: typeof nextAddr === "string" ? nextAddr : "" };
-   if (flipClose.next) md.classList.add("flip-cycle");
+   flipClose = { stage, inner, tile, tileVis, next: "", cycle: !!cycleNext };
    const dx = (to.left + to.width / 2) - (from.left + from.width / 2), dy = (to.top + to.height / 2) - (from.top + from.height / 2);
    const end = "translate(" + dx + "px," + dy + "px) scale(" + (to.width / from.width) + "," + (to.height / from.height) + ") rotateY(180deg)";
    inner.style.transform = "translate(0px,0px) scale(1,1) rotateY(0deg)";
    void inner.offsetWidth;
    requestAnimationFrame(() => requestAnimationFrame(() => {
     if (!flipClose || flipClose.inner !== inner) return;
-    inner.style.transition = "transform 680ms cubic-bezier(0.64, 0, 0.78, 0)";
+    inner.style.transition = "transform 560ms cubic-bezier(0.3, 0.1, 0.2, 1)";
     inner.style.transform = end;
    }));
    inner.addEventListener("transitionend", ev => { if (ev.target === inner && ev.propertyName === "transform") finishFlipClose(); });
    setTimeout(() => { if (flipClose && flipClose.inner === inner) finishFlipClose(); }, 1100);
+   if (cycleNext) {
+    const nt = tileForAccount(cycleNext);
+    flipSource = { kind: "account", el: nt, rect: nt.getBoundingClientRect(), clone: nt.cloneNode(true), at: Date.now() };
+    flipCycleOpening = true;
+    forceAccountFlip = true;
+    try { openAccountDetail(cycleNext); } finally { flipCycleOpening = false; forceAccountFlip = false; }
+   }
   }
   function closeAndClear() { if (rawCapture) return; slipDayScope = ""; closeModals(); clearHash(); }
   // ===== URL state: every form field in an open view is mirrored into the hash =====

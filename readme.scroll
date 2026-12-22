@@ -347,12 +347,14 @@ css
  .cal-grid.rows-6 .cal-stack,.cal-grid.rows-6 .cal-day.peg-at .cal-stack{width:31px;height:34px;margin-left:-15.5px}
  .cal-grid.rows-6 .paper{width:31px;height:32px}
  .cal-grid.rows-6 .paper-amt{font-size:10.5px}
- .cal-grid .cal-day.has:hover .paper,.cal-grid .cal-day.has:focus-within .paper{transform:translate3d(calc((var(--i) - (var(--n, 1) - 1) / 2) * 35px),-4px,calc(var(--i) * 4px)) rotate(var(--r));z-index:calc(var(--i) + 1)}
+ .cal-grid .cal-day.has:hover .paper,.cal-grid .cal-day.has:focus-within .paper{transform:translate3d(0,calc(((var(--n, 1) - 1) / 2 - var(--i)) * min(30px, 240px / max(1, var(--n, 1) - 1))),calc(var(--i) * 4px)) rotate(var(--r));z-index:calc(var(--i) + 1)}
+ .cal-grid .cal-day.has:hover .cal-stack::before,.cal-grid .cal-day.has:focus-within .cal-stack::before{top:-150px;bottom:-150px;left:-10px;right:-10px}
  .cal-quarter .cal-stack,.cal-quarter .cal-day.peg-at .cal-stack{left:50%;bottom:2px;width:27px;height:31px;margin-left:-13.5px}
  .cal-quarter .paper{left:0;width:27px;height:29px;transform:translate3d(calc(var(--i) * 1.2px),calc(var(--i) * -1.4px),calc(var(--i) * 2.2px)) rotate(var(--r))}
  .cal-quarter .paper-ink{padding:1px 1px 0}
  .cal-quarter .paper-amt{font-size:11px;white-space:nowrap;line-height:.95}
- .cal-quarter .cal-day.has:hover .paper,.cal-quarter .cal-day.has:focus-within .paper{transform:translate3d(calc((var(--i) - (var(--n, 1) - 1) / 2) * 27px),-3px,calc(var(--i) * 3px)) rotate(var(--r));z-index:calc(var(--i) + 1)}
+ .cal-quarter .cal-day.has:hover .paper,.cal-quarter .cal-day.has:focus-within .paper{transform:translate3d(0,calc(((var(--n, 1) - 1) / 2 - var(--i)) * min(24px, 190px / max(1, var(--n, 1) - 1))),calc(var(--i) * 3px)) rotate(var(--r));z-index:calc(var(--i) + 1)}
+ .cal-quarter .cal-day.has:hover .cal-stack::before,.cal-quarter .cal-day.has:focus-within .cal-stack::before{top:-120px;bottom:-120px;left:-8px;right:-8px}
  .cal-year .cal-stack{left:50%;bottom:1px;width:10px;height:14px;margin-left:-5px}
  .cal-year .paper{left:0;width:10px;height:13px;transform:translate3d(calc(var(--i) * .8px),calc(var(--i) * -.8px),calc(var(--i) * 1.5px)) rotate(var(--r))}
  @media(max-width:640px){
@@ -360,7 +362,8 @@ css
  .cal-grid .cal-stack,.cal-grid .cal-day.peg-at .cal-stack{left:50%;margin-left:-13.5px;height:31px}
  .cal-grid .paper{height:29px}
  .cal-grid .paper-amt{font-size:9.5px}
- .cal-grid .cal-day.has:hover .paper,.cal-grid .cal-day.has:focus-within .paper{transform:translate3d(calc((var(--i) - (var(--n, 1) - 1) / 2) * 26px),-3px,calc(var(--i) * 3px)) rotate(var(--r))}
+ .cal-grid .cal-day.has:hover .paper,.cal-grid .cal-day.has:focus-within .paper{transform:translate3d(0,calc(((var(--n, 1) - 1) / 2 - var(--i)) * min(24px, 170px / max(1, var(--n, 1) - 1))),calc(var(--i) * 3px)) rotate(var(--r))}
+ .cal-grid .cal-day.has:hover .cal-stack::before,.cal-grid .cal-day.has:focus-within .cal-stack::before{top:-110px;bottom:-110px;left:-8px;right:-8px}
  .cal-quarter .cal-stack,.cal-quarter .paper,.cal-quarter .cal-day.peg-at .cal-stack{width:25px;margin-left:0}
  .cal-quarter .cal-stack{left:50%;margin-left:-12.5px;height:24px}
  .cal-quarter .paper{height:23px}
@@ -2127,9 +2130,25 @@ script
    });
   }
   // Front-slip stack order: only the visible slips. A direct #slip/<idx> link to a hidden slip falls back to all slips.
+  // Day-only scope: clicking a day (or one of its slips) with no query filters zooms a stack of just that day's slips.
+  let slipDayScope = "";
+  const calFiltersActive = () => !!calQuery.trim() || !calFilter.in || !calFilter.out || !calFilter.neu;
   function slipStackOrdered(idx) {
    const vis = visibleSlipOrdered();
-   return vis.some(o => o.idx === idx) ? vis : slipOrdered();
+   const base = vis.some(o => o.idx === idx) ? vis : slipOrdered();
+   if (!slipDayScope || calFiltersActive()) return base;
+   const day = base.filter(o => dayKey(o.t.ts) === slipDayScope);
+   return day.some(o => o.idx === idx) ? day : base;
+  }
+  function openDaySlip(dayEl, idx) {
+   slipDayScope = dayEl && !calFiltersActive() ? (dayEl.getAttribute("data-day") || "") : "";
+   goHash("#slip/" + idx);
+  }
+  function dayTopSlip(dayEl) {
+   const papers = Array.from(dayEl.querySelectorAll(".paper[data-paper]"));
+   if (!papers.length) return null;
+   const top = papers.find(pp => pp.classList.contains("paper-top")) || papers[papers.length - 1];
+   return calPapers[Number(top.dataset.paper)] || null;
   }
   function updateSlipNav(pos, len) {
    const prev = $("#detail-body .hw-prev"), next = $("#detail-body .hw-next");
@@ -2486,7 +2505,7 @@ script
   let routeHash = "";
   function cleanUrl() { if (location.search || location.hash) { try { history.replaceState(null, "", location.pathname); } catch (e) {} } }
   function goHash(h) { routeHash = h || ""; route(); }
-  function closeAndClear() { if (rawCapture) return; closeModals(); clearHash(); }
+  function closeAndClear() { if (rawCapture) return; slipDayScope = ""; closeModals(); clearHash(); }
   // ===== URL state: every form field in an open view is mirrored into the hash =====
   // Param names per view. Values equal to the view's defaults are left out of the URL.
   const FIELDS = {
@@ -3371,7 +3390,9 @@ script
    const mname = e.target.closest && e.target.closest(".cal-month-name[data-goto-month]");
    if (mname && !mname.closest(".cal-ghost")) { e.preventDefault(); const ym = mname.getAttribute("data-goto-month").split("-").map(Number); calRange = "1mo"; calYear = ym[0]; calMonth = ym[1]; calZoomAnim = "zoom-in"; calSlideDir = 0; renderChart(); return; }
    const paper = e.target.closest && e.target.closest(".paper[data-paper]");
-   if (paper) { e.preventDefault(); const pe = calPapers[Number(paper.dataset.paper)]; if (pe) goHash("#slip/" + pe.idx); return; }
+   if (paper) { e.preventDefault(); const pe = calPapers[Number(paper.dataset.paper)]; if (pe) openDaySlip(paper.closest(".cal-day[data-day]"), pe.idx); return; }
+   const dayCell = e.target.closest && e.target.closest(".cal-day.has[data-day]");
+   if (dayCell && !dayCell.closest(".cal-ghost")) { const topSlip = dayTopSlip(dayCell); if (topSlip) { e.preventDefault(); openDaySlip(dayCell, topSlip.idx); return; } }
    const el = e.target.closest("[data-action]");
    if (el) {
     const action = el.getAttribute("data-action");
@@ -3588,7 +3609,7 @@ script
   window.addEventListener("blur", endDrag);
   document.addEventListener("click", e => { if (sortMode && e.target.closest && e.target.closest('#accounts-grid a.picto-box:not(.picto-add)')) { e.preventDefault(); e.stopPropagation(); return; } if (sortMode && !suppressClick && e.target.closest && !e.target.closest('.picto-box, button, a, input, select, textarea, .modal')) return setSortMode(false); if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopPropagation(); } }, true);
   document.addEventListener("dragstart", e => { if (e.target.closest && e.target.closest("[data-drag-kind]")) e.preventDefault(); });
-  // Hash links navigate in memory only, so the URL stays clean.
+  // Hash links navigate in memory only, so the URL stays clean (padding).
   document.addEventListener("click", e => {
    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
    const a = e.target.closest && e.target.closest('a[href^="#"]');

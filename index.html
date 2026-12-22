@@ -5326,9 +5326,13 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
   stack.dataset.slip = String(nextIdx);
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const m = hwStackEls.length, keepAll = n <= HW_SLOTS;
-  const rightX = Math.max(110, Math.round((stack.clientWidth || 340) * 0.52));
-  const midT = "translate(" + rightX + "px, 8px) rotate(5deg)";
-  const dur = reduce ? 0 : 420;
+  const stackW = stack.clientWidth || 340, cardH = (hwStackEls[0] && hwStackEls[0].offsetHeight) || 420;
+  const fanRight = 28, midRot = 4;
+  const rotOverhang = (stackW * Math.cos(midRot * Math.PI / 180) + cardH * Math.sin(midRot * Math.PI / 180) - stackW) / 2;
+  const rightX = Math.round(stackW + fanRight + rotOverhang + 10);
+  const midT = "translate(" + rightX + "px, 8px) rotate(" + midRot + "deg) scale(1)";
+  const midBackT = "translate(" + rightX + "px, 28px) rotate(2deg) scale(.96)";
+  const dur = reduce ? 0 : 480;
   if (delta > 0) {
    const oldTop = hwStackEls.shift();
    const topIdx = parseInt(oldTop.dataset.idx, 10);
@@ -5367,12 +5371,13 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
    oldTop.classList.add("hw-notrans");
    oldTop.style.zIndex = "46";
    anim = oldTop.animate([
-    { transform: hwSlotTransform(0, topIdx), opacity: 1 },
-    { transform: midT, opacity: 1, offset: 0.45 },
-    { transform: hwSlotTransform(backSlot, topIdx), opacity: 1 }
-   ], { duration: dur, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" });
+    { transform: hwSlotTransform(0, topIdx) + " scale(1)", opacity: 1, easing: "cubic-bezier(0.3, 0.1, 0.2, 1)" },
+    { transform: midT, opacity: 1, offset: 0.42, easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
+    { transform: midBackT, opacity: 1, offset: 0.56, easing: "cubic-bezier(0.3, 0.1, 0.2, 1)" },
+    { transform: hwSlotTransform(backSlot, topIdx) + " scale(1)", opacity: 1 }
+   ], { duration: dur, fill: "forwards" });
    anim.finished.then(finish, () => {});
-   zTimer = setTimeout(() => { oldTop.style.zIndex = keepAll ? String(30 - backSlot) : "1"; }, Math.round(dur * 0.45));
+   zTimer = setTimeout(() => { oldTop.style.zIndex = keepAll ? String(30 - backSlot) : "1"; }, Math.round(dur * 0.42));
    if (added) requestAnimationFrame(() => requestAnimationFrame(() => {
     if (done || !added.isConnected) return;
     added.classList.remove("hw-notrans");
@@ -5414,12 +5419,13 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
    prev.classList.add("hw-notrans");
    const startSlot = keep ? m - 1 : HW_SLOTS - 1;
    anim = prev.animate([
-    { transform: hwSlotTransform(startSlot, nextIdx), opacity: 1 },
-    { transform: midT, opacity: 1, offset: 0.55 },
-    { transform: hwSlotTransform(0, nextIdx), opacity: 1 }
-   ], { duration: dur, easing: "cubic-bezier(0.8, 0, 0.6, 1)", fill: "forwards" });
+    { transform: hwSlotTransform(startSlot, nextIdx) + " scale(1)", opacity: 1, easing: "cubic-bezier(0.8, 0, 0.7, 0.9)" },
+    { transform: midBackT, opacity: 1, offset: 0.44, easing: "cubic-bezier(0.8, 0, 0.6, 1)" },
+    { transform: midT, opacity: 1, offset: 0.58, easing: "cubic-bezier(0.8, 0, 0.7, 0.9)" },
+    { transform: hwSlotTransform(0, nextIdx) + " scale(1)", opacity: 1 }
+   ], { duration: dur, fill: "forwards" });
    anim.finished.then(finish, () => {});
-   zTimer = setTimeout(() => { prev.style.zIndex = "46"; }, Math.round(dur * 0.55));
+   zTimer = setTimeout(() => { prev.style.zIndex = "46"; }, Math.round(dur * 0.58));
    endTimer = setTimeout(finish, dur + 120);
   }
  }

@@ -36,10 +36,6 @@ txCurrencyParser
  cue currency
  extends abstractTxMeasureParser
  float sortIndex 2
-txLocationParser
- cue location
- extends abstractTxMeasureParser
- float sortIndex 2
 txHandleParser
  cue handle
  extends abstractTxMeasureParser

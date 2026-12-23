@@ -180,7 +180,7 @@ aliases moneyofapeople
 // Automatic provider key exclusions
 
 id stems
-stem cash,commerce,tax,taxes,revenue,portal,dor,sos,labor,jobs,des,dos,dol,in,nj,tn,mass,dws,ftb,cdtfa,edd,otr
+stem cash,commerce,tax,taxes,revenue,portal,dor,sos,labor,jobs,des,dos,dol,in,nj,tn,mass,dws,ftb,cdtfa,edd,otr,business,businesses,bank,banks,bill,bills,card,cards,checking,savings,account,accounts,credit,debit,loan,loans,house,home,work,personal,main,joint,shared,general,misc,miscellaneous,other,budget,income,expense,expenses,payment,payments,pay,wallet,invest,investment,investments,retirement,brokerage,finance,financial,money,fund,funds,crypto,stock,stocks,shop,store,shopping,service,services,company,corp,corporation,llc,inc,first,second,third,global,local,united,public,private,trust,group,team,office,family,household,utility,utilities,phone,internet,medical,health,auto,car,travel,gas,rent,food,fun,emergency
 
 // Providers
 

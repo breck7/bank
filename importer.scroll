@@ -552,7 +552,7 @@ script
     return counts;
    }
    let impState = null; // { parsed, name, target, newName, mode }
-   const impOwnedList = () => ownAccounts().map(a => ({ id: a.id, addr: accountAddr(a), location: a.location, currency: a.currency }));
+   const impOwnedList = () => ownAccounts().map(a => ({ id: a.id, addr: accountAddr(a), currency: a.currency }));
    function impBuildSlips() {
     const st = impState, parsed = st.parsed;
     const own = impOwnedList();
@@ -576,11 +576,11 @@ script
       const id = baseId + "." + key;
       const ex = own.find(a => a.id.toLowerCase() === id.toLowerCase());
       const currency = ex ? ex.currency : (row.currency || parsed.currency || "USD");
-      accounts.set(key, { id: ex ? ex.id : id, addr: ex ? ex.addr : owner + "." + id, currency, existing: !!ex, location: ex ? ex.location : providerLabel, key });
+      accounts.set(key, { id: ex ? ex.id : id, addr: ex ? ex.addr : owner + "." + id, currency, existing: !!ex, key });
      });
      const slips = [];
      accounts.forEach(info => {
-      if (!info.existing || replacing) slips.push({ command: "createAccount", time: mkTime(tCreate), id: info.id, currency: info.currency, location: info.location || "" });
+      if (!info.existing || replacing) slips.push({ command: "createAccount", time: mkTime(tCreate), id: info.id, currency: info.currency });
      });
      const addrs = new Set(Array.from(accounts.values()).map(a => a.addr.toLowerCase()));
      const seen = replacing ? new Map() : impExistingKeys(baseLog, addrs);
@@ -635,7 +635,7 @@ script
     const ownForMatch = replacing ? [] : own;
     const slips = [], body = [];
     let inN = 0, outN = 0, trN = 0, dupN = 0;
-    if (targetId && (!existingTarget || replacing)) slips.push({ command: "createAccount", time: mkTime(tCreate), id: targetId, currency: targetCurrency, location: providerLabel });
+    if (targetId && (!existingTarget || replacing)) slips.push({ command: "createAccount", time: mkTime(tCreate), id: targetId, currency: targetCurrency });
     const seen = replacing ? new Map() : impExistingKeys(baseLog, targetAddr);
     const amtOut = v => isFiat(targetCurrency) ? impAmtStr(v) : impNumStr(v);
     parsed.rows.forEach(row => {
@@ -747,7 +747,7 @@ script
     st.built = b;
     const multi = !!st.parsed.multiAccount;
     const own = impOwnedList();
-    const opts = own.map(a => '<option value="' + esc(a.id) + '"' + (st.target === a.id ? " selected" : "") + ">" + esc(a.id) + (a.location ? " · " + esc(a.location) : "") + "</option>").join("") + '<option value="__new__"' + (st.target === "__new__" ? " selected" : "") + ">New account…</option>";
+    const opts = own.map(a => '<option value="' + esc(a.id) + '"' + (st.target === a.id ? " selected" : "") + ">" + esc(a.id) + "</option>").join("") + '<option value="__new__"' + (st.target === "__new__" ? " selected" : "") + ">New account…</option>";
     const preview = b.slips.filter(t => t.command !== "createAccount").slice(0, 3).map(t => esc(serializeTx(t))).join("\n\n");
     const acctField = multi
      ? '<label class="imp-field"><span>Account prefix</span><input id="imp-new" type="text" maxlength="20" placeholder="e.g. coinbase" value="' + esc(st.newName) + '"></label><div class="imp-field"><span>Subaccounts</span><span class="imp-hint" id="imp-subaccounts">' + esc((b.accountIds || []).join(", ") || "—") + "</span></div>"

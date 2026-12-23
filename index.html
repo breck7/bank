@@ -206,7 +206,7 @@ const businesses = [
   },
   {
     "id": "stems",
-    "stem": "cash,commerce,tax,taxes,revenue,portal,dor,sos,labor,jobs,des,dos,dol,in,nj,tn,mass,dws,ftb,cdtfa,edd,otr"
+    "stem": "cash,commerce,tax,taxes,revenue,portal,dor,sos,labor,jobs,des,dos,dol,in,nj,tn,mass,dws,ftb,cdtfa,edd,otr,business,businesses,bank,banks,bill,bills,card,cards,checking,savings,account,accounts,credit,debit,loan,loans,house,home,work,personal,main,joint,shared,general,misc,miscellaneous,other,budget,income,expense,expenses,payment,payments,pay,wallet,invest,investment,investments,retirement,brokerage,finance,financial,money,fund,funds,crypto,stock,stocks,shop,store,shopping,service,services,company,corp,corporation,llc,inc,first,second,third,global,local,united,public,private,trust,group,team,office,family,household,utility,utilities,phone,internet,medical,health,auto,car,travel,gas,rent,food,fun,emergency"
   },
   {
     "id": "irs.gov",
@@ -7978,7 +7978,7 @@ function createMoneyImporter(app) {
    return counts;
   }
   let impState = null; // { parsed, name, target, newName, mode }
-  const impOwnedList = () => ownAccounts().map(a => ({ id: a.id, addr: accountAddr(a), location: a.location, currency: a.currency }));
+  const impOwnedList = () => ownAccounts().map(a => ({ id: a.id, addr: accountAddr(a), currency: a.currency }));
   function impBuildSlips() {
    const st = impState, parsed = st.parsed;
    const own = impOwnedList();
@@ -8002,11 +8002,11 @@ function createMoneyImporter(app) {
      const id = baseId + "." + key;
      const ex = own.find(a => a.id.toLowerCase() === id.toLowerCase());
      const currency = ex ? ex.currency : (row.currency || parsed.currency || "USD");
-     accounts.set(key, { id: ex ? ex.id : id, addr: ex ? ex.addr : owner + "." + id, currency, existing: !!ex, location: ex ? ex.location : providerLabel, key });
+     accounts.set(key, { id: ex ? ex.id : id, addr: ex ? ex.addr : owner + "." + id, currency, existing: !!ex, key });
     });
     const slips = [];
     accounts.forEach(info => {
-     if (!info.existing || replacing) slips.push({ command: "createAccount", time: mkTime(tCreate), id: info.id, currency: info.currency, location: info.location || "" });
+     if (!info.existing || replacing) slips.push({ command: "createAccount", time: mkTime(tCreate), id: info.id, currency: info.currency });
     });
     const addrs = new Set(Array.from(accounts.values()).map(a => a.addr.toLowerCase()));
     const seen = replacing ? new Map() : impExistingKeys(baseLog, addrs);
@@ -8061,7 +8061,7 @@ function createMoneyImporter(app) {
    const ownForMatch = replacing ? [] : own;
    const slips = [], body = [];
    let inN = 0, outN = 0, trN = 0, dupN = 0;
-   if (targetId && (!existingTarget || replacing)) slips.push({ command: "createAccount", time: mkTime(tCreate), id: targetId, currency: targetCurrency, location: providerLabel });
+   if (targetId && (!existingTarget || replacing)) slips.push({ command: "createAccount", time: mkTime(tCreate), id: targetId, currency: targetCurrency });
    const seen = replacing ? new Map() : impExistingKeys(baseLog, targetAddr);
    const amtOut = v => isFiat(targetCurrency) ? impAmtStr(v) : impNumStr(v);
    parsed.rows.forEach(row => {
@@ -8173,7 +8173,7 @@ function createMoneyImporter(app) {
    st.built = b;
    const multi = !!st.parsed.multiAccount;
    const own = impOwnedList();
-   const opts = own.map(a => '<option value="' + esc(a.id) + '"' + (st.target === a.id ? " selected" : "") + ">" + esc(a.id) + (a.location ? " · " + esc(a.location) : "") + "</option>").join("") + '<option value="__new__"' + (st.target === "__new__" ? " selected" : "") + ">New account…</option>";
+   const opts = own.map(a => '<option value="' + esc(a.id) + '"' + (st.target === a.id ? " selected" : "") + ">" + esc(a.id) + "</option>").join("") + '<option value="__new__"' + (st.target === "__new__" ? " selected" : "") + ">New account…</option>";
    const preview = b.slips.filter(t => t.command !== "createAccount").slice(0, 3).map(t => esc(serializeTx(t))).join("\n\n");
    const acctField = multi
     ? '<label class="imp-field"><span>Account prefix</span><input id="imp-new" type="text" maxlength="20" placeholder="e.g. coinbase" value="' + esc(st.newName) + '"></label><div class="imp-field"><span>Subaccounts</span><span class="imp-hint" id="imp-subaccounts">' + esc((b.accountIds || []).join(", ") || "—") + "</span></div>"
@@ -8285,71 +8285,60 @@ name John
 
 command createAccount
 date 1/1/26 5:05am Hawaii
-id checking
+id bankofhawaii.checking
 currency USD
-location Bank of Hawaii
 
 command createAccount
 date 1/1/26 5:06am Hawaii
-id savings
+id bankofhawaii.savings
 currency USD
-location Bank of Hawaii
 
 command createAccount
 date 1/1/26 5:07am Hawaii
-id business
+id fhb.business
 currency USD
-location First Hawaiian Bank
 
 command createAccount
 date 1/1/26 5:08am Hawaii
 id xmoney
 currency USD
-location X Money
 
 command createAccount
 date 1/1/26 5:09am Hawaii
 id cash
 currency USD
-location Cash
 
 command createAccount
 date 1/1/26 5:10am Hawaii
 id home
 currency USD
-location Wahiawa House
 
 command createAccount
 date 1/1/26 5:12am Hawaii
 owner max
 id venmo
 currency USD
-location Venmo
 
 command createAccount
 date 1/1/26 5:13am Hawaii
 owner doug
 id cashapp
 currency USD
-location Cash App
 
 command createAccount
 date 1/1/26 5:14am Hawaii
 owner ethan
 id venmo
 currency USD
-location Venmo
 
 command createAccount
 date 1/1/26 5:15am Hawaii
 id stephanie
 currency USD
-location Woman
 
 command borrow
-account john.stephanie
 amount 13.00
-to Stephanie
+from john.stephanie
 date 1/1/26 5:16am Hawaii
 note Owed to Stephanie
 
@@ -8359,7 +8348,7 @@ date 1/1/26 5:16am Hawaii
 tag physicalAssetAccount
 
 command addTag
-account john.business
+account john.fhb.business
 date 1/1/26 5:17am Hawaii
 tag business
 
@@ -8370,40 +8359,40 @@ id wahiawa.house
 value 785000.00
 
 command addLink
-from john.business
-to john.checking
+from john.fhb.business
+to john.bankofhawaii.checking
 date 1/1/26 5:20am Hawaii
 
 command addLink
-from john.checking
-to john.savings
+from john.bankofhawaii.checking
+to john.bankofhawaii.savings
 date 1/1/26 5:21am Hawaii
 
 command addLink
-from john.checking
+from john.bankofhawaii.checking
 to john.xmoney
 date 1/1/26 5:22am Hawaii
 
 command addLink
-from john.checking
+from john.bankofhawaii.checking
 to john.cash
 date 1/1/26 5:23am Hawaii
 
 command deposit
 amount 9500.00
-account john.checking
+account john.bankofhawaii.checking
 date 1/1/26 5:30am Hawaii
 note Opening balance
 
 command deposit
 amount 18500.00
-account john.savings
+account john.bankofhawaii.savings
 date 1/1/26 5:31am Hawaii
 note Opening balance
 
 command deposit
 amount 22000.00
-account john.business
+account john.fhb.business
 date 1/1/26 5:32am Hawaii
 note Opening balance · johns jigs
 
@@ -8421,14 +8410,14 @@ note Cash on hand
 
 command pay
 amount 3185.42
-from john.checking
+from john.bankofhawaii.checking
 to bankofhawaii.mortgage
 date 1/1/26 6:00am Hawaii
 note Mortgage · Wahiawa house
 
 command pay
 amount 1450.00
-from john.business
+from john.fhb.business
 to kakaako.shoprent
 date 1/1/26 7:30am Hawaii
 note Woodshop rent · Kakaako
@@ -8441,111 +8430,111 @@ note X creator payout · woodworking videos
 
 command pay
 amount 27.57
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 1/2/26 6:12pm Hawaii
 note Friday pizza night · Domino's · 2 large + bread bites
 
 command deposit
 amount 5000.00
-account john.business
+account john.fhb.business
 date 1/3/26 10:15am Hawaii
 note Deposit · 5 Koa doors · Nakamura ohana, Kailua front entry
 
 command pay
 amount 294.32
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 1/3/26 10:30am Hawaii
 note Costco · groceries, milk & keiki snacks
 
 command pay
 amount 2500.00
-from john.business
+from john.fhb.business
 to hawaiihardwoods.sales
 date 1/5/26 9:40am Hawaii
 note Koa slabs for 5 doors · Kailua job
 
 command pay
 amount 126.00
-from john.checking
+from john.bankofhawaii.checking
 to wahiawaelem.lunch
 date 1/5/26 3:00pm Hawaii
 note School lunch account · kids
 
 command pay
 amount 80.00
-from john.checking
+from john.bankofhawaii.checking
 to hulagirl.ukulele
 date 1/6/26 4:10pm Hawaii
 note Ukulele lessons · 7-year-old
 
 command pay
 amount 172.38
-from john.checking
+from john.bankofhawaii.checking
 to tmobile.familyplan
 date 1/8/26 7:45am Hawaii
 note T-Mobile family plan
 
 command pay
 amount 262.70
-from john.business
+from john.fhb.business
 to rockler.hardware
 date 1/9/26 2:05pm Hawaii
 note Hinges, pivots & pulls · Koa doors
 
 command pay
 amount 39.72
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 1/9/26 6:42pm Hawaii
 note Friday pizza night · Domino's · Veggie & ham
 
 command pay
 amount 35.00
-from john.checking
+from john.bankofhawaii.checking
 to doug.cashapp
 date 1/10/26 12:40pm Hawaii
 note Lunch split · Ono Steaks & Shrimp
 
 command pay
 amount 70.51
-from john.checking
+from john.bankofhawaii.checking
 to costco.gas
 date 1/10/26 4:20pm Hawaii
 note Costco gas · truck fill-up
 
 command pay
 amount 58.82
-from john.checking
+from john.bankofhawaii.checking
 to longsdrugs.wahiawa
 date 1/11/26 11:00am Hawaii
 note Longs Drugs · pharmacy & household
 
 command pay
 amount 265.25
-from john.business
+from john.fhb.business
 to hawaiianelectric.business
 date 1/12/26 8:10am Hawaii
 note Shop electric · Hawaiian Electric
 
 command transfer
 amount 120.00
-from john.checking
+from john.bankofhawaii.checking
 to john.cash
 date 1/13/26 12:00pm Hawaii
 note ATM withdrawal
 
 command pay
 amount 225.49
-from john.checking
+from john.bankofhawaii.checking
 to hawaiianelectric.billing
 date 1/14/26 8:30am Hawaii
 note Hawaiian Electric · home
 
 command pay
 amount 59.99
-from john.business
+from john.fhb.business
 to adobe.creativecloud
 date 1/15/26 12:45pm Hawaii
 note Design software
@@ -8558,97 +8547,97 @@ note X creator payout · woodworking videos
 
 command pay
 amount 29.25
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 1/16/26 6:12pm Hawaii
 note Friday pizza night · Domino's · Meat lovers
 
 command pay
 amount 108.61
-from john.business
+from john.fhb.business
 to sawdustsupply.honolulu
 date 1/17/26 10:00am Hawaii
 note Saw blades, sandpaper & shop supplies
 
 command pay
 amount 331.56
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 1/17/26 10:30am Hawaii
 note Costco run · groceries & household
 
 command pay
 amount 87.25
-from john.checking
+from john.bankofhawaii.checking
 to hbws.water
 date 1/18/26 8:35am Hawaii
 note Board of Water Supply
 
 command pay
 amount 612.50
-from john.business
+from john.fhb.business
 to islandinsurance.business
 date 1/19/26 9:15am Hawaii
 note Business & shop insurance · quarterly
 
 command pay
 amount 84.99
-from john.checking
+from john.bankofhawaii.checking
 to spectrum.internet
 date 1/20/26 9:05am Hawaii
 note Spectrum internet
 
 command pay
 amount 447.64
-from john.business
+from john.fhb.business
 to hawaiitax.get
 date 1/20/26 4:00pm Hawaii
 note Hawaii GET · December sales
 
 command pay
 amount 102.97
-from john.checking
+from john.bankofhawaii.checking
 to target.kapolei
 date 1/22/26 1:25pm Hawaii
 note Target · birthday gift & snacks
 
 command deposit
 amount 5000.00
-account john.business
+account john.fhb.business
 date 1/22/26 3:30pm Hawaii
 note Final payment · 5 Koa doors · Nakamura ohana, Kailua front entry
 
 command pay
 amount 35.70
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 1/23/26 6:42pm Hawaii
 note Friday pizza night · Domino's · 2 large + bread bites
 
 command deposit
 amount 60.00
-account john.checking
+account john.bankofhawaii.checking
 date 1/24/26 7:15pm Hawaii
 note Max paid back · koa offcut split
 
 command pay
 amount 48.00
-from john.checking
+from john.bankofhawaii.checking
 to honolulubarber.shop
 date 1/26/26 10:40am Hawaii
 note Haircuts · John & the kids
 
 command transfer
 amount 500.00
-from john.checking
-to john.savings
+from john.bankofhawaii.checking
+to john.bankofhawaii.savings
 date 1/27/26 9:00am Hawaii
 note Monthly savings
 
 command transfer
 amount 6000.00
-from john.business
-to john.checking
+from john.fhb.business
+to john.bankofhawaii.checking
 date 1/28/26 5:00pm Hawaii
 note Owner draw · johns jigs
 
@@ -8660,111 +8649,111 @@ note X creator payout · woodworking videos
 
 command pay
 amount 38.22
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 1/30/26 6:05pm Hawaii
 note Friday pizza night · Domino's · Meat lovers
 
 command pay
 amount 357.77
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 1/31/26 10:15am Hawaii
 note Costco run · groceries & household
 
 command pay
 amount 3185.42
-from john.checking
+from john.bankofhawaii.checking
 to bankofhawaii.mortgage
 date 2/1/26 6:00am Hawaii
 note Mortgage · Wahiawa house
 
 command pay
 amount 1450.00
-from john.business
+from john.fhb.business
 to kakaako.shoprent
 date 2/1/26 7:30am Hawaii
 note Woodshop rent · Kakaako
 
 command deposit
 amount 6000.00
-account john.business
+account john.fhb.business
 date 2/3/26 10:15am Hawaii
 note Deposit · 6 Monkeypod doors · Tamashiro residence, Kahala
 
 command pay
 amount 3240.00
-from john.business
+from john.fhb.business
 to hawaiihardwoods.sales
 date 2/5/26 9:40am Hawaii
 note Monkeypod slabs for 6 doors · Kahala job
 
 command pay
 amount 126.00
-from john.checking
+from john.bankofhawaii.checking
 to wahiawaelem.lunch
 date 2/5/26 3:00pm Hawaii
 note School lunch account · kids
 
 command pay
 amount 65.00
-from john.checking
+from john.bankofhawaii.checking
 to wahiawapool.swim
 date 2/6/26 4:10pm Hawaii
 note Swim lessons · 5-year-old
 
 command pay
 amount 28.32
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 2/6/26 6:12pm Hawaii
 note Friday pizza night · Domino's · Hawaiian pizza
 
 command pay
 amount 42.00
-from john.checking
+from john.bankofhawaii.checking
 to ethan.venmo
 date 2/7/26 12:40pm Hawaii
 note Poke bowl split · Haleiwa
 
 command pay
 amount 172.38
-from john.checking
+from john.bankofhawaii.checking
 to tmobile.familyplan
 date 2/8/26 7:45am Hawaii
 note T-Mobile family plan
 
 command pay
 amount 163.70
-from john.business
+from john.fhb.business
 to rockler.hardware
 date 2/9/26 2:05pm Hawaii
 note Hinges, pivots & pulls · Monkeypod doors
 
 command pay
 amount 95.00
-from john.checking
+from john.bankofhawaii.checking
 to mililani.soccer
 date 2/11/26 11:00am Hawaii
 note Soccer league · kids
 
 command pay
 amount 319.04
-from john.business
+from john.fhb.business
 to hawaiihardwoods.sales
 date 2/11/26 11:20am Hawaii
 note Extra monkeypod for frames & jambs
 
 command pay
 amount 83.87
-from john.checking
+from john.bankofhawaii.checking
 to costco.gas
 date 2/11/26 4:20pm Hawaii
 note Costco gas · truck fill-up
 
 command pay
 amount 282.78
-from john.business
+from john.fhb.business
 to hawaiianelectric.business
 date 2/12/26 8:10am Hawaii
 note Shop electric · Hawaiian Electric
@@ -8777,28 +8766,28 @@ note X creator payout · woodworking videos
 
 command pay
 amount 28.90
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 2/13/26 6:35pm Hawaii
 note Friday pizza night · Domino's · Family pizza night
 
 command pay
 amount 219.18
-from john.checking
+from john.bankofhawaii.checking
 to hawaiianelectric.billing
 date 2/14/26 8:30am Hawaii
 note Hawaiian Electric · home
 
 command pay
 amount 269.55
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 2/14/26 10:30am Hawaii
 note Costco · bulk snacks, fruit & paper goods
 
 command pay
 amount 29.00
-from john.business
+from john.fhb.business
 to shopsoftware.billing
 date 2/15/26 12:45pm Hawaii
 note Shop bookkeeping software
@@ -8812,75 +8801,75 @@ note Wahiawa farmers market · fruit & veggies
 
 command pay
 amount 50.64
-from john.business
+from john.fhb.business
 to sawdustsupply.honolulu
 date 2/17/26 10:00am Hawaii
 note Saw blades, sandpaper & shop supplies
 
 command deposit
 amount 1450.00
-account john.business
+account john.fhb.business
 date 2/17/26 1:10pm Hawaii
 note Custom koa cabinet doors · Kailua
 
 command pay
 amount 71.39
-from john.checking
+from john.bankofhawaii.checking
 to hbws.water
 date 2/18/26 8:35am Hawaii
 note Board of Water Supply
 
 command pay
 amount 1684.20
-from john.checking
+from john.bankofhawaii.checking
 to honoluluproperty.tax
 date 2/20/26 9:00am Hawaii
 note Property tax · 1st installment
 
 command pay
 amount 84.99
-from john.checking
+from john.bankofhawaii.checking
 to spectrum.internet
 date 2/20/26 9:05am Hawaii
 note Spectrum internet
 
 command pay
 amount 471.20
-from john.business
+from john.fhb.business
 to hawaiitax.get
 date 2/20/26 4:00pm Hawaii
 note Hawaii GET · January sales
 
 command pay
 amount 32.57
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 2/20/26 6:05pm Hawaii
 note Friday pizza night · Domino's · 2 large + bread bites
 
 command pay
 amount 25.00
-from john.checking
+from john.bankofhawaii.checking
 to max.venmo
 date 2/21/26 12:40pm Hawaii
 note Borrowed clamps · paid for replacement pads
 
 command pay
 amount 89.02
-from john.checking
+from john.bankofhawaii.checking
 to target.kapolei
 date 2/22/26 1:25pm Hawaii
 note Target · birthday gift & snacks
 
 command deposit
 amount 6000.00
-account john.business
+account john.fhb.business
 date 2/23/26 3:30pm Hawaii
 note Final payment · 6 Monkeypod doors · Tamashiro residence, Kahala
 
 command pay
 amount 36.00
-from john.checking
+from john.bankofhawaii.checking
 to supercuts.mililani
 date 2/26/26 10:40am Hawaii
 note Haircuts · John & the kids
@@ -8893,125 +8882,125 @@ note X creator payout · woodworking videos
 
 command transfer
 amount 500.00
-from john.checking
-to john.savings
+from john.bankofhawaii.checking
+to john.bankofhawaii.savings
 date 2/27/26 9:00am Hawaii
 note Monthly savings
 
 command transfer
 amount 6000.00
-from john.business
-to john.checking
+from john.fhb.business
+to john.bankofhawaii.checking
 date 2/27/26 5:00pm Hawaii
 note Owner draw · johns jigs
 
 command pay
 amount 35.66
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 2/27/26 6:12pm Hawaii
 note Friday pizza night · Domino's · Pepperoni & pineapple
 
 command pay
 amount 192.22
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 2/28/26 10:45am Hawaii
 note Costco · groceries, milk & keiki snacks
 
 command pay
 amount 3185.42
-from john.checking
+from john.bankofhawaii.checking
 to bankofhawaii.mortgage
 date 3/1/26 6:00am Hawaii
 note Mortgage · Wahiawa house
 
 command pay
 amount 1450.00
-from john.business
+from john.fhb.business
 to kakaako.shoprent
 date 3/1/26 7:30am Hawaii
 note Woodshop rent · Kakaako
 
 command deposit
 amount 4000.00
-account john.business
+account john.fhb.business
 date 3/4/26 10:15am Hawaii
 note Deposit · 4 Mahogany doors · Kekoa Builders, Hawaii Kai remodel
 
 command pay
 amount 126.00
-from john.checking
+from john.bankofhawaii.checking
 to wahiawaelem.lunch
 date 3/5/26 3:00pm Hawaii
 note School lunch account · kids
 
 command pay
 amount 2000.00
-from john.business
+from john.fhb.business
 to citymill.lumber
 date 3/6/26 9:40am Hawaii
 note Mahogany lumber for 4 doors · Hawaii Kai job
 
 command pay
 amount 80.00
-from john.checking
+from john.bankofhawaii.checking
 to hulagirl.ukulele
 date 3/6/26 4:10pm Hawaii
 note Ukulele lessons · 7-year-old
 
 command pay
 amount 37.07
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 3/6/26 6:12pm Hawaii
 note Friday pizza night · Domino's · Meat lovers
 
 command pay
 amount 112.40
-from john.checking
+from john.bankofhawaii.checking
 to partycity.pearlridge
 date 3/7/26 12:30pm Hawaii
 note Birthday party supplies · 5-year-old turns 6
 
 command pay
 amount 172.38
-from john.checking
+from john.bankofhawaii.checking
 to tmobile.familyplan
 date 3/8/26 7:45am Hawaii
 note T-Mobile family plan
 
 command pay
 amount 38.50
-from john.checking
+from john.bankofhawaii.checking
 to leonardsbakery.order
 date 3/8/26 12:30pm Hawaii
 note Birthday cake · Leonard's Bakery
 
 command pay
 amount 78.46
-from john.checking
+from john.bankofhawaii.checking
 to costco.gas
 date 3/9/26 4:20pm Hawaii
 note Costco gas · truck fill-up
 
 command pay
 amount 230.60
-from john.business
+from john.fhb.business
 to rockler.hardware
 date 3/10/26 2:05pm Hawaii
 note Hinges, pivots & pulls · Mahogany doors
 
 command pay
 amount 95.00
-from john.checking
+from john.bankofhawaii.checking
 to mililani.soccer
 date 3/11/26 11:00am Hawaii
 note Soccer league · kids
 
 command pay
 amount 296.57
-from john.business
+from john.fhb.business
 to hawaiianelectric.business
 date 3/12/26 8:10am Hawaii
 note Shop electric · Hawaiian Electric
@@ -9024,103 +9013,103 @@ note X creator payout · woodworking videos
 
 command transfer
 amount 120.00
-from john.checking
+from john.bankofhawaii.checking
 to john.cash
 date 3/13/26 12:00pm Hawaii
 note ATM withdrawal
 
 command pay
 amount 32.87
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 3/13/26 6:12pm Hawaii
 note Friday pizza night · Domino's · Hawaiian pizza
 
 command pay
 amount 230.75
-from john.checking
+from john.bankofhawaii.checking
 to hawaiianelectric.billing
 date 3/14/26 8:30am Hawaii
 note Hawaiian Electric · home
 
 command pay
 amount 196.84
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 3/14/26 10:45am Hawaii
 note Costco · bulk snacks, fruit & paper goods
 
 command deposit
 amount 150.00
-account john.checking
+account john.bankofhawaii.checking
 date 3/14/26 7:15pm Hawaii
 note Doug · lumber run split
 
 command pay
 amount 59.99
-from john.business
+from john.fhb.business
 to adobe.creativecloud
 date 3/15/26 12:45pm Hawaii
 note Design software
 
 command pay
 amount 186.42
-from john.checking
+from john.bankofhawaii.checking
 to homedepot.iwilei
 date 3/16/26 11:15am Hawaii
 note Home Depot · fence repair lumber
 
 command pay
 amount 92.42
-from john.business
+from john.fhb.business
 to sawdustsupply.honolulu
 date 3/17/26 10:00am Hawaii
 note Saw blades, sandpaper & shop supplies
 
 command pay
 amount 102.65
-from john.checking
+from john.bankofhawaii.checking
 to hbws.water
 date 3/18/26 8:35am Hawaii
 note Board of Water Supply
 
 command pay
 amount 84.99
-from john.checking
+from john.bankofhawaii.checking
 to spectrum.internet
 date 3/20/26 9:05am Hawaii
 note Spectrum internet
 
 command pay
 amount 633.76
-from john.business
+from john.fhb.business
 to hawaiitax.get
 date 3/20/26 4:00pm Hawaii
 note Hawaii GET · February sales
 
 command pay
 amount 32.72
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 3/20/26 6:42pm Hawaii
 note Friday pizza night · Domino's · Meat lovers
 
 command pay
 amount 111.68
-from john.checking
+from john.bankofhawaii.checking
 to target.kapolei
 date 3/22/26 1:25pm Hawaii
 note Target · kids clothes & school supplies
 
 command deposit
 amount 4000.00
-account john.business
+account john.fhb.business
 date 3/23/26 3:30pm Hawaii
 note Final payment · 4 Mahogany doors · Kekoa Builders, Hawaii Kai remodel
 
 command pay
 amount 48.00
-from john.checking
+from john.bankofhawaii.checking
 to honolulubarber.shop
 date 3/26/26 10:40am Hawaii
 note Haircuts · John & the kids
@@ -9133,97 +9122,97 @@ note X creator payout · woodworking videos
 
 command transfer
 amount 500.00
-from john.checking
-to john.savings
+from john.bankofhawaii.checking
+to john.bankofhawaii.savings
 date 3/27/26 9:00am Hawaii
 note Monthly savings
 
 command pay
 amount 34.98
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 3/27/26 6:12pm Hawaii
 note Friday pizza night · Domino's · Pepperoni & pineapple
 
 command pay
 amount 335.53
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 3/28/26 10:30am Hawaii
 note Costco Waipio · family groceries
 
 command pay
 amount 150.00
-from john.checking
+from john.bankofhawaii.checking
 to doug.cashapp
 date 3/28/26 12:40pm Hawaii
 note Doug · paid for door haul help
 
 command transfer
 amount 6000.00
-from john.business
-to john.checking
+from john.fhb.business
+to john.bankofhawaii.checking
 date 3/28/26 5:00pm Hawaii
 note Owner draw · johns jigs
 
 command transfer
 amount 600.00
 from john.xmoney
-to john.checking
+to john.bankofhawaii.checking
 date 3/30/26 8:00pm Hawaii
 note Move X payouts to checking
 
 command pay
 amount 3185.42
-from john.checking
+from john.bankofhawaii.checking
 to bankofhawaii.mortgage
 date 4/1/26 6:00am Hawaii
 note Mortgage · Wahiawa house
 
 command pay
 amount 1450.00
-from john.business
+from john.fhb.business
 to kakaako.shoprent
 date 4/1/26 7:30am Hawaii
 note Woodshop rent · Kakaako
 
 command pay
 amount 34.86
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 4/3/26 6:42pm Hawaii
 note Friday pizza night · Domino's · Family pizza night
 
 command deposit
 amount 8000.00
-account john.business
+account john.fhb.business
 date 4/5/26 10:15am Hawaii
 note Deposit · 8 Teak doors · Maui contractor via Oahu shop, Wailea villas
 
 command pay
 amount 126.00
-from john.checking
+from john.bankofhawaii.checking
 to wahiawaelem.lunch
 date 4/5/26 3:00pm Hawaii
 note School lunch account · kids
 
 command pay
 amount 65.00
-from john.checking
+from john.bankofhawaii.checking
 to wahiawapool.swim
 date 4/6/26 4:10pm Hawaii
 note Swim lessons · 5-year-old
 
 command pay
 amount 3360.00
-from john.business
+from john.fhb.business
 to honsador.lumber
 date 4/7/26 9:40am Hawaii
 note Teak lumber for 8 doors · Wailea job
 
 command pay
 amount 172.38
-from john.checking
+from john.bankofhawaii.checking
 to tmobile.familyplan
 date 4/8/26 7:45am Hawaii
 note T-Mobile family plan
@@ -9236,77 +9225,77 @@ note X creator payout · woodworking videos
 
 command pay
 amount 64.16
-from john.checking
+from john.bankofhawaii.checking
 to costco.gas
 date 4/10/26 4:20pm Hawaii
 note Costco gas · truck fill-up
 
 command pay
 amount 39.14
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 4/10/26 6:20pm Hawaii
 note Friday pizza night · Domino's · Veggie & ham
 
 command pay
 amount 338.78
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 4/11/26 10:45am Hawaii
 note Costco run · groceries & household
 
 command pay
 amount 95.00
-from john.checking
+from john.bankofhawaii.checking
 to mililani.soccer
 date 4/11/26 11:00am Hawaii
 note Soccer league · kids
 
 command pay
 amount 55.00
-from john.checking
+from john.bankofhawaii.checking
 to ethan.venmo
 date 4/11/26 12:40pm Hawaii
 note Surf wax & leash split
 
 command pay
 amount 286.72
-from john.business
+from john.fhb.business
 to rockler.hardware
 date 4/11/26 2:05pm Hawaii
 note Hinges, pivots & pulls · Teak doors
 
 command pay
 amount 218.26
-from john.business
+from john.fhb.business
 to hawaiianelectric.business
 date 4/12/26 8:10am Hawaii
 note Shop electric · Hawaiian Electric
 
 command pay
 amount 452.40
-from john.business
+from john.fhb.business
 to hawaiihardwoods.sales
 date 4/13/26 11:20am Hawaii
 note Extra teak for frames & jambs
 
 command pay
 amount 244.54
-from john.checking
+from john.bankofhawaii.checking
 to hawaiianelectric.billing
 date 4/14/26 8:30am Hawaii
 note Hawaiian Electric · home
 
 command pay
 amount 1420.00
-from john.checking
+from john.bankofhawaii.checking
 to islandinsurance.home
 date 4/15/26 10:30am Hawaii
 note Homeowner's insurance · annual
 
 command pay
 amount 29.00
-from john.business
+from john.fhb.business
 to shopsoftware.billing
 date 4/15/26 12:45pm Hawaii
 note Shop bookkeeping software
@@ -9320,49 +9309,49 @@ note Wahiawa farmers market · fruit & veggies
 
 command pay
 amount 113.53
-from john.business
+from john.fhb.business
 to sawdustsupply.honolulu
 date 4/17/26 10:00am Hawaii
 note Saw blades, sandpaper & shop supplies
 
 command pay
 amount 40.76
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 4/17/26 6:20pm Hawaii
 note Friday pizza night · Domino's · Veggie & ham
 
 command pay
 amount 89.28
-from john.checking
+from john.bankofhawaii.checking
 to hbws.water
 date 4/18/26 8:35am Hawaii
 note Board of Water Supply
 
 command pay
 amount 612.50
-from john.business
+from john.fhb.business
 to islandinsurance.business
 date 4/19/26 9:15am Hawaii
 note Business & shop insurance · quarterly
 
 command pay
 amount 84.99
-from john.checking
+from john.bankofhawaii.checking
 to spectrum.internet
 date 4/20/26 9:05am Hawaii
 note Spectrum internet
 
 command pay
 amount 376.96
-from john.business
+from john.fhb.business
 to hawaiitax.get
 date 4/20/26 4:00pm Hawaii
 note Hawaii GET · March sales
 
 command pay
 amount 56.41
-from john.checking
+from john.bankofhawaii.checking
 to target.kapolei
 date 4/22/26 1:25pm Hawaii
 note Target · household & keiki stuff
@@ -9375,95 +9364,95 @@ note X creator payout · woodworking videos
 
 command pay
 amount 31.69
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 4/24/26 6:05pm Hawaii
 note Friday pizza night · Domino's · Family pizza night
 
 command pay
 amount 312.56
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 4/25/26 10:45am Hawaii
 note Costco Waipio · family groceries
 
 command deposit
 amount 8000.00
-account john.business
+account john.fhb.business
 date 4/25/26 3:30pm Hawaii
 note Final payment · 8 Teak doors · Maui contractor via Oahu shop, Wailea villas
 
 command deposit
 amount 48.00
-account john.checking
+account john.bankofhawaii.checking
 date 4/25/26 7:15pm Hawaii
 note Max · lunch split payback
 
 command pay
 amount 36.00
-from john.checking
+from john.bankofhawaii.checking
 to supercuts.mililani
 date 4/26/26 10:40am Hawaii
 note Haircuts · John & the kids
 
 command transfer
 amount 500.00
-from john.checking
-to john.savings
+from john.bankofhawaii.checking
+to john.bankofhawaii.savings
 date 4/27/26 9:00am Hawaii
 note Monthly savings
 
 command transfer
 amount 6000.00
-from john.business
-to john.checking
+from john.fhb.business
+to john.bankofhawaii.checking
 date 4/28/26 5:00pm Hawaii
 note Owner draw · johns jigs
 
 command pay
 amount 3185.42
-from john.checking
+from john.bankofhawaii.checking
 to bankofhawaii.mortgage
 date 5/1/26 6:00am Hawaii
 note Mortgage · Wahiawa house
 
 command pay
 amount 1450.00
-from john.business
+from john.fhb.business
 to kakaako.shoprent
 date 5/1/26 7:30am Hawaii
 note Woodshop rent · Kakaako
 
 command pay
 amount 29.41
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 5/1/26 6:12pm Hawaii
 note Friday pizza night · Domino's · Veggie & ham
 
 command deposit
 amount 7000.00
-account john.business
+account john.fhb.business
 date 5/5/26 10:15am Hawaii
 note Deposit · 7 Koa doors · Rodrigues ohana, Manoa valley
 
 command pay
 amount 126.00
-from john.checking
+from john.bankofhawaii.checking
 to wahiawaelem.lunch
 date 5/5/26 3:00pm Hawaii
 note School lunch account · kids
 
 command pay
 amount 80.00
-from john.checking
+from john.bankofhawaii.checking
 to hulagirl.ukulele
 date 5/6/26 4:10pm Hawaii
 note Ukulele lessons · 7-year-old
 
 command pay
 amount 3080.00
-from john.business
+from john.fhb.business
 to hawaiihardwoods.sales
 date 5/7/26 9:40am Hawaii
 note Koa slabs for 7 doors · Manoa job
@@ -9476,132 +9465,132 @@ note X creator payout · woodworking videos
 
 command pay
 amount 172.38
-from john.checking
+from john.bankofhawaii.checking
 to tmobile.familyplan
 date 5/8/26 7:45am Hawaii
 note T-Mobile family plan
 
 command pay
 amount 40.48
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 5/8/26 6:05pm Hawaii
 note Friday pizza night · Domino's · Veggie & ham
 
 command pay
 amount 334.08
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 5/9/26 10:15am Hawaii
 note Costco · bulk snacks, fruit & paper goods
 
 command pay
 amount 86.25
-from john.checking
+from john.bankofhawaii.checking
 to foodland.mililani
 date 5/9/26 12:30pm Hawaii
 note Mother's Day brunch groceries
 
 command pay
 amount 58.00
-from john.checking
+from john.bankofhawaii.checking
 to longsdrugs.wahiawa
 date 5/11/26 11:00am Hawaii
 note Longs Drugs · pharmacy & household
 
 command pay
 amount 260.18
-from john.business
+from john.fhb.business
 to rockler.hardware
 date 5/11/26 2:05pm Hawaii
 note Hinges, pivots & pulls · Koa doors
 
 command pay
 amount 78.88
-from john.checking
+from john.bankofhawaii.checking
 to costco.gas
 date 5/11/26 4:20pm Hawaii
 note Costco gas · truck fill-up
 
 command pay
 amount 325.98
-from john.business
+from john.fhb.business
 to hawaiianelectric.business
 date 5/12/26 8:10am Hawaii
 note Shop electric · Hawaiian Electric
 
 command pay
 amount 325.44
-from john.business
+from john.fhb.business
 to hawaiihardwoods.sales
 date 5/13/26 11:20am Hawaii
 note Extra koa for frames & jambs
 
 command transfer
 amount 120.00
-from john.checking
+from john.bankofhawaii.checking
 to john.cash
 date 5/13/26 12:00pm Hawaii
 note ATM withdrawal
 
 command pay
 amount 267.91
-from john.checking
+from john.bankofhawaii.checking
 to hawaiianelectric.billing
 date 5/14/26 8:30am Hawaii
 note Hawaiian Electric · home
 
 command pay
 amount 59.99
-from john.business
+from john.fhb.business
 to adobe.creativecloud
 date 5/15/26 12:45pm Hawaii
 note Design software
 
 command pay
 amount 40.95
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 5/15/26 6:05pm Hawaii
 note Friday pizza night · Domino's · Pepperoni & pineapple
 
 command pay
 amount 30.00
-from john.checking
+from john.bankofhawaii.checking
 to max.venmo
 date 5/16/26 12:40pm Hawaii
 note Shave ice & plate lunch · North Shore
 
 command pay
 amount 52.21
-from john.business
+from john.fhb.business
 to sawdustsupply.honolulu
 date 5/17/26 10:00am Hawaii
 note Saw blades, sandpaper & shop supplies
 
 command deposit
 amount 680.00
-account john.business
+account john.fhb.business
 date 5/17/26 1:10pm Hawaii
 note Door repair & refinish · Aiea
 
 command pay
 amount 102.70
-from john.checking
+from john.bankofhawaii.checking
 to hbws.water
 date 5/18/26 8:35am Hawaii
 note Board of Water Supply
 
 command pay
 amount 84.99
-from john.checking
+from john.bankofhawaii.checking
 to spectrum.internet
 date 5/20/26 9:05am Hawaii
 note Spectrum internet
 
 command pay
 amount 753.92
-from john.business
+from john.fhb.business
 to hawaiitax.get
 date 5/20/26 4:00pm Hawaii
 note Hawaii GET · April sales
@@ -9614,83 +9603,83 @@ note X creator payout · woodworking videos
 
 command pay
 amount 85.79
-from john.checking
+from john.bankofhawaii.checking
 to target.kapolei
 date 5/22/26 1:25pm Hawaii
 note Target · kids clothes & school supplies
 
 command pay
 amount 37.85
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 5/22/26 6:05pm Hawaii
 note Friday pizza night · Domino's · Meat lovers
 
 command pay
 amount 200.92
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 5/23/26 10:45am Hawaii
 note Costco · groceries, milk & keiki snacks
 
 command deposit
 amount 7000.00
-account john.business
+account john.fhb.business
 date 5/25/26 3:30pm Hawaii
 note Final payment · 7 Koa doors · Rodrigues ohana, Manoa valley
 
 command pay
 amount 48.00
-from john.checking
+from john.bankofhawaii.checking
 to honolulubarber.shop
 date 5/26/26 10:40am Hawaii
 note Haircuts · John & the kids
 
 command transfer
 amount 500.00
-from john.checking
-to john.savings
+from john.bankofhawaii.checking
+to john.bankofhawaii.savings
 date 5/27/26 9:00am Hawaii
 note Monthly savings
 
 command transfer
 amount 6000.00
-from john.business
-to john.checking
+from john.fhb.business
+to john.bankofhawaii.checking
 date 5/28/26 5:00pm Hawaii
 note Owner draw · johns jigs
 
 command pay
 amount 31.52
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 5/29/26 6:35pm Hawaii
 note Friday pizza night · Domino's · Family pizza night
 
 command pay
 amount 65.00
-from john.checking
+from john.bankofhawaii.checking
 to doug.cashapp
 date 5/30/26 12:40pm Hawaii
 note Backyard BBQ chip-in · ribs & charcoal
 
 command pay
 amount 3185.42
-from john.checking
+from john.bankofhawaii.checking
 to bankofhawaii.mortgage
 date 6/1/26 6:00am Hawaii
 note Mortgage · Wahiawa house
 
 command pay
 amount 1450.00
-from john.business
+from john.fhb.business
 to kakaako.shoprent
 date 6/1/26 7:30am Hawaii
 note Woodshop rent · Kakaako
 
 command deposit
 amount 5000.00
-account john.business
+account john.fhb.business
 date 6/3/26 10:15am Hawaii
 note Deposit · 5 Cedar doors · Higa residence, Kaimuki
 
@@ -9702,97 +9691,97 @@ note X creator payout · woodworking videos
 
 command pay
 amount 2500.00
-from john.business
+from john.fhb.business
 to citymill.lumber
 date 6/5/26 9:40am Hawaii
 note Cedar lumber for 5 doors · Kaimuki job
 
 command pay
 amount 126.00
-from john.checking
+from john.bankofhawaii.checking
 to wahiawaelem.lunch
 date 6/5/26 3:00pm Hawaii
 note School lunch account · kids
 
 command pay
 amount 39.87
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 6/5/26 6:35pm Hawaii
 note Friday pizza night · Domino's · Family pizza night
 
 command pay
 amount 297.84
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 6/6/26 10:30am Hawaii
 note Costco · bulk snacks, fruit & paper goods
 
 command pay
 amount 65.00
-from john.checking
+from john.bankofhawaii.checking
 to wahiawapool.swim
 date 6/6/26 4:10pm Hawaii
 note Swim lessons · 5-year-old
 
 command pay
 amount 172.38
-from john.checking
+from john.bankofhawaii.checking
 to tmobile.familyplan
 date 6/8/26 7:45am Hawaii
 note T-Mobile family plan
 
 command pay
 amount 213.25
-from john.business
+from john.fhb.business
 to rockler.hardware
 date 6/9/26 2:05pm Hawaii
 note Hinges, pivots & pulls · Cedar doors
 
 command pay
 amount 66.71
-from john.checking
+from john.bankofhawaii.checking
 to costco.gas
 date 6/9/26 4:20pm Hawaii
 note Costco gas · truck fill-up
 
 command pay
 amount 62.20
-from john.checking
+from john.bankofhawaii.checking
 to longsdrugs.wahiawa
 date 6/11/26 11:00am Hawaii
 note Longs Drugs · pharmacy & household
 
 command pay
 amount 283.14
-from john.business
+from john.fhb.business
 to hawaiianelectric.business
 date 6/12/26 8:10am Hawaii
 note Shop electric · Hawaiian Electric
 
 command pay
 amount 41.51
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 6/12/26 6:05pm Hawaii
 note Friday pizza night · Domino's · Meat lovers
 
 command deposit
 amount 120.00
-account john.checking
+account john.bankofhawaii.checking
 date 6/13/26 7:15pm Hawaii
 note Ethan bought John's router table
 
 command pay
 amount 292.84
-from john.checking
+from john.bankofhawaii.checking
 to hawaiianelectric.billing
 date 6/14/26 8:30am Hawaii
 note Hawaiian Electric · home
 
 command pay
 amount 29.00
-from john.business
+from john.fhb.business
 to shopsoftware.billing
 date 6/15/26 12:45pm Hawaii
 note Shop bookkeeping software
@@ -9806,21 +9795,21 @@ note Wahiawa farmers market · fruit & veggies
 
 command pay
 amount 74.18
-from john.checking
+from john.bankofhawaii.checking
 to citymill.honolulu
 date 6/16/26 11:15am Hawaii
 note City Mill · irrigation parts
 
 command pay
 amount 129.08
-from john.business
+from john.fhb.business
 to sawdustsupply.honolulu
 date 6/17/26 10:00am Hawaii
 note Saw blades, sandpaper & shop supplies
 
 command pay
 amount 99.14
-from john.checking
+from john.bankofhawaii.checking
 to hbws.water
 date 6/18/26 8:35am Hawaii
 note Board of Water Supply
@@ -9833,104 +9822,104 @@ note X creator payout · woodworking videos
 
 command pay
 amount 29.40
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 6/19/26 6:35pm Hawaii
 note Friday pizza night · Domino's · 2 large + bread bites
 
 command pay
 amount 84.99
-from john.checking
+from john.bankofhawaii.checking
 to spectrum.internet
 date 6/20/26 9:05am Hawaii
 note Spectrum internet
 
 command pay
 amount 201.12
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 6/20/26 10:30am Hawaii
 note Costco Waipio · family groceries
 
 command pay
 amount 691.72
-from john.business
+from john.fhb.business
 to hawaiitax.get
 date 6/20/26 4:00pm Hawaii
 note Hawaii GET · May sales
 
 command pay
 amount 72.90
-from john.checking
+from john.bankofhawaii.checking
 to foodland.wahiawa
 date 6/21/26 12:30pm Hawaii
 note Father's Day BBQ supplies
 
 command pay
 amount 57.13
-from john.checking
+from john.bankofhawaii.checking
 to target.kapolei
 date 6/22/26 1:25pm Hawaii
 note Target · kids clothes & school supplies
 
 command deposit
 amount 5000.00
-account john.business
+account john.fhb.business
 date 6/23/26 3:30pm Hawaii
 note Final payment · 5 Cedar doors · Higa residence, Kaimuki
 
 command pay
 amount 36.00
-from john.checking
+from john.bankofhawaii.checking
 to supercuts.mililani
 date 6/26/26 10:40am Hawaii
 note Haircuts · John & the kids
 
 command pay
 amount 35.03
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 6/26/26 6:05pm Hawaii
 note Friday pizza night · Domino's · Hawaiian pizza
 
 command transfer
 amount 500.00
-from john.checking
-to john.savings
+from john.bankofhawaii.checking
+to john.bankofhawaii.savings
 date 6/27/26 9:00am Hawaii
 note Monthly savings
 
 command pay
 amount 40.00
-from john.checking
+from john.bankofhawaii.checking
 to ethan.venmo
 date 6/27/26 12:40pm Hawaii
 note Fishing gear split · tackle
 
 command transfer
 amount 6000.00
-from john.business
-to john.checking
+from john.fhb.business
+to john.bankofhawaii.checking
 date 6/28/26 5:00pm Hawaii
 note Owner draw · johns jigs
 
 command transfer
 amount 600.00
 from john.xmoney
-to john.checking
+to john.bankofhawaii.checking
 date 6/29/26 8:00pm Hawaii
 note Move X payouts to checking
 
 command pay
 amount 3185.42
-from john.checking
+from john.bankofhawaii.checking
 to bankofhawaii.mortgage
 date 7/1/26 6:00am Hawaii
 note Mortgage · Wahiawa house
 
 command pay
 amount 1450.00
-from john.business
+from john.fhb.business
 to kakaako.shoprent
 date 7/1/26 7:30am Hawaii
 note Woodshop rent · Kakaako
@@ -9943,118 +9932,118 @@ note X creator payout · woodworking videos
 
 command pay
 amount 30.16
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 7/3/26 6:12pm Hawaii
 note Friday pizza night · Domino's · Pepperoni & pineapple
 
 command pay
 amount 236.44
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 7/4/26 10:45am Hawaii
 note Costco · groceries, milk & keiki snacks
 
 command deposit
 amount 6000.00
-account john.business
+account john.fhb.business
 date 7/5/26 10:15am Hawaii
 note Deposit · 6 Ohia doors · Big Island ohana, ohia plank doors
 
 command pay
 amount 126.00
-from john.checking
+from john.bankofhawaii.checking
 to wahiawaelem.lunch
 date 7/5/26 3:00pm Hawaii
 note School lunch account · kids
 
 command pay
 amount 80.00
-from john.checking
+from john.bankofhawaii.checking
 to hulagirl.ukulele
 date 7/6/26 4:10pm Hawaii
 note Ukulele lessons · 7-year-old
 
 command pay
 amount 3000.00
-from john.business
+from john.fhb.business
 to hawaiihardwoods.sales
 date 7/7/26 9:40am Hawaii
 note Ohia planks for 6 doors · Volcano job
 
 command pay
 amount 172.38
-from john.checking
+from john.bankofhawaii.checking
 to tmobile.familyplan
 date 7/8/26 7:45am Hawaii
 note T-Mobile family plan
 
 command pay
 amount 84.01
-from john.checking
+from john.bankofhawaii.checking
 to costco.gas
 date 7/10/26 4:20pm Hawaii
 note Costco gas · truck fill-up
 
 command pay
 amount 38.16
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 7/10/26 6:42pm Hawaii
 note Friday pizza night · Domino's · Pepperoni & pineapple
 
 command pay
 amount 38.41
-from john.checking
+from john.bankofhawaii.checking
 to longsdrugs.wahiawa
 date 7/11/26 11:00am Hawaii
 note Longs Drugs · pharmacy & household
 
 command pay
 amount 80.00
-from john.checking
+from john.bankofhawaii.checking
 to max.venmo
 date 7/11/26 12:40pm Hawaii
 note Max helped deliver monkeypod doors
 
 command pay
 amount 243.62
-from john.business
+from john.fhb.business
 to rockler.hardware
 date 7/11/26 2:05pm Hawaii
 note Hinges, pivots & pulls · Ohia doors
 
 command pay
 amount 303.44
-from john.business
+from john.fhb.business
 to hawaiianelectric.business
 date 7/12/26 8:10am Hawaii
 note Shop electric · Hawaiian Electric
 
 command pay
 amount 555.77
-from john.business
+from john.fhb.business
 to hawaiihardwoods.sales
 date 7/13/26 11:20am Hawaii
 note Extra ohia for frames & jambs
 
 command transfer
 amount 120.00
-from john.checking
+from john.bankofhawaii.checking
 to john.cash
 date 7/13/26 12:00pm Hawaii
 note ATM withdrawal
 
 command pay
 amount 297.08
-from john.checking
+from john.bankofhawaii.checking
 to hawaiianelectric.billing
 date 7/14/26 8:30am Hawaii
 note Hawaiian Electric · home
 
 command pay
 amount 59.99
-from john.business
+from john.fhb.business
 to adobe.creativecloud
 date 7/15/26 12:45pm Hawaii
 note Design software
@@ -10067,110 +10056,110 @@ note X creator payout · woodworking videos
 
 command pay
 amount 60.86
-from john.business
+from john.fhb.business
 to sawdustsupply.honolulu
 date 7/17/26 10:00am Hawaii
 note Saw blades, sandpaper & shop supplies
 
 command deposit
 amount 920.00
-account john.business
+account john.fhb.business
 date 7/17/26 1:10pm Hawaii
 note Monkeypod coffee table · Etsy order
 
 command pay
 amount 27.80
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 7/17/26 6:20pm Hawaii
 note Friday pizza night · Domino's · Hawaiian pizza
 
 command pay
 amount 71.79
-from john.checking
+from john.bankofhawaii.checking
 to hbws.water
 date 7/18/26 8:35am Hawaii
 note Board of Water Supply
 
 command pay
 amount 233.21
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 7/18/26 10:45am Hawaii
 note Costco · groceries, milk & keiki snacks
 
 command pay
 amount 612.50
-from john.business
+from john.fhb.business
 to islandinsurance.business
 date 7/19/26 9:15am Hawaii
 note Business & shop insurance · quarterly
 
 command pay
 amount 214.00
-from john.checking
+from john.bankofhawaii.checking
 to wetnwild.hawaii
 date 7/19/26 12:30pm Hawaii
 note Birthday party · 7-year-old turns 8 · Wet'n'Wild tickets
 
 command pay
 amount 84.99
-from john.checking
+from john.bankofhawaii.checking
 to spectrum.internet
 date 7/20/26 9:05am Hawaii
 note Spectrum internet
 
 command pay
 amount 471.20
-from john.business
+from john.fhb.business
 to hawaiitax.get
 date 7/20/26 4:00pm Hawaii
 note Hawaii GET · June sales
 
 command pay
 amount 97.35
-from john.checking
+from john.bankofhawaii.checking
 to target.kapolei
 date 7/22/26 1:25pm Hawaii
 note Target · household & keiki stuff
 
 command deposit
 amount 6000.00
-account john.business
+account john.fhb.business
 date 7/22/26 3:30pm Hawaii
 note Final payment · 6 Ohia doors · Big Island ohana, ohia plank doors
 
 command pay
 amount 37.70
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 7/24/26 6:35pm Hawaii
 note Friday pizza night · Domino's · Cheese & pepperoni
 
 command deposit
 amount 45.00
-account john.checking
+account john.bankofhawaii.checking
 date 7/25/26 7:15pm Hawaii
 note Doug · poke split payback
 
 command pay
 amount 48.00
-from john.checking
+from john.bankofhawaii.checking
 to honolulubarber.shop
 date 7/26/26 10:40am Hawaii
 note Haircuts · John & the kids
 
 command transfer
 amount 500.00
-from john.checking
-to john.savings
+from john.bankofhawaii.checking
+to john.bankofhawaii.savings
 date 7/27/26 9:00am Hawaii
 note Monthly savings
 
 command transfer
 amount 6000.00
-from john.business
-to john.checking
+from john.fhb.business
+to john.bankofhawaii.checking
 date 7/28/26 5:00pm Hawaii
 note Owner draw · johns jigs
 
@@ -10182,111 +10171,111 @@ note X creator payout · woodworking videos
 
 command pay
 amount 35.64
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 7/31/26 6:42pm Hawaii
 note Friday pizza night · Domino's · Pepperoni & pineapple
 
 command pay
 amount 3185.42
-from john.checking
+from john.bankofhawaii.checking
 to bankofhawaii.mortgage
 date 8/1/26 6:00am Hawaii
 note Mortgage · Wahiawa house
 
 command pay
 amount 1450.00
-from john.business
+from john.fhb.business
 to kakaako.shoprent
 date 8/1/26 7:30am Hawaii
 note Woodshop rent · Kakaako
 
 command pay
 amount 216.17
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 8/1/26 10:30am Hawaii
 note Costco Waipio · family groceries
 
 command pay
 amount 143.82
-from john.checking
+from john.bankofhawaii.checking
 to target.kapolei
 date 8/2/26 12:30pm Hawaii
 note Back to school supplies · kids
 
 command deposit
 amount 4000.00
-account john.business
+account john.fhb.business
 date 8/5/26 10:15am Hawaii
 note Deposit · 4 Monkeypod doors · Chun residence, Lanikai
 
 command pay
 amount 126.00
-from john.checking
+from john.bankofhawaii.checking
 to wahiawaelem.lunch
 date 8/5/26 3:00pm Hawaii
 note School lunch account · kids
 
 command pay
 amount 65.00
-from john.checking
+from john.bankofhawaii.checking
 to wahiawapool.swim
 date 8/6/26 4:10pm Hawaii
 note Swim lessons · 5-year-old
 
 command pay
 amount 2160.00
-from john.business
+from john.fhb.business
 to hawaiihardwoods.sales
 date 8/7/26 9:40am Hawaii
 note Monkeypod slabs for 4 doors · Lanikai job
 
 command pay
 amount 36.21
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 8/7/26 6:35pm Hawaii
 note Friday pizza night · Domino's · Meat lovers
 
 command pay
 amount 172.38
-from john.checking
+from john.bankofhawaii.checking
 to tmobile.familyplan
 date 8/8/26 7:45am Hawaii
 note T-Mobile family plan
 
 command pay
 amount 38.00
-from john.checking
+from john.bankofhawaii.checking
 to doug.cashapp
 date 8/8/26 12:40pm Hawaii
 note Lunch split · Rainbow Drive-In
 
 command pay
 amount 95.00
-from john.checking
+from john.bankofhawaii.checking
 to mililani.soccer
 date 8/11/26 11:00am Hawaii
 note Soccer league · kids
 
 command pay
 amount 195.74
-from john.business
+from john.fhb.business
 to rockler.hardware
 date 8/11/26 2:05pm Hawaii
 note Hinges, pivots & pulls · Monkeypod doors
 
 command pay
 amount 76.02
-from john.checking
+from john.bankofhawaii.checking
 to costco.gas
 date 8/11/26 4:20pm Hawaii
 note Costco gas · truck fill-up
 
 command pay
 amount 303.50
-from john.business
+from john.fhb.business
 to hawaiianelectric.business
 date 8/12/26 8:10am Hawaii
 note Shop electric · Hawaiian Electric
@@ -10299,28 +10288,28 @@ note X creator payout · woodworking videos
 
 command pay
 amount 321.46
-from john.checking
+from john.bankofhawaii.checking
 to hawaiianelectric.billing
 date 8/14/26 8:30am Hawaii
 note Hawaiian Electric · home
 
 command pay
 amount 34.07
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 8/14/26 6:12pm Hawaii
 note Friday pizza night · Domino's · 2 large + bread bites
 
 command pay
 amount 206.62
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 8/15/26 10:45am Hawaii
 note Costco Waipio · family groceries
 
 command pay
 amount 29.00
-from john.business
+from john.fhb.business
 to shopsoftware.billing
 date 8/15/26 12:45pm Hawaii
 note Shop bookkeeping software
@@ -10334,84 +10323,84 @@ note Wahiawa farmers market · fruit & veggies
 
 command pay
 amount 243.67
-from john.checking
+from john.bankofhawaii.checking
 to homedepot.iwilei
 date 8/16/26 11:15am Hawaii
 note Home Depot · ceiling fan & paint
 
 command pay
 amount 74.55
-from john.business
+from john.fhb.business
 to sawdustsupply.honolulu
 date 8/17/26 10:00am Hawaii
 note Saw blades, sandpaper & shop supplies
 
 command pay
 amount 101.27
-from john.checking
+from john.bankofhawaii.checking
 to hbws.water
 date 8/18/26 8:35am Hawaii
 note Board of Water Supply
 
 command pay
 amount 1684.20
-from john.checking
+from john.bankofhawaii.checking
 to honoluluproperty.tax
 date 8/20/26 9:00am Hawaii
 note Property tax · 2nd installment
 
 command pay
 amount 84.99
-from john.checking
+from john.bankofhawaii.checking
 to spectrum.internet
 date 8/20/26 9:05am Hawaii
 note Spectrum internet
 
 command pay
 amount 608.79
-from john.business
+from john.fhb.business
 to hawaiitax.get
 date 8/20/26 4:00pm Hawaii
 note Hawaii GET · July sales
 
 command pay
 amount 39.96
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 8/21/26 6:20pm Hawaii
 note Friday pizza night · Domino's · Cheese & pepperoni
 
 command pay
 amount 50.00
-from john.checking
+from john.bankofhawaii.checking
 to ethan.venmo
 date 8/22/26 12:40pm Hawaii
 note Borrowed track saw · lent Ethan cash for blades
 
 command pay
 amount 62.76
-from john.checking
+from john.bankofhawaii.checking
 to target.kapolei
 date 8/22/26 1:25pm Hawaii
 note Target · household & keiki stuff
 
 command deposit
 amount 4000.00
-account john.business
+account john.fhb.business
 date 8/23/26 3:30pm Hawaii
 note Final payment · 4 Monkeypod doors · Chun residence, Lanikai
 
 command pay
 amount 36.00
-from john.checking
+from john.bankofhawaii.checking
 to supercuts.mililani
 date 8/26/26 10:40am Hawaii
 note Haircuts · John & the kids
 
 command transfer
 amount 500.00
-from john.checking
-to john.savings
+from john.bankofhawaii.checking
+to john.bankofhawaii.savings
 date 8/27/26 9:00am Hawaii
 note Monthly savings
 
@@ -10423,96 +10412,96 @@ note X creator payout · woodworking videos
 
 command transfer
 amount 6000.00
-from john.business
-to john.checking
+from john.fhb.business
+to john.bankofhawaii.checking
 date 8/28/26 5:00pm Hawaii
 note Owner draw · johns jigs
 
 command pay
 amount 28.30
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 8/28/26 6:42pm Hawaii
 note Friday pizza night · Domino's · 2 large + bread bites
 
 command pay
 amount 331.66
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 8/29/26 10:30am Hawaii
 note Costco run · groceries & household
 
 command pay
 amount 3185.42
-from john.checking
+from john.bankofhawaii.checking
 to bankofhawaii.mortgage
 date 9/1/26 6:00am Hawaii
 note Mortgage · Wahiawa house
 
 command pay
 amount 1450.00
-from john.business
+from john.fhb.business
 to kakaako.shoprent
 date 9/1/26 7:30am Hawaii
 note Woodshop rent · Kakaako
 
 command deposit
 amount 7000.00
-account john.business
+account john.fhb.business
 date 9/3/26 10:15am Hawaii
 note Deposit · 7 Mahogany doors · West Oahu Homes, Kapolei build
 
 command pay
 amount 30.24
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 9/4/26 6:42pm Hawaii
 note Friday pizza night · Domino's · Meat lovers
 
 command pay
 amount 3360.00
-from john.business
+from john.fhb.business
 to citymill.lumber
 date 9/5/26 9:40am Hawaii
 note Mahogany lumber for 7 doors · Kapolei job
 
 command pay
 amount 126.00
-from john.checking
+from john.bankofhawaii.checking
 to wahiawaelem.lunch
 date 9/5/26 3:00pm Hawaii
 note School lunch account · kids
 
 command deposit
 amount 75.00
-account john.checking
+account john.bankofhawaii.checking
 date 9/5/26 7:15pm Hawaii
 note Max · BBQ chip-in share
 
 command pay
 amount 80.00
-from john.checking
+from john.bankofhawaii.checking
 to hulagirl.ukulele
 date 9/6/26 4:10pm Hawaii
 note Ukulele lessons · 7-year-old
 
 command pay
 amount 172.38
-from john.checking
+from john.bankofhawaii.checking
 to tmobile.familyplan
 date 9/8/26 7:45am Hawaii
 note T-Mobile family plan
 
 command pay
 amount 284.21
-from john.business
+from john.fhb.business
 to rockler.hardware
 date 9/9/26 2:05pm Hawaii
 note Hinges, pivots & pulls · Mahogany doors
 
 command pay
 amount 84.11
-from john.checking
+from john.bankofhawaii.checking
 to costco.gas
 date 9/9/26 4:20pm Hawaii
 note Costco gas · truck fill-up
@@ -10525,118 +10514,118 @@ note X creator payout · woodworking videos
 
 command pay
 amount 95.00
-from john.checking
+from john.bankofhawaii.checking
 to mililani.soccer
 date 9/11/26 11:00am Hawaii
 note Soccer league · kids
 
 command pay
 amount 409.44
-from john.business
+from john.fhb.business
 to hawaiihardwoods.sales
 date 9/11/26 11:20am Hawaii
 note Extra mahogany for frames & jambs
 
 command pay
 amount 29.92
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 9/11/26 6:05pm Hawaii
 note Friday pizza night · Domino's · Family pizza night
 
 command pay
 amount 299.72
-from john.business
+from john.fhb.business
 to hawaiianelectric.business
 date 9/12/26 8:10am Hawaii
 note Shop electric · Hawaiian Electric
 
 command pay
 amount 360.47
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 9/12/26 10:45am Hawaii
 note Costco · groceries, milk & keiki snacks
 
 command transfer
 amount 120.00
-from john.checking
+from john.bankofhawaii.checking
 to john.cash
 date 9/13/26 12:00pm Hawaii
 note ATM withdrawal
 
 command pay
 amount 307.46
-from john.checking
+from john.bankofhawaii.checking
 to hawaiianelectric.billing
 date 9/14/26 8:30am Hawaii
 note Hawaiian Electric · home
 
 command pay
 amount 59.99
-from john.business
+from john.fhb.business
 to adobe.creativecloud
 date 9/15/26 12:45pm Hawaii
 note Design software
 
 command deposit
 amount 1100.00
-account john.business
+account john.fhb.business
 date 9/15/26 1:10pm Hawaii
 note Cedar gate · Pearl City
 
 command pay
 amount 147.81
-from john.business
+from john.fhb.business
 to sawdustsupply.honolulu
 date 9/17/26 10:00am Hawaii
 note Saw blades, sandpaper & shop supplies
 
 command pay
 amount 100.06
-from john.checking
+from john.bankofhawaii.checking
 to hbws.water
 date 9/18/26 8:35am Hawaii
 note Board of Water Supply
 
 command pay
 amount 32.18
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 9/18/26 6:20pm Hawaii
 note Friday pizza night · Domino's · Meat lovers
 
 command pay
 amount 45.00
-from john.checking
+from john.bankofhawaii.checking
 to max.venmo
 date 9/19/26 12:40pm Hawaii
 note Poke & rice · Tamura's
 
 command pay
 amount 84.99
-from john.checking
+from john.bankofhawaii.checking
 to spectrum.internet
 date 9/20/26 9:05am Hawaii
 note Spectrum internet
 
 command pay
 amount 376.96
-from john.business
+from john.fhb.business
 to hawaiitax.get
 date 9/20/26 4:00pm Hawaii
 note Hawaii GET · August sales
 
 command pay
 amount 64.94
-from john.checking
+from john.bankofhawaii.checking
 to target.kapolei
 date 9/22/26 1:25pm Hawaii
 note Target · kids clothes & school supplies
 
 command deposit
 amount 7000.00
-account john.business
+account john.fhb.business
 date 9/23/26 3:30pm Hawaii
 note Final payment · 7 Mahogany doors · West Oahu Homes, Kapolei build
 
@@ -10648,104 +10637,104 @@ note X creator payout · woodworking videos
 
 command pay
 amount 33.33
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 9/25/26 6:12pm Hawaii
 note Friday pizza night · Domino's · Pepperoni & pineapple
 
 command pay
 amount 48.00
-from john.checking
+from john.bankofhawaii.checking
 to honolulubarber.shop
 date 9/26/26 10:40am Hawaii
 note Haircuts · John & the kids
 
 command pay
 amount 310.23
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 9/26/26 10:45am Hawaii
 note Costco run · groceries & household
 
 command transfer
 amount 500.00
-from john.checking
-to john.savings
+from john.bankofhawaii.checking
+to john.bankofhawaii.savings
 date 9/27/26 9:00am Hawaii
 note Monthly savings
 
 command transfer
 amount 6000.00
-from john.business
-to john.checking
+from john.fhb.business
+to john.bankofhawaii.checking
 date 9/28/26 5:00pm Hawaii
 note Owner draw · johns jigs
 
 command transfer
 amount 600.00
 from john.xmoney
-to john.checking
+to john.bankofhawaii.checking
 date 9/30/26 8:00pm Hawaii
 note Move X payouts to checking
 
 command pay
 amount 3185.42
-from john.checking
+from john.bankofhawaii.checking
 to bankofhawaii.mortgage
 date 10/1/26 6:00am Hawaii
 note Mortgage · Wahiawa house
 
 command pay
 amount 1450.00
-from john.business
+from john.fhb.business
 to kakaako.shoprent
 date 10/1/26 7:30am Hawaii
 note Woodshop rent · Kakaako
 
 command pay
 amount 39.28
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 10/2/26 6:35pm Hawaii
 note Friday pizza night · Domino's · Veggie & ham
 
 command pay
 amount 90.00
-from john.checking
+from john.bankofhawaii.checking
 to doug.cashapp
 date 10/3/26 12:40pm Hawaii
 note Doug · helped haul koa slabs
 
 command deposit
 amount 8000.00
-account john.business
+account john.fhb.business
 date 10/5/26 10:15am Hawaii
 note Deposit · 8 Koa doors · Aoki ohana, Nuuanu hale
 
 command pay
 amount 126.00
-from john.checking
+from john.bankofhawaii.checking
 to wahiawaelem.lunch
 date 10/5/26 3:00pm Hawaii
 note School lunch account · kids
 
 command pay
 amount 65.00
-from john.checking
+from john.bankofhawaii.checking
 to wahiawapool.swim
 date 10/6/26 4:10pm Hawaii
 note Swim lessons · 5-year-old
 
 command pay
 amount 4000.00
-from john.business
+from john.fhb.business
 to hawaiihardwoods.sales
 date 10/7/26 9:40am Hawaii
 note Koa slabs for 8 doors · Nuuanu job
 
 command pay
 amount 172.38
-from john.checking
+from john.bankofhawaii.checking
 to tmobile.familyplan
 date 10/8/26 7:45am Hawaii
 note T-Mobile family plan
@@ -10758,63 +10747,63 @@ note X creator payout · woodworking videos
 
 command pay
 amount 34.36
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 10/9/26 6:42pm Hawaii
 note Friday pizza night · Domino's · Meat lovers
 
 command pay
 amount 228.77
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 10/10/26 10:45am Hawaii
 note Costco · groceries, milk & keiki snacks
 
 command pay
 amount 71.53
-from john.checking
+from john.bankofhawaii.checking
 to costco.gas
 date 10/10/26 4:20pm Hawaii
 note Costco gas · truck fill-up
 
 command pay
 amount 95.00
-from john.checking
+from john.bankofhawaii.checking
 to mililani.soccer
 date 10/11/26 11:00am Hawaii
 note Soccer league · kids
 
 command pay
 amount 318.54
-from john.business
+from john.fhb.business
 to rockler.hardware
 date 10/11/26 2:05pm Hawaii
 note Hinges, pivots & pulls · Koa doors
 
 command pay
 amount 239.00
-from john.business
+from john.fhb.business
 to hawaiianelectric.business
 date 10/12/26 8:10am Hawaii
 note Shop electric · Hawaiian Electric
 
 command pay
 amount 350.55
-from john.business
+from john.fhb.business
 to hawaiihardwoods.sales
 date 10/13/26 11:20am Hawaii
 note Extra koa for frames & jambs
 
 command pay
 amount 288.34
-from john.checking
+from john.bankofhawaii.checking
 to hawaiianelectric.billing
 date 10/14/26 8:30am Hawaii
 note Hawaiian Electric · home
 
 command pay
 amount 29.00
-from john.business
+from john.fhb.business
 to shopsoftware.billing
 date 10/15/26 12:45pm Hawaii
 note Shop bookkeeping software
@@ -10828,69 +10817,69 @@ note Wahiawa farmers market · fruit & veggies
 
 command pay
 amount 129.55
-from john.checking
+from john.bankofhawaii.checking
 to homedepot.iwilei
 date 10/16/26 11:15am Hawaii
 note Home Depot · gutter guards
 
 command pay
 amount 32.43
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 10/16/26 6:12pm Hawaii
 note Friday pizza night · Domino's · Veggie & ham
 
 command pay
 amount 51.26
-from john.business
+from john.fhb.business
 to sawdustsupply.honolulu
 date 10/17/26 10:00am Hawaii
 note Saw blades, sandpaper & shop supplies
 
 command deposit
 amount 36.00
-account john.checking
+account john.bankofhawaii.checking
 date 10/17/26 7:15pm Hawaii
 note Ethan · shave ice run payback
 
 command pay
 amount 68.88
-from john.checking
+from john.bankofhawaii.checking
 to hbws.water
 date 10/18/26 8:35am Hawaii
 note Board of Water Supply
 
 command pay
 amount 612.50
-from john.business
+from john.fhb.business
 to islandinsurance.business
 date 10/19/26 9:15am Hawaii
 note Business & shop insurance · quarterly
 
 command pay
 amount 84.99
-from john.checking
+from john.bankofhawaii.checking
 to spectrum.internet
 date 10/20/26 9:05am Hawaii
 note Spectrum internet
 
 command pay
 amount 711.51
-from john.business
+from john.fhb.business
 to hawaiitax.get
 date 10/20/26 4:00pm Hawaii
 note Hawaii GET · September sales
 
 command pay
 amount 107.52
-from john.checking
+from john.bankofhawaii.checking
 to target.kapolei
 date 10/22/26 1:25pm Hawaii
 note Target · birthday gift & snacks
 
 command deposit
 amount 8000.00
-account john.business
+account john.fhb.business
 date 10/22/26 3:30pm Hawaii
 note Final payment · 8 Koa doors · Aoki ohana, Nuuanu hale
 
@@ -10902,83 +10891,83 @@ note X creator payout · woodworking videos
 
 command pay
 amount 31.22
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 10/23/26 6:42pm Hawaii
 note Friday pizza night · Domino's · Cheese & pepperoni
 
 command pay
 amount 309.29
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 10/24/26 10:45am Hawaii
 note Costco · groceries, milk & keiki snacks
 
 command pay
 amount 36.00
-from john.checking
+from john.bankofhawaii.checking
 to supercuts.mililani
 date 10/26/26 10:40am Hawaii
 note Haircuts · John & the kids
 
 command transfer
 amount 500.00
-from john.checking
-to john.savings
+from john.bankofhawaii.checking
+to john.bankofhawaii.savings
 date 10/27/26 9:00am Hawaii
 note Monthly savings
 
 command transfer
 amount 6000.00
-from john.business
-to john.checking
+from john.fhb.business
+to john.bankofhawaii.checking
 date 10/28/26 5:00pm Hawaii
 note Owner draw · johns jigs
 
 command pay
 amount 38.99
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 10/30/26 6:20pm Hawaii
 note Friday pizza night · Domino's · Cheese & pepperoni
 
 command pay
 amount 67.44
-from john.checking
+from john.bankofhawaii.checking
 to target.kapolei
 date 10/31/26 12:30pm Hawaii
 note Halloween costumes & candy
 
 command pay
 amount 28.00
-from john.checking
+from john.bankofhawaii.checking
 to ethan.venmo
 date 10/31/26 12:40pm Hawaii
 note Halloween candy run split
 
 command pay
 amount 3185.42
-from john.checking
+from john.bankofhawaii.checking
 to bankofhawaii.mortgage
 date 11/1/26 6:00am Hawaii
 note Mortgage · Wahiawa house
 
 command pay
 amount 1450.00
-from john.business
+from john.fhb.business
 to kakaako.shoprent
 date 11/1/26 7:30am Hawaii
 note Woodshop rent · Kakaako
 
 command deposit
 amount 5000.00
-account john.business
+account john.fhb.business
 date 11/4/26 10:15am Hawaii
 note Deposit · 5 Teak doors · Silva residence, Kaneohe
 
 command pay
 amount 126.00
-from john.checking
+from john.bankofhawaii.checking
 to wahiawaelem.lunch
 date 11/5/26 3:00pm Hawaii
 note School lunch account · kids
@@ -10991,118 +10980,118 @@ note X creator payout · woodworking videos
 
 command pay
 amount 2600.00
-from john.business
+from john.fhb.business
 to honsador.lumber
 date 11/6/26 9:40am Hawaii
 note Teak lumber for 5 doors · Kaneohe job
 
 command pay
 amount 80.00
-from john.checking
+from john.bankofhawaii.checking
 to hulagirl.ukulele
 date 11/6/26 4:10pm Hawaii
 note Ukulele lessons · 7-year-old
 
 command pay
 amount 36.14
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 11/6/26 6:42pm Hawaii
 note Friday pizza night · Domino's · 2 large + bread bites
 
 command pay
 amount 308.49
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 11/7/26 10:45am Hawaii
 note Costco · bulk snacks, fruit & paper goods
 
 command pay
 amount 172.38
-from john.checking
+from john.bankofhawaii.checking
 to tmobile.familyplan
 date 11/8/26 7:45am Hawaii
 note T-Mobile family plan
 
 command pay
 amount 291.23
-from john.business
+from john.fhb.business
 to rockler.hardware
 date 11/10/26 2:05pm Hawaii
 note Hinges, pivots & pulls · Teak doors
 
 command pay
 amount 51.36
-from john.checking
+from john.bankofhawaii.checking
 to longsdrugs.wahiawa
 date 11/11/26 11:00am Hawaii
 note Longs Drugs · pharmacy & household
 
 command pay
 amount 77.57
-from john.checking
+from john.bankofhawaii.checking
 to costco.gas
 date 11/11/26 4:20pm Hawaii
 note Costco gas · truck fill-up
 
 command pay
 amount 272.19
-from john.business
+from john.fhb.business
 to hawaiianelectric.business
 date 11/12/26 8:10am Hawaii
 note Shop electric · Hawaiian Electric
 
 command transfer
 amount 120.00
-from john.checking
+from john.bankofhawaii.checking
 to john.cash
 date 11/13/26 12:00pm Hawaii
 note ATM withdrawal
 
 command pay
 amount 36.42
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 11/13/26 6:05pm Hawaii
 note Friday pizza night · Domino's · Meat lovers
 
 command pay
 amount 269.90
-from john.checking
+from john.bankofhawaii.checking
 to hawaiianelectric.billing
 date 11/14/26 8:30am Hawaii
 note Hawaiian Electric · home
 
 command pay
 amount 60.00
-from john.checking
+from john.bankofhawaii.checking
 to max.venmo
 date 11/14/26 12:40pm Hawaii
 note Max · split cost of planer rental
 
 command pay
 amount 59.99
-from john.business
+from john.fhb.business
 to adobe.creativecloud
 date 11/15/26 12:45pm Hawaii
 note Design software
 
 command deposit
 amount 540.00
-account john.business
+account john.fhb.business
 date 11/15/26 1:10pm Hawaii
 note Ohia serving boards · craft fair
 
 command pay
 amount 80.75
-from john.business
+from john.fhb.business
 to sawdustsupply.honolulu
 date 11/17/26 10:00am Hawaii
 note Saw blades, sandpaper & shop supplies
 
 command pay
 amount 103.39
-from john.checking
+from john.bankofhawaii.checking
 to hbws.water
 date 11/18/26 8:35am Hawaii
 note Board of Water Supply
@@ -11115,96 +11104,96 @@ note X creator payout · woodworking videos
 
 command pay
 amount 84.99
-from john.checking
+from john.bankofhawaii.checking
 to spectrum.internet
 date 11/20/26 9:05am Hawaii
 note Spectrum internet
 
 command pay
 amount 753.92
-from john.business
+from john.fhb.business
 to hawaiitax.get
 date 11/20/26 4:00pm Hawaii
 note Hawaii GET · October sales
 
 command pay
 amount 40.63
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 11/20/26 6:12pm Hawaii
 note Friday pizza night · Domino's · Family pizza night
 
 command pay
 amount 340.02
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 11/21/26 10:15am Hawaii
 note Costco Waipio · family groceries
 
 command pay
 amount 47.70
-from john.checking
+from john.bankofhawaii.checking
 to target.kapolei
 date 11/22/26 1:25pm Hawaii
 note Target · birthday gift & snacks
 
 command deposit
 amount 5000.00
-account john.business
+account john.fhb.business
 date 11/24/26 3:30pm Hawaii
 note Final payment · 5 Teak doors · Silva residence, Kaneohe
 
 command pay
 amount 48.00
-from john.checking
+from john.bankofhawaii.checking
 to honolulubarber.shop
 date 11/26/26 10:40am Hawaii
 note Haircuts · John & the kids
 
 command pay
 amount 186.33
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 11/26/26 12:30pm Hawaii
 note Thanksgiving groceries
 
 command transfer
 amount 500.00
-from john.checking
-to john.savings
+from john.bankofhawaii.checking
+to john.bankofhawaii.savings
 date 11/27/26 9:00am Hawaii
 note Monthly savings
 
 command pay
 amount 34.16
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 11/27/26 6:20pm Hawaii
 note Friday pizza night · Domino's · Pepperoni & pineapple
 
 command transfer
 amount 6000.00
-from john.business
-to john.checking
+from john.fhb.business
+to john.bankofhawaii.checking
 date 11/28/26 5:00pm Hawaii
 note Owner draw · johns jigs
 
 command deposit
 amount 50.00
-account john.checking
+account john.bankofhawaii.checking
 date 11/28/26 7:15pm Hawaii
 note Doug · Thanksgiving BBQ chip-in
 
 command pay
 amount 3185.42
-from john.checking
+from john.bankofhawaii.checking
 to bankofhawaii.mortgage
 date 12/1/26 6:00am Hawaii
 note Mortgage · Wahiawa house
 
 command pay
 amount 1450.00
-from john.business
+from john.fhb.business
 to kakaako.shoprent
 date 12/1/26 7:30am Hawaii
 note Woodshop rent · Kakaako
@@ -11217,118 +11206,118 @@ note X creator payout · woodworking videos
 
 command deposit
 amount 6000.00
-account john.business
+account john.fhb.business
 date 12/4/26 10:15am Hawaii
 note Deposit · 6 Monkeypod doors · North Shore Builders, Haleiwa
 
 command pay
 amount 34.48
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 12/4/26 6:12pm Hawaii
 note Friday pizza night · Domino's · Pepperoni & pineapple
 
 command pay
 amount 314.63
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 12/5/26 10:45am Hawaii
 note Costco run · groceries & household
 
 command pay
 amount 44.00
-from john.checking
+from john.bankofhawaii.checking
 to doug.cashapp
 date 12/5/26 12:40pm Hawaii
 note Lunch split · Ted's Bakery
 
 command pay
 amount 126.00
-from john.checking
+from john.bankofhawaii.checking
 to wahiawaelem.lunch
 date 12/5/26 3:00pm Hawaii
 note School lunch account · kids
 
 command pay
 amount 2640.00
-from john.business
+from john.fhb.business
 to hawaiihardwoods.sales
 date 12/6/26 9:40am Hawaii
 note Monkeypod slabs for 6 doors · Haleiwa job
 
 command pay
 amount 65.00
-from john.checking
+from john.bankofhawaii.checking
 to wahiawapool.swim
 date 12/6/26 4:10pm Hawaii
 note Swim lessons · 5-year-old
 
 command pay
 amount 172.38
-from john.checking
+from john.bankofhawaii.checking
 to tmobile.familyplan
 date 12/8/26 7:45am Hawaii
 note T-Mobile family plan
 
 command pay
 amount 62.06
-from john.checking
+from john.bankofhawaii.checking
 to costco.gas
 date 12/9/26 4:20pm Hawaii
 note Costco gas · truck fill-up
 
 command pay
 amount 254.17
-from john.business
+from john.fhb.business
 to rockler.hardware
 date 12/10/26 2:05pm Hawaii
 note Hinges, pivots & pulls · Monkeypod doors
 
 command pay
 amount 33.52
-from john.checking
+from john.bankofhawaii.checking
 to longsdrugs.wahiawa
 date 12/11/26 11:00am Hawaii
 note Longs Drugs · pharmacy & household
 
 command pay
 amount 34.11
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 12/11/26 6:12pm Hawaii
 note Friday pizza night · Domino's · Meat lovers
 
 command pay
 amount 257.88
-from john.business
+from john.fhb.business
 to hawaiianelectric.business
 date 12/12/26 8:10am Hawaii
 note Shop electric · Hawaiian Electric
 
 command pay
 amount 398.56
-from john.business
+from john.fhb.business
 to hawaiihardwoods.sales
 date 12/12/26 11:20am Hawaii
 note Extra monkeypod for frames & jambs
 
 command pay
 amount 85.00
-from john.checking
+from john.bankofhawaii.checking
 to kunia.treelot
 date 12/12/26 12:30pm Hawaii
 note Christmas tree · local lot
 
 command pay
 amount 237.11
-from john.checking
+from john.bankofhawaii.checking
 to hawaiianelectric.billing
 date 12/14/26 8:30am Hawaii
 note Hawaiian Electric · home
 
 command pay
 amount 29.00
-from john.business
+from john.fhb.business
 to shopsoftware.billing
 date 12/15/26 12:45pm Hawaii
 note Shop bookkeeping software
@@ -11342,14 +11331,14 @@ note Wahiawa farmers market · fruit & veggies
 
 command pay
 amount 58.30
-from john.checking
+from john.bankofhawaii.checking
 to citymill.honolulu
 date 12/16/26 11:15am Hawaii
 note City Mill · holiday lights & outdoor bulbs
 
 command pay
 amount 150.22
-from john.business
+from john.fhb.business
 to sawdustsupply.honolulu
 date 12/17/26 10:00am Hawaii
 note Saw blades, sandpaper & shop supplies
@@ -11362,49 +11351,49 @@ note X creator payout · woodworking videos
 
 command pay
 amount 97.62
-from john.checking
+from john.bankofhawaii.checking
 to hbws.water
 date 12/18/26 8:35am Hawaii
 note Board of Water Supply
 
 command pay
 amount 39.62
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 12/18/26 6:12pm Hawaii
 note Friday pizza night · Domino's · Family pizza night
 
 command pay
 amount 227.60
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 12/19/26 10:45am Hawaii
 note Costco run · groceries & household
 
 command pay
 amount 238.16
-from john.checking
+from john.bankofhawaii.checking
 to target.kapolei
 date 12/19/26 12:30pm Hawaii
 note Christmas gifts · kids
 
 command pay
 amount 84.99
-from john.checking
+from john.bankofhawaii.checking
 to spectrum.internet
 date 12/20/26 9:05am Hawaii
 note Spectrum internet
 
 command pay
 amount 496.64
-from john.business
+from john.fhb.business
 to hawaiitax.get
 date 12/20/26 4:00pm Hawaii
 note Hawaii GET · November sales
 
 command billDue
 amount 53.81
-from john.checking
+from john.bankofhawaii.checking
 to target.kapolei
 date 12/22/26 1:25pm Hawaii
 note Target · kids clothes & school supplies
@@ -11417,62 +11406,62 @@ note Router bit set order
 
 command billDue
 amount 164.20
-from john.checking
+from john.bankofhawaii.checking
 to costco.waipio
 date 12/24/26 12:30pm Hawaii
 note Christmas Eve dinner groceries
 
 command incomeExpected
 amount 6000.00
-account john.business
+account john.fhb.business
 date 12/24/26 3:30pm Hawaii
 note Final payment · 6 Monkeypod doors · North Shore Builders, Haleiwa
 
 command billDue
 amount 32.67
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 12/25/26 6:35pm Hawaii
 note Friday pizza night · Domino's · Family pizza night
 
 command billDue
 amount 36.00
-from john.checking
+from john.bankofhawaii.checking
 to supercuts.mililani
 date 12/26/26 10:40am Hawaii
 note Haircuts · John & the kids
 
 command billDue
 amount 35.00
-from john.checking
+from john.bankofhawaii.checking
 to ethan.venmo
 date 12/26/26 12:40pm Hawaii
 note Boxing Day poke split
 
 command transfer
 amount 500.00
-from john.checking
-to john.savings
+from john.bankofhawaii.checking
+to john.bankofhawaii.savings
 date 12/27/26 9:00am Hawaii
 note Monthly savings
 
 command transfer
 amount 6000.00
-from john.business
-to john.checking
+from john.fhb.business
+to john.bankofhawaii.checking
 date 12/28/26 5:00pm Hawaii
 note Owner draw · johns jigs
 
 command transfer
 amount 600.00
 from john.xmoney
-to john.checking
+to john.bankofhawaii.checking
 date 12/30/26 8:00pm Hawaii
 note Move X payouts to checking
 
 command billDue
 amount 3185.42
-from john.checking
+from john.bankofhawaii.checking
 to bankofhawaii.mortgage
 date 1/1/27 6:00am Hawaii
 note Mortgage · Wahiawa house
@@ -11485,27 +11474,27 @@ note X creator payout · woodworking videos
 
 command billDue
 amount 1450.00
-from john.business
+from john.fhb.business
 to kakaako.shoprent
 date 1/1/27 7:30am Hawaii
 note Woodshop rent · Kakaako
 
 command billDue
 amount 34.25
-from john.checking
+from john.bankofhawaii.checking
 to dominos.wahiawa
 date 1/1/27 6:15pm Hawaii
 note Friday pizza night · Domino's · Family pizza night
 
 command incomeExpected
 amount 5000.00
-account john.business
+account john.fhb.business
 date 1/4/27 10:00am Hawaii
 note Deposit · 5 Koa doors · Kailua Custom Homes
 
 command billDue
 amount 172.38
-from john.checking
+from john.bankofhawaii.checking
 to tmobile.familyplan
 date 1/8/27 7:45am Hawaii
 note T-Mobile family plan
@@ -11591,8 +11580,7 @@ main.stage{flex:1;min-height:0;display:grid;grid-template-rows:auto auto;align-c
 .range-pills{display:inline-flex;gap:3px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:2px}
 .range-pills button{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--muted);padding:2px 9px;border-radius:999px;transition:background .12s,color .12s}
 .range-pills button.on{background:var(--ink);color:#fff}
-#modal-new-slip .range-pills{display:flex;flex-wrap:wrap;width:max-content;max-width:100%}
-[data-slip-field][hidden],.amount-max[hidden]{display:none}
+#modal-new-slip .range-pills{display:flex;flex-wrap:wrap;width:max-content;max-width:100%} [data-slip-field][hidden],.amount-max[hidden]{display:none}
 .cal-scene{perspective:900px;perspective-origin:50% 30%;overflow:visible;padding:4px 6px 10px}
 .cal-board{position:relative;transform-style:preserve-3d;transform:rotateX(24deg);background:linear-gradient(160deg,rgba(255,255,255,.46),rgba(225,240,238,.22) 55%,rgba(205,228,224,.30));border:1.5px solid rgba(120,170,160,.45);border-bottom:5px solid rgba(94,150,138,.5);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 0 rgba(255,255,255,.35),0 22px 34px -18px rgba(19,50,44,.42),0 6px 12px -8px rgba(19,50,44,.25);padding:6px 8px 8px;overflow:visible;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
 .cal-board::before{content:"";position:absolute;inset:0;border-radius:12px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.12) 28%,rgba(255,255,255,0) 42%,rgba(255,255,255,.22) 62%,rgba(255,255,255,0) 78%)}
@@ -12435,14 +12423,14 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
 button:not(:disabled):active,a.btn:active,.ico-btn:active,.icon-btn:active,.rank-btn:active,.sec-pill:active,.picto-mini:active,.brand:active,.help-row:active,.icon-opt:active,.acct-home-btn:active,.slide-thumb:active,.today-peg[role="button"]:active,.hw-row[role="button"]:active{scale:.97}
 a.picto-box:active,.picto-box:active{scale:.985}
 button.paper:active{scale:.96}</style>
-<header id="particle54" class="topbar"><div id="particle1" class="topbar-inner wrap" class="topbar-inner wrap"><a id="particle1" href="#about" title="About" class="brand"><span id="particle3" class="brand-mark">M</span></a>
+<header id="particle53" class="topbar"><div id="particle1" class="topbar-inner wrap" class="topbar-inner wrap"><a id="particle1" href="#about" title="About" class="brand"><span id="particle3" class="brand-mark">M</span></a>
 <button id="holder-name" data-action="edit-name" title="Edit name" class="holder-btn">Money of a People</button>
 <span id="total-balance" class="top-total">$0.00</span>
 <div id="particle4" class="top-actions"><div id="sec-strip" class="sec-strip"></div>
 <button class="btn small sort-done" id="sort-done" data-action="sort-done" class="btn small sort-done">Done</button>
 <a id="btn-history" href="#history" title="Slips file (f)" aria-label="Slips file" aria-label="Links" class="ico-btn"></a>
 <a id="btn-help" href="#shortcuts" title="Commands (?)" aria-label="Commands" class="ico-btn"></a></div></div></header>
-<main id="particle56" class="stage wrap" class="stage wrap"><div id="accounts-grid" class="accounts-grid"></div>
+<main id="particle55" class="stage wrap" class="stage wrap"><div id="accounts-grid" class="accounts-grid"></div>
 <section id="sec-chart" class="chart-card"><div id="chart-wrap" ></div></section></main>
 <div id="modal-new-slip" data-modal="new-slip" class="modal"><div id="particle3" class="modal-card"><div id="particle1" class="modal-head"><h3 id="particle1" >New transaction</h3>
 <button id="particle2" data-action="close" aria-label="Close" class="icon-btn">×</button></div>
@@ -12458,7 +12446,7 @@ button.paper:active{scale:.96}</style>
 <input id="slip-amount" type="number" min="0" step="0.00000001" placeholder="0.00"  /></div>
 <div id="particle4" data-slip-field="from" class="field"><label id="particle2" for="slip-from" >From</label>
 <select id="slip-from" ></select></div>
-<div id="particle5" data-slip-field="account" class="field"><label id="particle2" for="slip-account" >Account</label>
+<div id="particle5" data-slip-field="account" class="field"><label id="slip-account-label" for="slip-account" >Account</label>
 <select id="slip-account" ></select></div>
 <div id="particle6" data-slip-field="to" class="field"><label id="particle2" for="slip-to" >To</label>
 <select id="slip-to" ></select></div>
@@ -12540,7 +12528,8 @@ button.paper:active{scale:.96}</style>
  });
  const BUSINESSES = businesses.filter(c => !c.path && !c.stem).map(c => {
   const domain = c.id, host = domain.split("/")[0];
-  return { domain, name: c.name || "", icon: c.icon || "", keys: [host.split(".")[0].toLowerCase().replace(/[^a-z0-9]/g, "")].filter(k => !BUSINESS_STEMS.includes(k)).concat(c.aliases ? c.aliases.split(",") : []) };
+  const keys = [host.split(".")[0].toLowerCase().replace(/[^a-z0-9]/g, "")].concat(c.aliases ? String(c.aliases).split(",").map(k => k.trim().toLowerCase()).filter(Boolean) : []);
+  return { domain, name: c.name || "", icon: c.icon || "", keys: keys.filter(k => !BUSINESS_STEMS.includes(k)) };
  });
  const ALL_LOCATIONS = BUSINESS_LOCATIONS;
  const ICONS = {
@@ -12566,32 +12555,32 @@ button.paper:active{scale:.96}</style>
  const PROVIDERS = BUSINESSES;
  const PROVIDER_KEYS = (() => { const m = {}; PROVIDERS.forEach(p => p.keys.forEach(k => { if (!m[k]) m[k] = p; })); return m; })();
  const providerKey = v => String(v || "").toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[^a-z0-9]/g, "");
- const domainOf = v => { const mm = String(v || "").trim().match(/^(?:https?:\/\/)?(?:www\.)?([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})(\/[^\s]*)?$/i); return mm ? (mm[1] + (mm[2] || "")).replace(/\/$/, "") : ""; };
- // Resolve an account to a provider: explicit domain/provider location first, then the account id's provider segment, then the owner name.
+ const networkKeyOf = a => {
+  const id = String(a && a.id || "");
+  const seg = id.includes(".") ? id.split(".")[0] : id;
+  return seg.toLowerCase().replace(/[^a-z0-9]/g, "");
+ };
+ // Resolve an account to a provider from the account id's provider segment, then the owner name.
  function matchProvider(a) {
   if (!a) return null;
-  const loc = String(a.location || "").trim();
-  const byDomain = d => PROVIDERS.find(p => p.domain.toLowerCase() === d.toLowerCase() || p.domain.split("/")[0].toLowerCase() === d.split("/")[0].toLowerCase());
-  if (loc) {
-   const dom = domainOf(loc);
-   if (dom) { const p = byDomain(dom); return p ? { provider: p, url: "https://" + p.domain, label: p.domain } : { provider: null, url: "https://" + dom, label: dom }; }
-   const p = PROVIDER_KEYS[providerKey(loc)];
-   if (p) return { provider: p, url: "https://" + p.domain, label: p.domain };
-  }
-  const providerSegment = String(a.id || "").split(".")[0];
-  for (const cand of [providerSegment, accountOwner(a)]) {
+  for (const cand of [networkKeyOf(a), accountOwner(a)]) {
+   if (!cand) continue;
    const p = PROVIDER_KEYS[providerKey(cand)];
    if (p) return { provider: p, url: "https://" + p.domain, label: p.domain };
   }
   return null;
  }
- // Icon: an explicit icon choice (location) wins; otherwise the matched provider's icon, then currency fallbacks.
+ // Icon comes from the account id's provider prefix; fall back to currency.
  function accountIcon(a) {
-  const k = String(a.location || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-  if (LOC_MAP[k]) return LOC_MAP[k];
+  const k = networkKeyOf(a);
+  if (k && LOC_MAP[k]) return LOC_MAP[k];
   const m = matchProvider(a);
-  if (m && m.provider) return m.provider.icon;
-  return locationIcon("", a.currency);
+  if (m && m.provider && m.provider.icon) return m.provider.icon;
+  const c = String(a && a.currency || "").toLowerCase();
+  if (c === "cash") return "cash";
+  if (c === "tokens") return "coins";
+  if (c === "tickets") return "funfactory";
+  return "default";
  }
  const homepageLinkHtml = a => { const m = matchProvider(a); return m ? '<a class="acct-home-btn" href="' + esc(m.url) + '" target="_blank" rel="noopener noreferrer" title="Open ' + esc(m.label) + '" aria-label="Open ' + esc(m.label) + '">' + esc(m.label) + "</a>" : ""; };
  function locationIcon(loc, cur) {
@@ -12706,7 +12695,6 @@ button.paper:active{scale:.96}</style>
  const normAddrText = s => String(s).replace(/(^|[^A-Za-z0-9_.@\/])@?([A-Za-z][A-Za-z0-9_]*)\/([A-Za-z0-9]+(?:\.[A-Za-z0-9]+)?)/g, (all, pre, o, id) => pre + legacyOwnerName(o) + "." + id).replace(/(^|[^A-Za-z0-9_.])@([A-Za-z0-9_]+)/g, (all, pre, o) => pre + legacyOwnerName(o));
  function normalizeSlip(t) {
   const o = Object.assign({}, t);
-  if (typeof o.location === "string" && /^(boy|girl)$/i.test(o.location.trim())) o.location = o.location.trim().toLowerCase() === "boy" ? "Man" : "Woman";
   if (o.command === "createFile") { const raw = o.owner || o.handle; delete o.handle; if (raw) o.owner = normOwnerName(raw); return o; }
   ["account", "from", "to"].forEach(k => { if (typeof o[k] === "string") o[k] = normAddr(o[k]); });
   if (typeof o.owner === "string") o.owner = normOwnerName(o.owner);
@@ -12730,7 +12718,7 @@ button.paper:active{scale:.96}</style>
  const isOwnAccount = (a, h) => !!a && accountOwner(a, h).toLowerCase() === cleanOwner(h || (state && state.owner) || "breckyunits").toLowerCase();
  const assetsTotal = a => round2(((a && a.assets) || []).reduce((sum, x) => sum + (Number(x.value) || 0), 0));
  const accountTotal = a => round2((Number(a && a.balance) || 0) + assetsTotal(a));
- const sameNetwork = (a, b) => !!(a && b && a !== b && a.location && b.location && a.location.trim().toLowerCase() === b.location.trim().toLowerCase());
+ const sameNetwork = (a, b) => { if (!a || !b || a === b) return false; const ka = networkKeyOf(a), kb = networkKeyOf(b); return !!ka && ka === kb; };
  const linkMatch = (l, a, b) => { const al = a.toLowerCase(), bl = b.toLowerCase(), lf = l.from.toLowerCase(), lt = l.to.toLowerCase(); return (lf === al && lt === bl) || (lf === bl && lt === al); };
  function findAccountIn(list, ref, h) {
   ref = String(ref || "").trim();
@@ -12785,7 +12773,6 @@ button.paper:active{scale:.96}</style>
   const find = (list, id) => list.find(x => x.id === id);
   txs.forEach((t, i) => {
    const r = rng(hashStr(i + "|" + t.command + "|" + (t.name || t.id || "")));
-   const dg = k => Array.from({ length: k }, () => Math.floor(r() * 10)).join("");
    const ts = parseTime(t.time, 0), amt = round2(t.amount);
    const log = o => s.slips.unshift(Object.assign({ id: "t" + (i + 1), ts }, o));
    const a = findAccountIn(s.accounts, t.account, s.owner), from = findAccountIn(s.accounts, t.from, s.owner);
@@ -12798,7 +12785,7 @@ button.paper:active{scale:.96}</style>
     const cand = { id, owner: effOwner };
     const addr = accountAddr(cand, s.owner).toLowerCase();
     if (ID_RE.test(id) && !s.accounts.some(x => accountAddr(x, s.owner).toLowerCase() === addr)) {
-     s.accounts.push({ id, owner: effOwner, currency, location: t.location || "", number: t.number || dg(4), balance: 0, assets: [], tags: [], createdAt: ts });
+     s.accounts.push({ id, owner: effOwner, currency, number: t.number != null ? String(t.number).trim() : "", balance: 0, assets: [], tags: [], createdAt: ts });
      const rank = x => { const i = s.accountOrder.indexOf(x); return i < 0 ? Infinity : i; };
      const others = s.accounts.slice(0, -1).map((x, i) => ({ k: accountAddr(x, s.owner).toLowerCase(), i, r: rank(accountAddr(x, s.owner).toLowerCase()) })).sort((x, y) => x.r === y.r ? x.i - y.i : x.r - y.r).map(x => x.k);
      s.accountOrder = others.filter(k => k !== addr).concat([addr]);
@@ -12806,7 +12793,7 @@ button.paper:active{scale:.96}</style>
    }
    else if (t.command === "changeAccountOrder") { s.accountOrder = parseAccountOrder(t.order); }
    else if (t.command === "updateAccount") { if (a) {
-    if (t.location != null) a.location = t.location === "none" ? "" : t.location;
+    if (t.number != null) a.number = String(t.number).trim();
     if (t.currency) a.currency = String(t.currency).trim().toUpperCase() || "USD";
     const oldAddr = accountAddr(a, s.owner);
     const nid = t.id != null ? String(t.id).trim() : a.id;
@@ -12833,8 +12820,8 @@ button.paper:active{scale:.96}</style>
    else if (t.command === "deposit") { if (a && amt > 0) { a.balance = round2(a.balance + amt); log({ kind: "deposit", amount: amt, to: accountAddr(a, s.owner), note: t.note || ("Deposit · " + accountAddr(a, s.owner)) }); } }
    else if (t.command === "transfer") { const toRaw = String(t.to || "").trim(), to = toRaw ? findAccountIn(s.accounts, t.to, s.owner) : null; if (from && amt > 0 && from.balance >= amt && (!toRaw || (to && to !== from && from.currency === to.currency))) { from.balance = round2(from.balance - amt); if (to) { if (isOwnAccount(to, s.owner)) to.balance = round2(to.balance + amt); log({ kind: "transfer", amount: amt, from: accountAddr(from, s.owner), to: accountAddr(to, s.owner), note: t.note || accountAddr(to, s.owner) }); } else log({ kind: "send", amount: amt, from: accountAddr(from, s.owner), to: "", note: t.note || "Removed" }); } }
    else if (t.command === "pay") { const to = String(t.to || ""), dest = findAccountIn(s.accounts, to, s.owner); if (from && ADDR_RE.test(to) && amt > 0 && from.balance >= amt && (!dest || (dest !== from && dest.currency === from.currency))) { from.balance = round2(from.balance - amt); if (dest && isOwnAccount(dest, s.owner)) dest.balance = round2(dest.balance + amt); log({ kind: "send", amount: amt, from: accountAddr(from, s.owner), to, note: t.note || "" }); } }
-   else if (t.command === "borrow") { if (a && amt > 0 && isOwnAccount(a, s.owner)) { a.balance = round2(a.balance - amt); log({ kind: "borrow", amount: amt, from: accountAddr(a, s.owner), to: String(t.to || ""), note: t.note || "" }); } }
-   else if (t.command === "lend") { if (a && amt > 0 && isOwnAccount(a, s.owner)) { a.balance = round2(a.balance + amt); log({ kind: "lend", amount: amt, from: accountAddr(a, s.owner), to: String(t.to || ""), note: t.note || "" }); } }
+   else if (t.command === "borrow") { const acct = (t.from && findAccountIn(s.accounts, t.from, s.owner)) || a; if (acct && amt > 0 && isOwnAccount(acct, s.owner)) { acct.balance = round2(acct.balance - amt); log({ kind: "borrow", amount: amt, from: accountAddr(acct, s.owner), to: String(t.to || t.name || ""), note: t.note || "" }); } }
+   else if (t.command === "lend") { const acct = (t.to && findAccountIn(s.accounts, t.to, s.owner)) || a; if (acct && amt > 0 && isOwnAccount(acct, s.owner)) { acct.balance = round2(acct.balance + amt); log({ kind: "lend", amount: amt, from: accountAddr(acct, s.owner), to: String(t.name || ""), note: t.note || "" }); } }
    else if (t.command === "billDue") { if (from && amt > 0) log({ kind: "bill", amount: amt, from: accountAddr(from, s.owner), to: String(t.to || ""), note: t.note || "" }); }
    else if (t.command === "incomeExpected") { if (a && amt > 0) log({ kind: "income", amount: amt, to: accountAddr(a, s.owner), note: t.note || "" }); }
    else if (t.command === "request") { if (amt > 0) { const self = s.holder || s.owner || "You"; const fromParty = String(t.from || t.name || "Requester").trim() || "Requester"; const toParty = String(t.to || self).trim() || self; s.requests.push({ id: "r" + (++n.r), from: fromParty, to: toParty, amount: amt, note: t.note || "", status: "pending", createdAt: ts }); } }
@@ -13081,7 +13068,7 @@ button.paper:active{scale:.96}</style>
   if (!grid) return;
   const boxes = orderedAccounts().map(a => {
    const own = isOwnAccount(a), addr = accountAddr(a), ico = accountIcon(a);
-   const tip = addr + (a.location ? " · " + a.location : "") + " · " + a.currency;
+   const tip = addr + " · " + a.currency;
    return '<a class="picto-box' + (own ? "" : " picto-ext") + '" href="#account/' + addr + '" title="' + esc(tip) + '" data-icon="' + ico + '" draggable="false" data-drag-kind="account" data-drag-own="' + (own ? "1" : "0") + '" data-drag-id="' + esc(addr) + '" data-drag-label="' + esc(own ? a.id : addr) + '">' +
     '<span class="picto-ico">' + svgIcon(ico) + '</span>' +
     '<span class="picto-id">' + esc(own ? a.id : accountOwner(a)) + '</span>' +
@@ -13900,7 +13887,7 @@ button.paper:active{scale:.96}</style>
  // ===== Selects + prefill =====
  function accountOptions(selected, list) {
   const accs = list || ownAccounts();
-  return accs.map(a => '<option value="' + esc(accountAddr(a)) + '"' + (getAccount(selected) === a ? " selected" : "") + ">" + esc(accountAddr(a)) + (isOwnAccount(a) ? " · " + formatMoney(a.balance, a.currency) : (a.location ? " · " + a.location : "")) + "</option>").join("");
+  return accs.map(a => '<option value="' + esc(accountAddr(a)) + '"' + (getAccount(selected) === a ? " selected" : "") + ">" + esc(accountAddr(a)) + (isOwnAccount(a) ? " · " + formatMoney(a.balance, a.currency) : "") + "</option>").join("");
  }
  function allAccountOptions(selected) {
   return accountOptions(selected, ownAccounts().concat(externalAccounts()));
@@ -13913,8 +13900,8 @@ button.paper:active{scale:.96}</style>
  const NEW_SLIP_FIELDS = {
   pay: ["amount", "from", "to", "note"],
   transfer: ["amount", "from", "to", "note"],
-  lend: ["amount", "account", "party", "note"],
-  borrow: ["amount", "account", "party", "note"],
+  lend: ["amount", "account", "note"],
+  borrow: ["amount", "account", "note"],
   deposit: ["amount", "account", "note"],
   request: ["amount", "party", "to", "note"]
  };
@@ -13925,7 +13912,7 @@ button.paper:active{scale:.96}</style>
   let html = includeNone ? '<option value="">— None (burn / remove) —</option>' : '<option value="">Select account</option>';
   accs.forEach(a => {
    const addr = accountAddr(a);
-   html += '<option value="' + esc(addr) + '"' + (getAccount(sel) === a ? " selected" : "") + '>' + esc(addr) + (isOwnAccount(a) ? " · " + formatMoney(a.balance, a.currency) : (a.location ? " · " + a.location : "")) + '</option>';
+   html += '<option value="' + esc(addr) + '"' + (getAccount(sel) === a ? " selected" : "") + '>' + esc(addr) + (isOwnAccount(a) ? " · " + formatMoney(a.balance, a.currency) : "") + '</option>';
   });
   return html;
  }
@@ -13942,8 +13929,10 @@ button.paper:active{scale:.96}</style>
   const allowed = NEW_SLIP_FIELDS[cmd];
   $$("#modal-new-slip [data-slip-field]").forEach(el => { el.hidden = !allowed.includes(el.getAttribute("data-slip-field")); });
   const max = $("#slip-max-btn"); if (max) max.hidden = !(cmd === "pay" || cmd === "transfer");
+  const accountLabel = $("#slip-account-label");
+  if (accountLabel) accountLabel.textContent = cmd === "borrow" ? "From" : cmd === "lend" ? "To" : "Account";
   const partyLabel = $("#slip-party-label");
-  if (partyLabel) partyLabel.textContent = cmd === "borrow" ? "Owed to" : cmd === "lend" ? "Lent to" : "From";
+  if (partyLabel) partyLabel.textContent = "From";
   const toSel = $("#slip-to");
   if (toSel && toSel.tagName === "SELECT") {
    const cur = toSel.value || "";
@@ -14097,7 +14086,7 @@ button.paper:active{scale:.96}</style>
    $$(".modal.flip-done").forEach(m => m.classList.remove("flip-done"));
   }
   if (!flipLive && !$("#modal-detail").classList.contains("flip-away")) clearFlipStage();
-  iconPickFor = ""; view = null; $$(".modal.open").forEach(m => m.classList.remove("open", "slip-mode", "rank-mode"));
+  view = null; $$(".modal.open").forEach(m => m.classList.remove("open", "slip-mode", "rank-mode"));
  }
  function clearHash() { routeHash = ""; }
  // Nothing is ever written to the URL: the slips log lives in localStorage and the view lives in memory (routeHash).
@@ -14111,7 +14100,6 @@ button.paper:active{scale:.96}</style>
   let i = list.findIndex(x => x.toLowerCase() === cur);
   if (i < 0) { const acc = getAccount(view.arg); if (acc) i = list.findIndex(x => x.toLowerCase() === accountAddr(acc).toLowerCase()); }
   const next = list[((i < 0 ? 0 : i + dir) + list.length) % list.length];
-  iconPickFor = "";
   if (flipClose) { flipClose.next = next; return; }
   if (flipLive && flipLive.kind === "account") clearFlipStage();
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return openAccountDetail(next);
@@ -14307,13 +14295,7 @@ button.paper:active{scale:.96}</style>
   clearHash();
   append({ command: "createAccount", id, currency: "USD" });
  }
- // ===== Account detail: click icon, owner, or id to edit inline =====
- let iconPickFor = "";
- function iconPickHtml(a) {
-  const cur = accountIcon(a), addr = accountAddr(a);
-  const opt = (loc, ico, label) => '<button type="button" class="icon-opt' + (ico === cur && (loc === "none" ? !a.location : a.location === loc) ? " on" : "") + '" data-action="acct-pick-icon" data-account="' + esc(addr) + '" data-location="' + esc(loc) + '" title="' + esc(label) + '" aria-label="' + esc(label) + '">' + svgIcon(ico) + '<span>' + esc(label) + '</span></button>';
-  return '<div class="icon-pick">' + opt("none", "default", "Default") + ALL_LOCATIONS.map(loc => opt(loc, locationIcon(loc, ""), loc)).join("") + opt("Man", "man", "Man") + opt("Woman", "woman", "Woman") + '</div>';
- }
+ // ===== Account detail: click owner, id, or currency to edit inline =====
  function startInlineEdit(btn, mode) {
   const a = getAccount(btn.getAttribute("data-account"));
   if (!a) return;
@@ -14357,14 +14339,6 @@ button.paper:active{scale:.96}</style>
   input.focus();
   input.select();
  }
- function pickIcon(btn) {
-  const a = getAccount(btn.getAttribute("data-account"));
-  if (!a) return;
-  const loc = btn.getAttribute("data-location");
-  iconPickFor = "";
-  if ((loc === "none" ? "" : loc) !== (a.location || "")) append({ command: "updateAccount", account: accountAddr(a), location: loc });
-  openAccountDetail(accountAddr(a));
- }
  // ===== Detail views =====
  function openAccountDetail(id) {
   const a = getAccount(id);
@@ -14372,13 +14346,14 @@ button.paper:active{scale:.96}</style>
   const addr = accountAddr(a), ico = accountIcon(a), own = isOwnAccount(a);
   const aTot = assetsTotal(a), tot = accountTotal(a);
   $("#detail-title").innerHTML =
-   '<button type="button" class="acct-ico-btn' + (iconPickFor === addr ? " on" : "") + '" data-action="acct-icon" data-account="' + esc(addr) + '" title="' + esc(a.location || "Change icon") + '" aria-label="Change icon">' + svgIcon(ico) + '</button>' +
+   '<span class="acct-ico-btn" title="Account icon">' + svgIcon(ico) + '</span>' +
    '<span class="acct-addr"><button type="button" class="acct-owner-btn" data-action="acct-owner" data-account="' + esc(addr) + '" title="Change owner">' + esc(accountOwner(a)) + '</button><span class="acct-slash">.</span><button type="button" class="acct-name-btn" data-action="acct-rename" data-account="' + esc(addr) + '" title="Rename">' + esc(a.id) + '</button></span>' + homepageLinkHtml(a);
   const cur = a.currency || "USD";
   const curBtn = '<button type="button" class="acct-cur-btn" data-action="acct-currency" data-account="' + esc(addr) + '" aria-label="Change currency">' + esc(cur) + "</button>";
+  const last4 = String(a.number || "").replace(/\D/g, "").slice(-4);
   const heroHtml = own
-   ? '<div class="detail-hero"><span class="k">Balance</span><div class="detail-big">' + formatMoney(tot, cur) + '</div><div class="muted">' + (aTot > 0 ? "Cash " + formatMoney(a.balance, cur) + " · Assets " + formatMoney(aTot, cur) + " · " : "") + curBtn + (a.location ? " · " + esc(a.location) : "") + " · •• " + a.number + "</div></div>"
-   : '<div class="detail-hero"><span class="k">External account</span><div class="muted">' + curBtn + (a.location ? " · " + esc(a.location) : "") + "</div></div>";
+   ? '<div class="detail-hero"><span class="k">Balance</span><div class="detail-big">' + formatMoney(tot, cur) + '</div><div class="muted">' + (aTot > 0 ? "Cash " + formatMoney(a.balance, cur) + " · Assets " + formatMoney(aTot, cur) + " · " : "") + curBtn + (last4 ? " · •• " + esc(last4) : "") + "</div></div>"
+   : '<div class="detail-hero"><span class="k">External account</span><div class="muted">' + curBtn + "</div></div>";
   const hasAssetTag = (a.tags || []).some(t => t.toLowerCase() === "physicalassetaccount");
   const tags = a.tags || [];
   const tagsHtml = '<div class="tag-row"><span class="k">Tags</span><div class="tag-list">' +
@@ -14393,7 +14368,7 @@ button.paper:active{scale:.96}</style>
   const actionsHtml = own
    ? '<div class="detail-actions"><button type="button" class="btn small" data-action="new-slip" data-account="' + esc(addr) + '">New</button><button type="button" class="btn small" data-action="view-account-slips" data-account="' + esc(addr) + '">View slips</button><button class="btn ghost small" data-action="close-account" data-account="' + esc(addr) + '">Close account</button></div>'
    : '<div class="detail-actions"><a class="btn small" href="#send?to=' + enc(addr) + '">Pay</a><button type="button" class="btn small" data-action="view-account-slips" data-account="' + esc(addr) + '">View slips</button><button class="btn ghost small" data-action="close-account" data-account="' + esc(addr) + '">Close account</button></div>';
-  $("#detail-body").innerHTML = (iconPickFor === addr ? iconPickHtml(a) : "") + heroHtml + tagsHtml + assetsHtml + actionsHtml +
+  $("#detail-body").innerHTML = heroHtml + tagsHtml + assetsHtml + actionsHtml +
    '<div class="slide-close" id="slide-close" data-account="' + esc(addr) + '" hidden><span class="slide-fill"></span><span class="slide-label">Slide to confirm</span><span class="slide-thumb">→</span></div>';
   const reopen = view && view.path === "account";
   openModal("detail", null, { path: "account", arg: addr, key: "account" });
@@ -14504,9 +14479,8 @@ button.paper:active{scale:.96}</style>
    if (cmd === "borrow" || cmd === "lend") {
     const acc = getAccount(val("slip-account"));
     if (!acc || !isOwnAccount(acc)) return;
-    const tx = { command: cmd, account: accountAddr(acc), amount };
-    const party = val("slip-party").trim();
-    if (party) tx.to = party;
+    const tx = { command: cmd, amount };
+    if (cmd === "borrow") tx.from = accountAddr(acc); else tx.to = accountAddr(acc);
     if (note) tx.note = note;
     append(tx);
     return closeAndClear();
@@ -14626,7 +14600,7 @@ button.paper:active{scale:.96}</style>
    (detail ? '<p class="muted" style="font-size:13px;margin:0 0 12px">' + esc(detail) + "</p>" : "") +
    (showExample
     ? '<p class="muted" style="font-size:12.5px;margin:0 0 6px">A slips file is plain text with blocks separated by blank lines, each starting with <code>command</code>:</p>' +
-      '<pre style="font-size:12px;line-height:1.45;background:var(--surface-2);padding:10px 12px;border-radius:10px;margin:0 0 14px;font-family:var(--mono);overflow:auto">command createFile\ndate 12/20/26 5:27am Hawaii\nowner breckyunits\n\ncommand createAccount\nid checking\ncurrency USD\nlocation Money of a People</pre>'
+      '<pre style="font-size:12px;line-height:1.45;background:var(--surface-2);padding:10px 12px;border-radius:10px;margin:0 0 14px;font-family:var(--mono);overflow:auto">command createFile\ndate 12/20/26 5:27am Hawaii\nowner breckyunits\n\ncommand createAccount\nid bankofhawaii.checking\ncurrency USD</pre>'
     : "") +
    '<div class="detail-actions"><button class="btn small" data-action="close">Close</button></div>';
   openModal("detail");
@@ -14759,7 +14733,7 @@ button.paper:active{scale:.96}</style>
    if (!ID_RE.test(id) || ownIds.has(idl)) return;
    ownIds.add(idl);
    const ts = slipTs(t);
-   synth.push({ command: "createAccount", time: formatHumanTime((ts || Date.now()) - 60000), id, currency: "USD", location: "" });
+   synth.push({ command: "createAccount", time: formatHumanTime((ts || Date.now()) - 60000), id, currency: "USD" });
   }));
   return { merged: sortSlipsChrono(base.concat(synth, added)), added: synth.length + added.length };
  }
@@ -15509,8 +15483,8 @@ button.paper:active{scale:.96}</style>
   if (p === "transfer") return openNewSlip("transfer", { command: "transfer", from: r.params.from, account: r.params.account, to: r.params.to, amount: r.params.amount, note: r.params.note });
   if (p === "send") return openNewSlip("pay", { command: "pay", from: r.params.from, account: r.params.account, to: r.params.to, amount: r.params.amount, note: r.params.note });
   if (p === "deposit") return openNewSlip("deposit", { command: "deposit", account: r.params.account, amount: r.params.amount, note: r.params.note });
-  if (p === "debt" || p === "borrow") return openNewSlip("borrow", { command: "borrow", account: r.params.account, party: r.params.to || r.params.party, amount: r.params.amount, note: r.params.note });
-  if (p === "lend") return openNewSlip("lend", { command: "lend", account: r.params.account, party: r.params.to || r.params.party, amount: r.params.amount, note: r.params.note });
+  if (p === "debt" || p === "borrow") return openNewSlip("borrow", { command: "borrow", account: r.params.account || r.params.from, amount: r.params.amount, note: r.params.note });
+  if (p === "lend") return openNewSlip("lend", { command: "lend", account: r.params.account || r.params.to, amount: r.params.amount, note: r.params.note });
   if (p === "account" && r.arg) return openAccountDetail(r.arg);
   if (p === "history") return openHistory();
   if (p === "shortcuts") return openShortcuts();
@@ -15534,7 +15508,8 @@ button.paper:active{scale:.96}</style>
    const note = val("slip-note").trim(); if (note) o.note = note;
    if (cmd === "pay" || cmd === "transfer") { o.from = val("slip-from"); o.to = val("slip-to").trim(); }
    else if (cmd === "deposit") o.account = val("slip-account");
-   else if (cmd === "borrow" || cmd === "lend") { o.account = val("slip-account"); const p = val("slip-party").trim(); if (p) o.to = p; }
+   else if (cmd === "borrow") o.from = val("slip-account");
+   else if (cmd === "lend") o.to = val("slip-account");
    else if (cmd === "request") { o.from = val("slip-party").trim(); o.to = val("slip-to").trim(); }
    return [o];
   }
@@ -15561,7 +15536,8 @@ button.paper:active{scale:.96}</style>
     setVal("slip-command", cmd); setVal("slip-amount", first.amount != null ? first.amount : ""); setVal("slip-note", first.note || "");
     if (cmd === "pay" || cmd === "transfer") { setSlipSelect("slip-from", first.from || ""); setSlipSelect("slip-to", first.to || ""); }
     else if (cmd === "deposit") setSlipSelect("slip-account", first.account || "");
-    else if (cmd === "borrow" || cmd === "lend") { setSlipSelect("slip-account", first.account || ""); setSlipSelect("slip-party", first.to || ""); }
+    else if (cmd === "borrow") setSlipSelect("slip-account", first.from || first.account || "");
+    else if (cmd === "lend") setSlipSelect("slip-account", first.to || first.account || "");
     else if (cmd === "request") { setSlipSelect("slip-party", first.from || first.name || ""); setSlipSelect("slip-to", first.to || ""); }
    }
    syncNewSlipFields(val("slip-command") || "pay");
@@ -15700,8 +15676,6 @@ button.paper:active{scale:.96}</style>
    if (action === "acct-rename") { e.preventDefault(); return startInlineEdit(el, "id"); }
    if (action === "acct-owner") { e.preventDefault(); return startInlineEdit(el, "owner"); }
    if (action === "acct-currency") { e.preventDefault(); return startInlineEdit(el, "currency"); }
-   if (action === "acct-icon") { e.preventDefault(); const ad = el.getAttribute("data-account"); iconPickFor = iconPickFor === ad ? "" : ad; return openAccountDetail(ad); }
-   if (action === "acct-pick-icon") { e.preventDefault(); return pickIcon(el); }
    if (action === "add-link") { e.preventDefault(); const from = el.getAttribute("data-account"), to = val("link-target"); if (!from || !to) return; append({ command: "addLink", from, to }); openAccountDetail(from); return; }
    if (action === "remove-tag") { e.preventDefault(); const ad = el.getAttribute("data-account"), tag = el.getAttribute("data-tag"); append({ command: "removeTag", account: ad, tag }); openAccountDetail(ad); return; }
    if (action === "start-add-tag") { e.preventDefault(); return startAddTag(); }

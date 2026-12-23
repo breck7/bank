@@ -1,8 +1,8 @@
 import slips.parsers
 permalink index.html
 buildHtml
-title Slips — your friendly virtual bank
-description Slips is a front-end-only bank. Open unlimited accounts in any currency and location, link accounts across networks, transfer and send money in multi-hop routes, track assets, and approve money requests. Everything is stored in the URL.
+title Slips - organized finances. Works offline.
+description Slips is an open source system for all your finances that doesn't require a computer.
 canonicalUrl https://slips.breck.lol/
 openGraphImage https://slips.breck.lol/og.png
 editUrl https://github.com/breck7/slips/blob/main/readme.scroll

@@ -42,6 +42,8 @@ Some accounts may use only chained hashes for verification.
 
 ...
 
+Slips is also a language, a dialect of Scroll, defined in Parsers.
+
 Parsing of the files is defined by a collection of parsers in a file called "slips.parsers".
 
 ...

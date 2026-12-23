@@ -13,7 +13,7 @@ metaTags
 inlineJs businesses.js
 importer.scroll
 
-// Account ids are arbitrary full names; no prefix.
+// Account ids are arbitrary full names.
 // ===== Demo slips file =====
 // The demo bank is built by replaying demoSlipsFile.scroll (a plain slips file, same format
 // as a downloaded slips.scroll), then any slips in the URL. It is inlined below at build time.
@@ -95,7 +95,7 @@ css
  .range-pills{display:inline-flex;gap:3px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:2px}
  .range-pills button{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--muted);padding:2px 9px;border-radius:999px;transition:background .12s,color .12s}
  .range-pills button.on{background:var(--ink);color:#fff}
- #modal-new-slip .range-pills{display:flex;flex-wrap:wrap;width:max-content;max-width:100%} [data-slip-field][hidden],.amount-max[hidden]{display:none}
+ #modal-new-slip .range-pills{display:flex;flex-wrap:wrap;width:max-content;max-width:100%} [data-slip-field][hidden],.amount-max[hidden],#slip-other-row[hidden]{display:none} #slip-other-row{margin-top:4px}
  .cal-scene{perspective:900px;perspective-origin:50% 30%;overflow:visible;padding:4px 6px 10px}
  .cal-board{position:relative;transform-style:preserve-3d;transform:rotateX(24deg);background:linear-gradient(160deg,rgba(255,255,255,.46),rgba(225,240,238,.22) 55%,rgba(205,228,224,.30));border:1.5px solid rgba(120,170,160,.45);border-bottom:5px solid rgba(94,150,138,.5);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 0 rgba(255,255,255,.35),0 22px 34px -18px rgba(19,50,44,.42),0 6px 12px -8px rgba(19,50,44,.25);padding:6px 8px 8px;overflow:visible;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
  .cal-board::before{content:"";position:absolute;inset:0;border-radius:12px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.12) 28%,rgba(255,255,255,0) 42%,rgba(255,255,255,.22) 62%,rgba(255,255,255,0) 78%)}
@@ -520,7 +520,7 @@ css
  @keyframes pop{from{transform:translateY(10px) scale(.98);opacity:0}to{transform:none;opacity:1}}
  .modal-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line);background:var(--surface)}
  .modal-head h3{font-size:15.5px;font-weight:700}
- .modal-head h3{display:flex;align-items:center;gap:6px;min-width:0}
+ .modal-head h3{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
  .icon-btn{margin-left:auto;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--surface-2);font-size:17px;line-height:1;display:grid;place-items:center}
  .modal-body{display:grid;gap:12px;padding:16px 18px}
  .modal-body form{display:grid;gap:12px}
@@ -679,13 +679,6 @@ css
  .detail-item .di-name{font-family:var(--mono);font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .detail-item .di-meta{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
  .detail-item .di-tag{margin-left:auto;font-size:10.5px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:1px 7px;white-space:nowrap}
- .detail-item .di-del{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:var(--muted);font-size:14px;flex:none}
- .detail-item .di-del:hover{background:var(--surface);color:var(--ink)}
- .detail-inline{display:flex;gap:6px;align-items:center}
- .detail-inline input,.detail-inline select{min-width:0;flex:1;padding:6px 9px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface-2);font-size:12.5px}
- .detail-inline input[type=number]{max-width:110px}
- .tag-row{display:flex;align-items:center;gap:8px}
- .tag-row .k{flex:none}
  .tag-list{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
 
 css
@@ -700,6 +693,7 @@ css
  /* ===== detail views inside modal ===== */
  .detail-hero .detail-big{font-family:var(--serif);font-size:36px;line-height:1;letter-spacing:-.03em;margin:6px 0}
  .detail-actions{display:flex;gap:8px;flex-wrap:wrap}
+ .detail-actions .btn svg{width:16px;height:16px;display:block}
  .pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-dark)}
  .list-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
  .list-item-main{min-width:0;flex:1}
@@ -1018,23 +1012,39 @@ div
       type button
       data-slip-command pay
       class on
-     button Transfer
-      type button
-      data-slip-command transfer
-     button Lend
-      type button
-      data-slip-command lend
-     button Borrow
-      type button
-      data-slip-command borrow
      button Deposit
       type button
       data-slip-command deposit
+     button Transfer
+      type button
+      data-slip-command transfer
      button Request
       type button
       data-slip-command request
+     button Borrow
+      type button
+      data-slip-command borrow
+     button Lend
+      type button
+      data-slip-command lend
+     button Other
+      type button
+      id slip-other-btn
+      data-slip-other other
+    div
+     addClass range-pills
+     id slip-other-row
+     role group
+     aria-label More slip types
+     button Add asset
+      type button
+      data-slip-command addAsset
+     button Remove asset
+      type button
+      data-slip-command removeAsset
     div
      addClass field
+     data-slip-field amount
      div
       addClass amount-label
       label Amount
@@ -1067,6 +1077,28 @@ div
       for slip-account
      select
       id slip-account
+    div
+     addClass field
+     data-slip-field asset
+     label Asset ID
+      for slip-asset
+     input
+      id slip-asset
+      type text
+      autocomplete off
+      spellcheck false
+      placeholder e.g. house.wahiawa
+    div
+     addClass field
+     data-slip-field value
+     label Value
+      for slip-asset-value
+     input
+      id slip-asset-value
+      type number
+      min 0
+      step 0.01
+      placeholder 0.00
     div
      addClass field
      data-slip-field to
@@ -1243,10 +1275,23 @@ script
   const initials = name => String(name || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
   const isFiat = c => c === "USD" || c === "Cash";
   const trimNum = (n, d) => (Number(n) || 0).toLocaleString("en-US", { maximumFractionDigits: d });
+  const CURRENCY_SYMBOLS = { BTC: "₿" };
   function formatMoney(amount, currency) {
-   const c = currency || "USD", n = Number(amount) || 0;
-   if (isFiat(c)) return (n < 0 ? "-" : "") + "$" + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-   return trimNum(n, c === "USDC" ? 6 : 8) + " " + c;
+   const raw = String(currency || "USD").trim();
+   const c = raw.toUpperCase(), n = Number(amount) || 0;
+   if (CURRENCY_SYMBOLS[raw] || CURRENCY_SYMBOLS[c]) {
+    const sym = CURRENCY_SYMBOLS[raw] || CURRENCY_SYMBOLS[c];
+    return (n < 0 ? "-" : "") + sym + trimNum(Math.abs(n), c === "BTC" ? 8 : 2);
+   }
+   if (isFiat(raw) || isFiat(c)) return (n < 0 ? "-" : "") + "$" + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+   if (/^[A-Z]{3}$/.test(c)) {
+    try {
+     const nf = new Intl.NumberFormat("en-US", { style: "currency", currency: c, currencyDisplay: "narrowSymbol" });
+     const sym = (nf.formatToParts(1).find(p => p.type === "currency") || {}).value || "";
+     if (sym && sym !== c && !/^[A-Za-z]+$/.test(sym)) return nf.format(n);
+    } catch (e) {}
+   }
+   return trimNum(n, c === "USDC" ? 6 : 8) + " " + raw;
   }
   // ===== Muted monochrome SVG pictograph library (24 locations + UI) =====
   // Account icons come from the account location/type for every account, own or other.
@@ -1286,6 +1331,8 @@ script
    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
    file: '<path d="M6 3h8l4 4v14H6V3z"/><path d="M14 3v4h4M9 12h6M9 16h4"/>',
    pencil: '<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/>',
+   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+   trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
    report: '<path d="M6 3h8l4 4v14H6V3z"/><path d="M14 3v4h4M9 12h6M9 16h6M9 19.5h4"/>',
    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.8.8c0 1.5-2.3 2-2.3 3.2"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/>',
    request: '<path d="M18 10a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6z"/><path d="M10 19a2 2 0 0 0 4 0"/>',
@@ -1426,7 +1473,7 @@ script
   const slipFieldName = k => k === "time" ? "date" : k;
   // requests can name their counterparty with "name"; show it where "from" goes.
   const slipOrderKeys = t => t.command === "request" && t.name && !t.from && !t.to ? SLIP_FIELD_ORDER.map(k => k === "from" ? "name" : k) : SLIP_FIELD_ORDER;
-  const serializeTx = t => { const O = slipOrderKeys(t); return O.concat(Object.keys(t).filter(k => !SLIP_FIELD_ORDER.includes(k) && k !== "date" && !O.includes(k))).filter((k, i, arr) => arr.indexOf(k) === i && t[k] !== undefined && t[k] !== null && t[k] !== "").map(k => slipFieldName(k) + " " + txValue(t[k]).replace(/[\r\n]+/g, " ")).join("\n"); };
+  const serializeTx = t => { const O = slipOrderKeys(t), keepEmpty = k => t.command === "updateAccount" && (k === "number" || k === "icon" || k === "url"); return O.concat(Object.keys(t).filter(k => !SLIP_FIELD_ORDER.includes(k) && k !== "date" && !O.includes(k))).filter((k, i, arr) => arr.indexOf(k) === i && t[k] !== undefined && t[k] !== null && (t[k] !== "" || keepEmpty(k))).map(k => slipFieldName(k) + " " + txValue(t[k]).replace(/[\r\n]+/g, " ")).join("\n"); };
   const txValue = v => typeof v === "number" ? v.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: 20 }) : String(v);
   const logToText = txs => txs.map(serializeTx).join("\n\n") + "\n";
   function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
@@ -1687,7 +1734,7 @@ script
    return new Patch(txs.map(t => {
     const row = [t.command], sec = Math.round(parseTime(t.time, 0) / 1000);
     if (sec !== prev) { row.push("at", String(sec)); prev = sec; }
-    Object.keys(t).forEach(k => { const v = t[k]; if (k !== "command" && k !== "time" && v !== undefined && v !== null && v !== "") row.push(k, txValue(v)); });
+    Object.keys(t).forEach(k => { const v = t[k], keepEmpty = t.command === "updateAccount" && (k === "number" || k === "icon" || k === "url"); if (k !== "command" && k !== "time" && v !== undefined && v !== null && (v !== "" || keepEmpty)) row.push(k, txValue(v)); });
     return row;
    })).uriEncodedString;
   }
@@ -1909,7 +1956,7 @@ script
    calSlideDir = 0;
    renderChart();
   }
-  // "View slips" on an account: close the account modal, filter the calendar to that account, and zoom to fit all its slips.
+  // "See slips" on an account: close the account modal, filter the calendar to that account, and zoom to fit all its slips.
   function showAccountSlips(addr) {
    const q = String(addr || "").trim();
    if (!q) return;
@@ -2629,20 +2676,26 @@ script
    return accs.map(a => '<option value="' + esc(accountAddr(a)) + '"' + (getAccount(selected) === a ? " selected" : "") + ">" + esc(accountAddr(a)) + " · " + formatMoney(a.balance, a.currency) + "</option>").join("");
   }
   const setVal = (id, v) => { const el = document.getElementById(id); if (el && v != null && v !== "") el.value = v; };
-  const NEW_SLIP_COMMANDS = ["pay", "transfer", "lend", "borrow", "deposit", "request"];
+  const NEW_SLIP_COMMANDS = ["pay", "deposit", "transfer", "request", "borrow", "lend", "addAsset", "removeAsset"];
+  const OTHER_SLIP_COMMANDS = ["addAsset", "removeAsset"];
   const NEW_SLIP_FIELDS = {
    pay: ["amount", "from", "to", "note"],
    transfer: ["amount", "from", "to", "note"],
    lend: ["amount", "account", "note"],
    borrow: ["amount", "account", "note"],
    deposit: ["amount", "account", "note"],
-   request: ["amount", "party", "to", "note"]
+   request: ["amount", "party", "to", "note"],
+   addAsset: ["account", "asset", "value"],
+   removeAsset: ["account", "asset"]
   };
-  const NEW_SLIP_LABELS = { pay: "Pay", transfer: "Transfer", lend: "Lend", borrow: "Borrow", deposit: "Deposit", request: "Request" };
+  const NEW_SLIP_LABELS = { pay: "Pay", transfer: "Transfer", lend: "Lend", borrow: "Borrow", deposit: "Deposit", request: "Request", addAsset: "Add asset", removeAsset: "Remove asset" };
   function syncNewSlipFields(cmd) {
    if (!NEW_SLIP_FIELDS[cmd]) cmd = "pay";
    const cmdInput = $("#slip-command"); if (cmdInput) cmdInput.value = cmd;
+   const isOther = OTHER_SLIP_COMMANDS.includes(cmd);
    $$("#modal-new-slip [data-slip-command]").forEach(b => b.classList.toggle("on", b.getAttribute("data-slip-command") === cmd));
+   const otherBtn = $("#slip-other-btn"); if (otherBtn) otherBtn.classList.toggle("on", isOther);
+   const otherRow = $("#slip-other-row"); if (otherRow) otherRow.hidden = !isOther;
    const allowed = NEW_SLIP_FIELDS[cmd];
    $$("#modal-new-slip [data-slip-field]").forEach(el => { el.hidden = !allowed.includes(el.getAttribute("data-slip-field")); });
    const max = $("#slip-max-btn"); if (max) max.hidden = !(cmd === "pay" || cmd === "transfer");
@@ -2691,6 +2744,7 @@ script
     $("#slip-from").innerHTML = accountOptions(opts.from || (my[0] && accountAddr(my[0])), my);
     $("#slip-account").innerHTML = accountOptions(opts.account || opts.from || (my[0] && accountAddr(my[0])), my);
     setVal("slip-to", opts.to); setVal("slip-party", opts.party);
+    setVal("slip-asset", opts.asset); setVal("slip-asset-value", opts.value);
     setVal("slip-amount", opts.amount); setVal("slip-note", opts.note);
     syncNewSlipFields(cmd);
     updateNewSlipRoute();
@@ -2940,7 +2994,7 @@ script
   // Param names per view. Values equal to the view's defaults are left out of the URL.
   const FIELDS = {
    "name": { name: "name-input" },
-   "new-slip": { command: "slip-command", amount: "slip-amount", from: "slip-from", account: "slip-account", to: "slip-to", party: "slip-party", note: "slip-note" },
+   "new-slip": { command: "slip-command", amount: "slip-amount", from: "slip-from", account: "slip-account", asset: "slip-asset", value: "slip-asset-value", to: "slip-to", party: "slip-party", note: "slip-note" },
   };
   let view = null, viewDefaults = {};
   const snapshot = key => { const out = {}, f = FIELDS[key] || {}; Object.keys(f).forEach(k => { out[k] = val(f[k]); }); return out; };
@@ -3054,32 +3108,62 @@ script
    if (!a) return;
    const addr = accountAddr(a), ico = accountIcon(a);
    const aTot = assetsTotal(a), tot = accountTotal(a);
-   $("#detail-title").innerHTML =
-    '<span class="acct-ico-btn" title="Account icon">' + svgIcon(ico) + '</span>' +
-    '<span class="acct-addr"><button type="button" class="acct-name-btn" data-action="acct-rename" data-account="' + esc(addr) + '" title="Rename">' + esc(a.id) + '</button></span>' + homepageLinkHtml(a);
-   const cur = a.currency || "USD";
-   const curBtn = '<button type="button" class="acct-cur-btn" data-action="acct-currency" data-account="' + esc(addr) + '" aria-label="Change currency">' + esc(cur) + "</button>";
-   const last4 = String(a.number || "").replace(/\D/g, "").slice(-4);
-   const heroHtml = '<div class="detail-hero"><span class="k">Balance</span><div class="detail-big">' + formatMoney(tot, cur) + '</div><div class="muted">' + (aTot > 0 ? "Cash " + formatMoney(a.balance, cur) + " · Assets " + formatMoney(aTot, cur) + " · " : "") + curBtn + (last4 ? " · •• " + esc(last4) : "") + "</div></div>";
-   const hasAssetTag = (a.tags || []).some(t => t.toLowerCase() === "physicalassetaccount");
    const tags = a.tags || [];
-   const tagsHtml = '<div class="tag-row"><span class="k">Tags</span><div class="tag-list">' +
+   const tagsHtml = '<span class="tag-list">' +
     tags.map(tg => '<span class="tag-pill">' + esc(tg) + '<button type="button" data-action="remove-tag" data-account="' + esc(addr) + '" data-tag="' + esc(tg) + '" title="Remove tag" aria-label="Remove tag">×</button></span>').join("") +
     '<button type="button" class="tag-plus" id="tag-plus-btn" data-action="start-add-tag" title="Add tag" aria-label="Add tag">+</button>' +
-    '<form class="tag-add-form" id="tag-add-form" data-form="add-tag" data-account="' + esc(addr) + '" hidden><input class="tag-add" data-id-pattern="nospace" id="tag-input" type="text" placeholder="tag" aria-label="Add tag" list="tag-suggestions" autocomplete="off" spellcheck="false"><datalist id="tag-suggestions"><option value="physicalAssetAccount"></datalist></form></div></div>';
-   const assetsHtml = hasAssetTag ? '<div class="detail-sec"><div class="detail-sec-head"><span class="k">Assets</span></div>' +
-    (a.assets && a.assets.length ? '<div class="detail-list">' + a.assets.map(as =>
-     '<div class="detail-item"><span class="di-name">' + esc(as.id) + '</span><span class="di-meta">' + esc(formatMoney(as.value, a.currency)) + '</span><button type="button" class="di-del" data-action="remove-asset" data-account="' + esc(addr) + '" data-asset="' + esc(as.id) + '" title="Remove asset" aria-label="Remove asset">×</button></div>'
-    ).join("") + '</div>' : "") +
-    '<form class="detail-inline" data-form="add-asset" data-account="' + esc(addr) + '"><input id="asset-id" data-id-pattern="nospace" type="text" placeholder="breck.lol" aria-label="Asset ID"><input id="asset-value" type="number" min="0" step="0.01" placeholder="Value" aria-label="Asset value"><button type="submit" class="btn small">+ Add</button></form></div>' : "";
-   const actionsHtml = '<div class="detail-actions"><button type="button" class="btn small" data-action="new-slip" data-account="' + esc(addr) + '">New</button><button type="button" class="btn small" data-action="view-account-slips" data-account="' + esc(addr) + '">View slips</button><button class="btn ghost small" data-action="close-account" data-account="' + esc(addr) + '">Close account</button></div>';
-   $("#detail-body").innerHTML = heroHtml + tagsHtml + assetsHtml + actionsHtml +
+    '<form class="tag-add-form" id="tag-add-form" data-form="add-tag" data-account="' + esc(addr) + '" hidden><input class="tag-add" data-id-pattern="nospace" id="tag-input" type="text" placeholder="tag" aria-label="Add tag" list="tag-suggestions" autocomplete="off" spellcheck="false"><datalist id="tag-suggestions"><option value="physicalAssetAccount"></datalist></form></span>';
+   $("#detail-title").innerHTML =
+    '<span class="acct-ico-btn" title="Account icon">' + svgIcon(ico) + '</span>' +
+    '<span class="acct-addr"><button type="button" class="acct-name-btn" data-action="acct-rename" data-account="' + esc(addr) + '" title="Rename">' + esc(a.id) + '</button></span>' + homepageLinkHtml(a) + tagsHtml;
+   const cur = a.currency || "USD";
+   const last4 = String(a.number || "").replace(/\D/g, "").slice(-4);
+   const heroBits = [];
+   if (aTot > 0) heroBits.push("Cash " + formatMoney(a.balance, cur) + " · Assets " + formatMoney(aTot, cur));
+   if (last4) heroBits.push("•• " + esc(last4));
+   const heroHtml = '<div class="detail-hero"><div class="detail-big">' + formatMoney(tot, cur) + '</div>' + (heroBits.length ? '<div class="muted">' + heroBits.join(" · ") + "</div>" : "") + '</div>';
+   const hasAssetTag = (a.tags || []).some(t => t.toLowerCase() === "physicalassetaccount");
+   const assetsHtml = hasAssetTag && a.assets && a.assets.length ? '<div class="detail-sec"><div class="detail-sec-head"><span class="k">Assets</span></div>' +
+    '<div class="detail-list">' + a.assets.map(as =>
+     '<div class="detail-item"><span class="di-name">' + esc(as.id) + '</span><span class="di-meta">' + esc(formatMoney(as.value, a.currency)) + '</span></div>'
+    ).join("") + '</div></div>' : "";
+   const actionsHtml = '<div class="detail-actions"><button type="button" class="btn small" data-action="new-slip" data-account="' + esc(addr) + '" title="New transaction" aria-label="New transaction">' + svgIcon("plus") + '</button><button type="button" class="btn ghost small" data-action="view-account-slips" data-account="' + esc(addr) + '" title="See slips" aria-label="See slips">' + svgIcon("calendar") + '</button><button type="button" class="btn ghost small" data-action="view-account-file" data-account="' + esc(addr) + '" title="See file" aria-label="See file">' + svgIcon("file") + '</button><button type="button" class="btn ghost small" data-action="edit-account" data-account="' + esc(addr) + '" title="Edit account" aria-label="Edit account">' + svgIcon("pencil") + '</button><button type="button" class="btn ghost small" data-action="close-account" data-account="' + esc(addr) + '" title="Close account" aria-label="Close account">' + svgIcon("trash") + '</button></div>';
+   $("#detail-body").innerHTML = heroHtml + assetsHtml + actionsHtml +
     '<div class="slide-close" id="slide-close" data-account="' + esc(addr) + '" hidden><span class="slide-fill"></span><span class="slide-label">Slide to confirm</span><span class="slide-thumb">→</span></div>';
    const reopen = view && view.path === "account";
    openModal("detail", null, { path: "account", arg: addr, key: "account" });
    if (reopen && flipLive && flipLive.kind === "account") { flipLive.el.appendChild(flipLive.face); if (!flipLive.started) startFlipLive(); }
    else if (!reopen || forceAccountFlip) runFlipOpen("account");
    liftTile(addr);
+  }
+  function openAccountEdit(addr) {
+   const a = getAccount(addr);
+   if (!a) return;
+   const rows = [
+    ["id", a.id],
+    ["currency", a.currency || "USD"],
+    ["number", a.number || ""],
+    ["icon", a.icon || ""],
+    ["url", a.url || ""]
+   ].map(([k, v]) => k + " " + v).join("\n");
+   $("#detail-body").innerHTML = '<div class="account-edit"><textarea id="account-edit-text" class="raw-tx" spellcheck="false" style="min-height:160px" aria-label="Account fields">' + esc(rows) + '</textarea><p id="account-edit-error" class="raw-err"></p><div class="detail-actions"><button type="button" class="btn primary small" data-action="account-edit-save" data-account="' + esc(addr) + '">Save</button><button type="button" class="btn ghost small" data-action="account-edit-cancel" data-account="' + esc(addr) + '">Cancel</button></div></div>';
+   const ta = $("#account-edit-text");
+   if (ta) ta.focus();
+  }
+  function saveAccountEdit(addr) {
+   const a = getAccount(addr), ta = $("#account-edit-text"), err = $("#account-edit-error");
+   if (!a || !ta) return;
+   if (err) err.textContent = "";
+   const t = parseBlock(ta.value), changes = {};
+   ["id", "currency", "number", "icon", "url"].forEach(k => { if (Object.prototype.hasOwnProperty.call(t, k)) changes[k] = String(t[k] == null ? "" : t[k]).trim(); });
+   const nid = changes.id != null ? changes.id : a.id;
+   if (!ID_RE.test(nid)) { if (err) err.textContent = "Account id can be a single name or dot-separated parts."; return; }
+   if (state.accounts.some(x => x !== a && x.id.toLowerCase() === nid.toLowerCase())) { if (err) err.textContent = "That account id is already in use."; return; }
+   const cur = (changes.currency != null ? changes.currency : (a.currency || "USD")).toUpperCase();
+   if (!/^[A-Za-z0-9]{2,12}$/.test(cur)) { if (err) err.textContent = "Currency should be 2–12 letters or numbers."; return; }
+   append({ command: "updateAccount", account: accountAddr(a), id: nid, currency: cur, number: changes.number != null ? changes.number : (a.number || ""), icon: changes.icon != null ? changes.icon : (a.icon || ""), url: changes.url != null ? changes.url : (a.url || "") });
+   const fresh = getAccount(nid) || getAccount(addr) || a;
+   openAccountDetail(accountAddr(fresh));
   }
   function addTagTo(addr, raw) {
    const a = getAccount(addr), tag = String(raw || "").trim();
@@ -3127,16 +3211,6 @@ script
   const val = id => { const el = document.getElementById(id); return el ? el.value : ""; };
   function handleForm(name, form, dry) {
    if (dry) rawCapture = [];
-   if (name === "add-asset") {
-    const addr = form.getAttribute("data-account"), a = getAccount(addr);
-    const id = val("asset-id").trim(), value = round2(parseFloat(val("asset-value")));
-    if (!a) return;
-    if (!id || /\s/.test(id)) return;
-    if (!(value >= 0) || val("asset-value").trim() === "") return;
-    append({ command: "addAsset", account: accountAddr(a), id, value });
-    openAccountDetail(accountAddr(a));
-    return;
-   }
    if (name === "add-tag") return addTagTo(form.getAttribute("data-account"), val("tag-input"));
    if (name === "name") {
     const nm = val("name-input").trim();
@@ -3147,6 +3221,20 @@ script
    if (name === "new-slip") {
     const cmd = val("slip-command") || "pay";
     const amount = round2(parseFloat(val("slip-amount"))), note = val("slip-note").trim();
+    if (cmd === "addAsset") {
+     const acc = getAccount(val("slip-account"));
+     const assetId = val("slip-asset").trim(), rawVal = val("slip-asset-value").trim(), value = round2(parseFloat(rawVal));
+     if (!acc || !assetId || /\s/.test(assetId) || rawVal === "" || !(value >= 0)) return;
+     append({ command: "addAsset", account: accountAddr(acc), id: assetId, value });
+     return closeAndClear();
+    }
+    if (cmd === "removeAsset") {
+     const acc = getAccount(val("slip-account"));
+     const assetId = val("slip-asset").trim();
+     if (!acc || !assetId) return;
+     append({ command: "removeAsset", account: accountAddr(acc), id: assetId });
+     return closeAndClear();
+    }
     if (!(amount > 0)) return;
     if (cmd === "pay" || cmd === "transfer") {
      const from = getAccount(val("slip-from"));
@@ -3252,6 +3340,7 @@ script
   const setHistoryEditable = on => { try { if (on) localStorage.setItem(EDIT_KEY,"1"); else localStorage.removeItem(EDIT_KEY); } catch (e) {} };
   let historyNewestFirst = true;
   let historyQuery = "";
+  let historyAccount = "";
   let historyFocus = -1;
   let historyTimer = null;
   function showHistoryError(msg) {
@@ -3445,15 +3534,23 @@ script
    file.text().then(text => importSlipsText(text, name)).catch(() => showImportErrorModal("Could not read " + name + ".", "", false));
   }
   function historyLogParts(editable) {
-   const displayLog = historyNewestFirst ? fullLog().slice().reverse() : fullLog();
+   const allLog = fullLog();
+   const target = historyAccount ? getAccount(historyAccount) : null;
+   const accountLog = target ? allLog.filter(t => {
+    const refs = [t.account, t.from, t.to];
+    if (t.command === "createAccount" || t.command === "updateAccount") refs.push(t.id);
+    return refs.some(ref => typeof ref === "string" && ref.trim() && findAccountIn(state.accounts, ref) === target);
+   }) : allLog;
+   const displayLog = historyNewestFirst ? accountLog.slice().reverse() : accountLog;
    const terms = historyQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
    const shown = terms.length ? displayLog.filter(t => { const text = serializeTx(t).toLowerCase(); return terms.every(term => text.includes(term)); }) : displayLog;
    const box = "height:50vh;max-height:50vh;overflow:auto;font-size:12px;line-height:1.45;white-space:pre-wrap;background:var(--surface-2);padding:12px;border-radius:11px;margin:12px 0;width:100%;box-sizing:border-box;font-family:var(--mono)";
-   const count = (terms.length ? shown.length + " of " + displayLog.length : displayLog.length) + " block" + (displayLog.length === 1 ? "" : "s");
+   const filtered = terms.length || target;
+   const count = (filtered ? shown.length + " of " + allLog.length : allLog.length) + " block" + (allLog.length === 1 ? "" : "s");
    let html;
-   if (editable && !terms.length) html = '<textarea id="history-text" spellcheck="false" style="' + box + ';border:1px solid var(--line-2);resize:none">' + esc(logToText(displayLog)) + "</textarea>";
-   else if (!shown.length) html = '<pre style="' + box + '">No blocks match that search.</pre>' + (editable ? '<p class="muted" style="font-size:12px;margin:-6px 0 0">Clear the search to edit blocks.</p>' : "");
-   else html = '<pre style="' + box + '">' + esc(logToText(shown)) + "</pre>" + (editable ? '<p class="muted" style="font-size:12px;margin:-6px 0 0">Clear the search to edit blocks.</p>' : "");
+   if (editable && !terms.length && !target) html = '<textarea id="history-text" spellcheck="false" style="' + box + ';border:1px solid var(--line-2);resize:none">' + esc(logToText(displayLog)) + "</textarea>";
+   else if (!shown.length) html = '<pre style="' + box + '">No blocks match.</pre>' + (editable && !target ? '<p class="muted" style="font-size:12px;margin:-6px 0 0">Clear the search to edit blocks.</p>' : "");
+   else html = '<pre style="' + box + '">' + esc(logToText(shown)) + "</pre>" + (editable && !target ? '<p class="muted" style="font-size:12px;margin:-6px 0 0">Clear the search to edit blocks.</p>' : "");
    return { html, count };
   }
   function scrollToHistoryFocus() {
@@ -3477,11 +3574,13 @@ script
    if (ta) { try { ta.focus(); ta.setSelectionRange(range[0], range[1]); } catch (e) {} }
   }
   function fillHistoryBody() {
-   const editable = isHistoryEditable();
+   const accountFilter = historyAccount ? getAccount(historyAccount) : null;
+   const editable = isHistoryEditable() && !accountFilter;
    const part = historyLogParts(editable);
    $("#detail-body").innerHTML =
-    '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px"><label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;user-select:none"><input type="checkbox" id="history-editable"' + (editable ? " checked" : "") + '> Editable</label><button type="button" class="btn ghost small" id="history-order">' + (historyNewestFirst ? "Newest up top ↕" : "Oldest up top ↕") + "</button></div>" +
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px">' + (accountFilter ? "" : '<label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;user-select:none"><input type="checkbox" id="history-editable"' + (editable ? " checked" : "") + '> Editable</label>') + '<button type="button" class="btn ghost small" id="history-order">' + (historyNewestFirst ? "Newest up top ↕" : "Oldest up top ↕") + "</button></div>" +
     '<div class="history-search-wrap"><input id="history-search" class="history-search" type="search" placeholder="Search blocks…" autocomplete="off" spellcheck="false" value="' + esc(historyQuery) + '"><span id="history-count" class="history-count">' + esc(part.count) + "</span></div>" +
+    (accountFilter ? '<div class="muted" style="font-size:12.5px;margin:8px 0 0">Showing slips involving <b>' + esc(accountFilter.id) + '</b> <button type="button" class="btn ghost small" data-action="history-clear-account">Show all</button></div>' : "") +
     '<p id="history-error" style="display:none;color:var(--danger);font-size:13px;margin:8px 0 0"></p>' +
     '<div id="history-log">' + part.html + "</div>" +
     '<div class="detail-actions"><button class="btn small" data-action="download-log">Download slips.scroll</button><button class="btn small" data-action="import-slips">Import slips</button><input type="file" id="history-file-input" accept=".scroll,.csv,.tsv,.json,.ndjson,.jsonl,.txt,text/csv,text/tab-separated-values,application/json,text/plain" style="display:none"></div>';
@@ -3527,6 +3626,17 @@ script
   function openHistory(keepFocus) {
    if (!keepFocus) historyFocus = -1;
    historyQuery = "";
+   historyAccount = "";
+   $("#detail-title").textContent = "Slips file";
+   fillHistoryBody();
+   openModal("detail", null, { path: "history", arg: "", key: "history" });
+  }
+  function openAccountFile(addr) {
+   const acc = getAccount(addr);
+   if (!acc) return;
+   historyFocus = -1;
+   historyQuery = "";
+   historyAccount = acc.id;
    $("#detail-title").textContent = "Slips file";
    fillHistoryBody();
    openModal("detail", null, { path: "history", arg: "", key: "history" });
@@ -4181,6 +4291,8 @@ script
     else if (cmd === "borrow") o.from = val("slip-account");
     else if (cmd === "lend") o.to = val("slip-account");
     else if (cmd === "request") { o.from = val("slip-party").trim(); o.to = val("slip-to").trim(); }
+    else if (cmd === "addAsset") { o.account = val("slip-account"); o.id = val("slip-asset").trim(); o.value = val("slip-asset-value").trim(); }
+    else if (cmd === "removeAsset") { o.account = val("slip-account"); o.id = val("slip-asset").trim(); }
     return [o];
    }
    return [];
@@ -4210,6 +4322,8 @@ script
      else if (cmd === "borrow") setSlipSelect("slip-account", first.from || first.account || "");
      else if (cmd === "lend") setSlipSelect("slip-account", first.to || first.account || "");
      else if (cmd === "request") { setSlipSelect("slip-party", first.from || first.name || ""); setSlipSelect("slip-to", first.to || ""); }
+     else if (cmd === "addAsset") { setSlipSelect("slip-account", first.account || ""); setVal("slip-asset", first.id || ""); setVal("slip-asset-value", first.value != null ? first.value : ""); }
+     else if (cmd === "removeAsset") { setSlipSelect("slip-account", first.account || ""); setVal("slip-asset", first.id || ""); }
     }
     syncNewSlipFields(val("slip-command") || "pay");
     updateNewSlipRoute();
@@ -4330,6 +4444,11 @@ script
     if (action === "cal-filter") { e.preventDefault(); return toggleCalFilter(el.getAttribute("data-filter")); }
     if (action === "new-slip") { e.preventDefault(); const ad = enc(el.getAttribute("data-account") || ""); return goHash("#new-slip?from=" + ad + "&account=" + ad); }
     if (action === "view-account-slips") { e.preventDefault(); return showAccountSlips(el.getAttribute("data-account")); }
+    if (action === "view-account-file") { e.preventDefault(); return openAccountFile(el.getAttribute("data-account")); }
+    if (action === "edit-account") { e.preventDefault(); return openAccountEdit(el.getAttribute("data-account")); }
+    if (action === "account-edit-save") { e.preventDefault(); return saveAccountEdit(el.getAttribute("data-account")); }
+    if (action === "account-edit-cancel") { e.preventDefault(); return openAccountDetail(el.getAttribute("data-account")); }
+    if (action === "history-clear-account") { e.preventDefault(); historyAccount = ""; historyQuery = ""; fillHistoryBody(); return; }
     if (action === "reports-year") { e.preventDefault(); reportYear += Number(el.getAttribute("data-delta") || 0); fillReportsBody(); return; }
     if (action === "report-tab") { e.preventDefault(); reportKind = el.getAttribute("data-report") || "balances"; reportTurnDir = 1; fillReportsBody(); return; }
     if (action === "report-download-scroll") { e.preventDefault(); return downloadReport(el.getAttribute("data-report"), Number(el.getAttribute("data-year")), "scroll"); }
@@ -4350,7 +4469,6 @@ script
     if (action === "remove-tag") { e.preventDefault(); const ad = el.getAttribute("data-account"), tag = el.getAttribute("data-tag"); append({ command: "removeTag", account: ad, tag }); openAccountDetail(ad); return; }
     if (action === "start-add-tag") { e.preventDefault(); return startAddTag(); }
     if (action === "quick-link") { e.preventDefault(); const from = el.getAttribute("data-from"), to = el.getAttribute("data-to"), fk = el.getAttribute("data-form-kind"); append({ command: "addLink", from, to }); updateNewSlipRoute(); return; }
-    if (action === "remove-asset") { e.preventDefault(); const ad = el.getAttribute("data-account"), aid = el.getAttribute("data-asset"); append({ command: "removeAsset", account: ad, id: aid }); openAccountDetail(ad); return; }
    }
    if (e.target.classList && e.target.classList.contains("modal")) { if (e.target.id === "modal-detail" && accountModalOpen()) return closeAccountAnimated(); closeAndClear(); }
    else if (e.target.closest && e.target.closest("#modal-detail.slip-mode.open") && !e.target.closest(".hw-slip, button, a, input, select, textarea, label, [role=button]")) closeAndClear();
@@ -4558,7 +4676,7 @@ script
   });
   ["input", "change"].forEach(t => document.addEventListener(t, e => { if (view && e.target.closest && e.target.closest(".modal.open")) syncUrl(); }));
   ["slip-from", "slip-to"].forEach(id => { const el = document.getElementById(id); if (el) { el.addEventListener("input", updateNewSlipRoute); el.addEventListener("change", updateNewSlipRoute); } });
-  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-slip-command]"); if (!b) return; e.preventDefault(); syncNewSlipFields(b.getAttribute("data-slip-command")); updateNewSlipRoute(); if (view && view.key === "new-slip") syncUrl(); });
+  document.addEventListener("click", e => { const o = e.target.closest && e.target.closest("[data-slip-other]"); if (o) { e.preventDefault(); syncNewSlipFields(OTHER_SLIP_COMMANDS[0]); updateNewSlipRoute(); if (view && view.key === "new-slip") syncUrl(); return; } const b = e.target.closest && e.target.closest("[data-slip-command]"); if (!b) return; e.preventDefault(); syncNewSlipFields(b.getAttribute("data-slip-command")); updateNewSlipRoute(); if (view && view.key === "new-slip") syncUrl(); });
   // ===== CSV / TSV / JSON importer (source: importer.scroll) =====
   const importer = createMoneyImporter({
    $, $$, esc, PROVIDER_KEYS, matchProvider, fullLog, accountAddr, cleanOwner, isFiat, serializeTx, openModal, closeAndClear, refresh, render, BINARY_EXT_RE, importSlipsFile, importSlipsText,
@@ -4618,7 +4736,7 @@ script
 // ===== Skills =====
 // Links: accounts on the same network are linked automatically; use addLink / removeLink to connect across networks.
 // Multi-hop routing: dragging between indirectly linked accounts proposes the shortest series of transfers/sends.
-// Assets: add the physicalAssetAccount tag to an account to manage its assets (id + value, e.g. domain names); own account assets count toward totals and net worth.
-// Tags: addTag / removeTag attach custom tags to accounts; special tags like physicalAssetAccount unlock features.
+// Assets: addAsset / removeAsset transactions manage an account's assets (id + value, e.g. domain names); own account assets count toward totals and net worth.
+// Tags: addTag / removeTag attach custom tags to accounts; special tags like physicalAssetAccount are display hints.
 // Requests: a company or person asks you for money and nothing is paid until you click Approve.
 // Debt & lending: borrow lowers an own account (a debt); lend raises an own account (money owed to you). Balance Sheet counts negative own accounts as debts.

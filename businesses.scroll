@@ -173,9 +173,9 @@ id government
 path <path d="M3 10l9-5 9 5M4 10h16M5 10v8M9 10v8M15 10v8M19 10v8M3 19h18M12 3v2"/>
 
 id default
-name Money of a People
+name Slips
 path <path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 18h18M2 20h20"/>
-aliases moneyofapeople
+aliases slips
 
 // Automatic provider key exclusions
 

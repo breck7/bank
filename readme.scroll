@@ -1,13 +1,13 @@
 import slips.parsers
 permalink index.html
 buildHtml
-title Money of a People — your friendly virtual bank
-description Money of a People is a front-end-only bank. Open unlimited accounts in any currency and location, link accounts across networks, transfer and send money in multi-hop routes, track assets, and approve money requests. Everything is stored in the URL.
-canonicalUrl https://money.breck.lol/
-openGraphImage https://money.breck.lol/og.png
-editUrl https://github.com/breck7/money/blob/main/readme.scroll
+title Slips — your friendly virtual bank
+description Slips is a front-end-only bank. Open unlimited accounts in any currency and location, link accounts across networks, transfer and send money in multi-hop routes, track assets, and approve money requests. Everything is stored in the URL.
+canonicalUrl https://slips.breck.lol/
+openGraphImage https://slips.breck.lol/og.png
+editUrl https://github.com/breck7/slips/blob/main/readme.scroll
 favicon favicon.svg
-keywords bank, virtual bank, money of a people, accounts, currencies, ScrollSet, front-end
+keywords bank, virtual bank, slips, accounts, currencies, ScrollSet, front-end
 metaTags
 
 inlineJs businesses.js
@@ -939,9 +939,9 @@ header
    addClass brand
    href #about
    title About
-   span M
+   span S
     addClass brand-mark
-  button Money of a People
+  button Slips
    addClass holder-btn
    id holder-name
    data-action edit-name
@@ -1165,7 +1165,7 @@ div
     addClass about-wrap
     img
      src founders.jpg
-     alt Breck and Steph, founders of Money of a People
+     alt Breck and Steph, founders of Slips
      addClass about-photo
     p Breck and Steph
      addClass about-caption
@@ -1180,10 +1180,10 @@ div
       href https://x.com/ballotshaker
       target _blank
       rel noopener noreferrer
-    p Money of a people is made by two people in Hawai'i who don't care about money.
+    p Slips is made by two people in Hawai'i who don't care about money.
      addClass about-text
     a Source code
-     href https://github.com/breck7/money
+     href https://github.com/breck7/slips
      target _blank
      rel noopener noreferrer
      addClass about-source
@@ -1245,7 +1245,7 @@ div
 script
  (function () {
   "use strict";
-  const THEME_KEY = "moneyOfAPeople.theme", THEMES = ["wood", "glass"];
+  const THEME_KEY = "slips.theme", THEMES = ["wood", "glass"];
   function applyTheme(name, save) {
    const t = THEMES.includes(name) ? name : "wood";
    document.documentElement.dataset.theme = t;
@@ -1259,7 +1259,7 @@ script
   }
   applyTheme((() => { try { return localStorage.getItem(THEME_KEY); } catch { return "wood"; } })(), false);
   // ============================================================
-  // Money of a People — a front-end-only bank.
+  // Slips — a front-end-only bank.
   // All state is derived by replaying a ScrollSet history file of
   // slips. The file is stored in localStorage; an incoming URL with a log or deep link is read once on load.
   // To add a backend later, sync the history file instead of the state.
@@ -1748,7 +1748,7 @@ script
    });
   }
   const nowSec = () => Math.floor(Date.now() / 1000) * 1000; // times are whole seconds so URLs replay exactly
-  const LAST_KEY = "moneyOfAPeople.lastLog"; // remembers the full slips log in localStorage
+  const LAST_KEY = "slips.lastLog"; // remembers the full slips log in localStorage
   // The slips log is persisted in localStorage, never in the URL.
   const seedNow = nowSec();
   let state = null;
@@ -2660,7 +2660,7 @@ script
    const el = $("#holder-name");
    if (!el) return;
    const name = (state.holder || "").trim();
-   const bank = !name ? "Money of a People" : (/^money of\s+/i.test(name) ? name : "Money of " + name);
+   const bank = !name ? "Slips" : (/^slips\b/i.test(name) ? name : "Slips of " + name);
    el.textContent = bank;
    document.title = bank;
   }
@@ -3317,7 +3317,7 @@ script
    if (view && view.key === "requests") openRequestsModal();
   }
   function createNewFile() {
-   if (!confirm("Create a new Money of a People file? This replaces the current file in your browser.")) return;
+   if (!confirm("Create a new Slips file? This replaces the current file in your browser.")) return;
    const raw = prompt("Choose an id for your new file (e.g. dave):", state.owner || "breckyunits");
    if (raw === null) return;
    const id = cleanOwner(raw);
@@ -3335,7 +3335,7 @@ script
    closeAndClear();
   }
   // ===== History file view =====
-  const EDIT_KEY = "moneyOfAPeople.historyEditable";
+  const EDIT_KEY = "slips.historyEditable";
   const isHistoryEditable = () => { try { return localStorage.getItem(EDIT_KEY) === "1"; } catch (e) { return false; } };
   const setHistoryEditable = on => { try { if (on) localStorage.setItem(EDIT_KEY,"1"); else localStorage.removeItem(EDIT_KEY); } catch (e) {} };
   let historyNewestFirst = true;
@@ -4754,7 +4754,7 @@ script
   }
   boot();
   // Expose a tiny API so a backend can be added later without touching the UI.
-  window.MoneyOfAPeople = { get state() { return state; }, get log() { return logToText(fullLog()); }, parseLog, replay, render };
+  window.Slips = { get state() { return state; }, get log() { return logToText(fullLog()); }, parseLog, replay, render };
  })();
 
 // ===== Skills =====

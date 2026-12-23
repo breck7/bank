@@ -20,7 +20,7 @@ importer.scroll
 inlineText demoSlipsFile.scroll
 
 css
- @import url("https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap");
+ @font-face{font-family:"Patrick Hand";font-style:normal;font-weight:400;font-display:swap;src:url("patrick-hand.woff2") format("woff2")}
  /* ===== tokens ===== */
  :root{--bg:#f1f0e9;--surface:#fffefb;--surface-2:#f8f7f1;--ink:#13221c;--muted:#6c7570;--icon:#7a827d;--line:#e3e3d8;--line-2:#d3d5c7;--accent:#16a34a;--accent-dark:#12803a;--accent-soft:#e2f5ec;--danger:#dc2626;--danger-soft:#fbe8e6;--radius:16px;--shadow:0 1px 2px rgba(19,34,28,.04),0 10px 24px -18px rgba(19,34,28,.28);--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color-scheme:light}
  /* ===== base ===== */
@@ -594,10 +594,6 @@ css
  .report-meta-row{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 6px}.report-meta-edit{display:inline-flex;align-items:baseline;gap:5px;font-size:13px;color:#7c4a2d}
  .report-inline-select{font-family:"Patrick Hand","Comic Sans MS","Trebuchet MS",sans-serif;font-size:18px;color:#1d3a6e;background:transparent;border:0;border-bottom:1.5px dashed rgba(25,43,77,.45);padding:0 2px 1px;cursor:pointer;outline:none}
  .report-inline-select:focus{border-bottom-color:#1d3a6e}
- .report-slider-wrap{display:grid;gap:2px;margin:4px 0 10px;max-width:520px}
- .report-slider-date{font-size:18px;color:#1d3a6e;line-height:1.1}
- .report-slider{width:100%;height:18px;margin:2px 0 0;accent-color:#1d3a6e;cursor:pointer}
- .report-slider-ends{display:flex;justify-content:space-between;font-size:12px;color:#7c4a2d;line-height:1.1}
  .report-keynums{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px 16px;margin:14px 0 8px;padding:10px 0 12px;border-top:1px dashed rgba(25,43,77,.25);border-bottom:1px dashed rgba(25,43,77,.25)}
  .report-keynum{display:flex;flex-direction:column;gap:0}
  .report-key-label{font-size:13px;color:#7c4a2d;line-height:1.1}
@@ -660,6 +656,10 @@ css
  html[data-theme="glass"] .acct-home-btn:hover{color:#0f766e;border-color:rgba(120,168,160,.8)}
  @media(max-width:480px){.acct-home-btn{max-width:104px;font-size:10.5px;padding:2px 7px;margin-left:4px}}
  .acct-name-input{font:inherit;font-weight:700;width:12ch;max-width:40vw;padding:2px 6px;border-radius:7px;border:1px solid var(--accent);background:var(--surface);outline:none}
+ .acct-cur-btn{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:default}
+ .acct-cur-btn:hover{cursor:pointer}
+ .acct-cur-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+ .acct-cur-input{width:8ch;font-family:var(--mono);font-size:11px;font-weight:600;text-transform:uppercase}
  .icon-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
  .icon-opt{display:grid;place-items:center;gap:2px;padding:7px 2px 5px;border-radius:10px;border:1px solid var(--line);color:var(--ink)}
  .icon-opt:hover{background:var(--surface-2)}
@@ -1141,7 +1141,7 @@ div
   addClass modal-card
   div
    addClass modal-head
-   h3 Add money
+   h3 Add
    button ×
     addClass icon-btn
     data-action close
@@ -1166,15 +1166,13 @@ div
       for deposit-account
      select
       id deposit-account
-    p Demo funds. Nothing real moves.
-     addClass muted
    div
     addClass modal-actions
     button Cancel
      class btn ghost
      type button
      data-action close
-    button Add money
+    button Add
      class btn primary
      type submit
 
@@ -1656,7 +1654,7 @@ script
     else if (t.command === "changeAccountOrder") { s.accountOrder = parseAccountOrder(t.order); }
     else if (t.command === "updateAccount") { if (a) {
      if (t.location != null) a.location = t.location === "none" ? "" : t.location;
-     if (t.currency) a.currency = t.currency;
+     if (t.currency) a.currency = String(t.currency).trim().toUpperCase() || "USD";
      const oldAddr = accountAddr(a, s.owner);
      const nid = t.id != null ? String(t.id).trim() : a.id;
      const rawOwner = t.owner != null ? cleanOwner(t.owner) : a.owner;
@@ -1680,7 +1678,7 @@ script
     else if (t.command === "removeTag") { if (a) { const tag = String(t.tag || "").trim().toLowerCase(); a.tags = a.tags.filter(x => x.toLowerCase() !== tag); } }
     else if (t.command === "receive") { const ra = a || (t.to ? findAccountIn(s.accounts, t.to, s.owner) : null); if (ra && amt > 0) { ra.balance = round2(ra.balance + amt); log({ kind: "deposit", amount: amt, to: accountAddr(ra, s.owner), note: t.note || ("Received · " + accountAddr(ra, s.owner)) }); } }
     else if (t.command === "deposit") { if (a && amt > 0) { a.balance = round2(a.balance + amt); log({ kind: "deposit", amount: amt, to: accountAddr(a, s.owner), note: t.note || ("Deposit · " + accountAddr(a, s.owner)) }); } }
-    else if (t.command === "transfer") { const to = findAccountIn(s.accounts, t.to, s.owner); if (from && to && from !== to && from.currency === to.currency && amt > 0 && from.balance >= amt) { from.balance = round2(from.balance - amt); if (isOwnAccount(to, s.owner)) to.balance = round2(to.balance + amt); log({ kind: "transfer", amount: amt, from: accountAddr(from, s.owner), to: accountAddr(to, s.owner), note: t.note || accountAddr(to, s.owner) }); } }
+    else if (t.command === "transfer") { const toRaw = String(t.to || "").trim(), to = toRaw ? findAccountIn(s.accounts, t.to, s.owner) : null; if (from && amt > 0 && from.balance >= amt && (!toRaw || (to && to !== from && from.currency === to.currency))) { from.balance = round2(from.balance - amt); if (to) { if (isOwnAccount(to, s.owner)) to.balance = round2(to.balance + amt); log({ kind: "transfer", amount: amt, from: accountAddr(from, s.owner), to: accountAddr(to, s.owner), note: t.note || accountAddr(to, s.owner) }); } else log({ kind: "send", amount: amt, from: accountAddr(from, s.owner), to: "", note: t.note || "Removed" }); } }
     else if (t.command === "pay") { const to = String(t.to || ""), dest = findAccountIn(s.accounts, to, s.owner); if (from && ADDR_RE.test(to) && amt > 0 && from.balance >= amt && (!dest || (dest !== from && dest.currency === from.currency))) { from.balance = round2(from.balance - amt); if (dest && isOwnAccount(dest, s.owner)) dest.balance = round2(dest.balance + amt); log({ kind: "send", amount: amt, from: accountAddr(from, s.owner), to, note: t.note || "" }); } }
     else if (t.command === "billDue") { if (from && amt > 0) log({ kind: "bill", amount: amt, from: accountAddr(from, s.owner), to: String(t.to || ""), note: t.note || "" }); }
     else if (t.command === "incomeExpected") { if (a && amt > 0) log({ kind: "income", amount: amt, to: accountAddr(a, s.owner), note: t.note || "" }); }
@@ -1957,7 +1955,7 @@ script
   }
   const txCurrency = t => { const a = getAccount(t.kind === "transfer" ? t.from : t.to) || getAccount(t.from); return a ? a.currency : "USD"; };
   function txMeta(t) {
-   if (t.kind === "send") return { icon: "↗", desc: "Sent to " + t.to + (t.note ? " · " + t.note : ""), sign: -1 };
+   if (t.kind === "send") return { icon: "↗", desc: t.to ? "Sent to " + t.to + (t.note ? " · " + t.note : "") : (t.note || "Removed"), sign: -1 };
    if (t.kind === "transfer") return { icon: "⇄", desc: "Move" + (t.note ? " · " + t.note : ""), sign: 0 };
    if (t.kind === "deposit") return { icon: "↓", desc: t.note || ("Deposit · " + accountName(t.to)), sign: 1 };
    if (t.kind === "bill") return { icon: "◷", desc: "Bill due" + (t.to ? " · " + t.to : "") + (t.note ? " · " + t.note : ""), sign: -1 };
@@ -2791,7 +2789,7 @@ script
    }
    if (name === "transfer") {
     $("#transfer-from").innerHTML = accountOptions(opts.from || (my[0] && accountAddr(my[0])), my);
-    $("#transfer-to").innerHTML = allAccountOptions(opts.to || (my[1] && accountAddr(my[1])));
+    $("#transfer-to").innerHTML = '<option value="">— None (burn / remove) —</option>' + allAccountOptions(opts.to || (my[1] && accountAddr(my[1])));
     setVal("transfer-amount", opts.amount); setVal("transfer-note", opts.note);
     updateRoutePreview("transfer");
    }
@@ -3123,23 +3121,30 @@ script
   function startInlineEdit(btn, mode) {
    const a = getAccount(btn.getAttribute("data-account"));
    if (!a) return;
-   const addr = accountAddr(a), isOwner = mode === "owner", okRe = isOwner ? OWNER_RE : ID_RE;
+   const addr = accountAddr(a), isOwner = mode === "owner", isCurrency = mode === "currency";
+   const okRe = isOwner ? OWNER_RE : isCurrency ? /^[A-Za-z0-9]{2,12}$/ : ID_RE;
    const input = document.createElement("input");
-   input.className = "acct-name-input";
-   input.value = isOwner ? accountOwner(a) : a.id;
-   input.setAttribute("aria-label", isOwner ? "Account owner" : "Account id");
+   input.className = "acct-name-input" + (isCurrency ? " acct-cur-input" : "");
+   input.value = isOwner ? accountOwner(a) : isCurrency ? (a.currency || "USD") : a.id;
+   input.setAttribute("aria-label", isOwner ? "Account owner" : isCurrency ? "Account currency" : "Account id");
    input.spellcheck = false;
    input.autocomplete = "off";
-   input.setAttribute("data-id-pattern", isOwner ? "owner" : "accountid");
+   input.setAttribute("data-id-pattern", isOwner ? "owner" : isCurrency ? "alnum" : "accountid");
    btn.replaceWith(input);
    let done = false;
    const restore = () => { done = true; openAccountDetail(accountAddr(a)); };
    const save = () => {
     if (done) return;
-    const nv = input.value.trim();
-    const curVal = isOwner ? accountOwner(a) : a.id;
+    let nv = input.value.trim();
+    if (isCurrency) nv = nv ? nv.toUpperCase() : "USD";
+    const curVal = isOwner ? accountOwner(a) : isCurrency ? (a.currency || "USD") : a.id;
     if (nv === curVal) return restore();
     if (!okRe.test(nv)) { input.focus(); return; }
+    if (isCurrency) {
+     done = true;
+     append({ command: "updateAccount", account: addr, currency: nv });
+     return openAccountDetail(accountAddr(a));
+    }
     const newAddr = isOwner ? nv + "." + a.id : accountOwner(a) + "." + nv;
     if (state.accounts.some(x => x !== a && accountAddr(x).toLowerCase() === newAddr.toLowerCase())) { input.focus(); return; }
     done = true;
@@ -3173,9 +3178,11 @@ script
    $("#detail-title").innerHTML =
     '<button type="button" class="acct-ico-btn' + (iconPickFor === addr ? " on" : "") + '" data-action="acct-icon" data-account="' + esc(addr) + '" title="' + esc(a.location || "Change icon") + '" aria-label="Change icon">' + svgIcon(ico) + '</button>' +
     '<span class="acct-addr"><button type="button" class="acct-owner-btn" data-action="acct-owner" data-account="' + esc(addr) + '" title="Change owner">' + esc(accountOwner(a)) + '</button><span class="acct-slash">.</span><button type="button" class="acct-name-btn" data-action="acct-rename" data-account="' + esc(addr) + '" title="Rename">' + esc(a.id) + '</button></span>' + homepageLinkHtml(a);
+   const cur = a.currency || "USD";
+   const curBtn = '<button type="button" class="acct-cur-btn" data-action="acct-currency" data-account="' + esc(addr) + '" aria-label="Change currency">' + esc(cur) + "</button>";
    const heroHtml = own
-    ? '<div class="detail-hero"><span class="k">Balance</span><div class="detail-big">' + formatMoney(tot, a.currency) + '</div><div class="muted">' + (aTot > 0 ? "Cash " + formatMoney(a.balance, a.currency) + " · Assets " + formatMoney(aTot, a.currency) + " · " : "") + esc(a.currency) + (a.location ? " · " + esc(a.location) : "") + " · •• " + a.number + "</div></div>"
-    : '<div class="detail-hero"><span class="k">External account</span><div class="muted">' + esc(a.currency) + (a.location ? " · " + esc(a.location) : "") + "</div></div>";
+    ? '<div class="detail-hero"><span class="k">Balance</span><div class="detail-big">' + formatMoney(tot, cur) + '</div><div class="muted">' + (aTot > 0 ? "Cash " + formatMoney(a.balance, cur) + " · Assets " + formatMoney(aTot, cur) + " · " : "") + curBtn + (a.location ? " · " + esc(a.location) : "") + " · •• " + a.number + "</div></div>"
+    : '<div class="detail-hero"><span class="k">External account</span><div class="muted">' + curBtn + (a.location ? " · " + esc(a.location) : "") + "</div></div>";
    const hasAssetTag = (a.tags || []).some(t => t.toLowerCase() === "physicalassetaccount");
    const tags = a.tags || [];
    const tagsHtml = '<div class="tag-row"><span class="k">Tags</span><div class="tag-list">' +
@@ -3188,7 +3195,7 @@ script
     ).join("") + '</div>' : "") +
     '<form class="detail-inline" data-form="add-asset" data-account="' + esc(addr) + '"><input id="asset-id" data-id-pattern="nospace" type="text" placeholder="breck.lol" aria-label="Asset ID"><input id="asset-value" type="number" min="0" step="0.01" placeholder="Value" aria-label="Asset value"><button type="submit" class="btn small">+ Add</button></form></div>' : "";
    const actionsHtml = own
-    ? '<div class="detail-actions"><a class="btn small" href="#transfer?from=' + enc(addr) + '">Move out</a><a class="btn small" href="#deposit?account=' + enc(addr) + '">Add money</a><button type="button" class="btn small" data-action="view-account-slips" data-account="' + esc(addr) + '">View slips</button><button class="btn ghost small" data-action="close-account" data-account="' + esc(addr) + '">Close account</button></div>'
+    ? '<div class="detail-actions"><a class="btn small" href="#transfer?from=' + enc(addr) + '">Send</a><a class="btn small" href="#deposit?account=' + enc(addr) + '">Add</a><button type="button" class="btn small" data-action="view-account-slips" data-account="' + esc(addr) + '">View slips</button><button class="btn ghost small" data-action="close-account" data-account="' + esc(addr) + '">Close account</button></div>'
     : '<div class="detail-actions"><a class="btn small" href="#send?to=' + enc(addr) + '">Pay</a><button type="button" class="btn small" data-action="view-account-slips" data-account="' + esc(addr) + '">View slips</button><button class="btn ghost small" data-action="close-account" data-account="' + esc(addr) + '">Close account</button></div>';
    $("#detail-body").innerHTML = (iconPickFor === addr ? iconPickHtml(a) : "") + heroHtml + tagsHtml + assetsHtml + actionsHtml +
     '<div class="slide-close" id="slide-close" data-account="' + esc(addr) + '" hidden><span class="slide-fill"></span><span class="slide-label">Slide to confirm</span><span class="slide-thumb">→</span></div>';
@@ -3267,12 +3274,16 @@ script
     if (name === "send" && toRaw) toRaw = normAddr(toRaw);
     const dest = getAccount(toRaw);
     if (!from) return;
-    if (name === "transfer" && !dest) return;
+    if (name === "transfer" && toRaw && !dest) return;
     if (name === "send" && !ADDR_RE.test(toRaw)) return;
     if (dest === from) return;
     if (dest && dest.currency !== from.currency) return;
     if (!(amount > 0)) return;
     if (from.balance < amount) return;
+    if (name === "transfer" && !toRaw) {
+     append({ command: "transfer", from: accountAddr(from), amount, note });
+     return closeAndClear();
+    }
     if (dest) {
      const hops = findRoute(accountAddr(from), accountAddr(dest));
      if (!hops) return;
@@ -3786,34 +3797,13 @@ script
   const reportPct = v => (Number(v) || 0).toFixed(2) + "%";
   const reportMoney = n => { const v = Math.round((Number(n) || 0) * 100) / 100; return (v < 0 ? "-$" : "$") + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   const reportAmount = (n, cur) => isFiat(cur) ? reportMoney(n) : reportMoney(n) + " " + cur;
-  const REPORT_SHADE_PALETTE = { in0: SHADE_IN[0], in1: SHADE_IN[1], in2: SHADE_IN[2], in3: SHADE_IN[3], out0: SHADE_OUT[0], out1: SHADE_OUT[1], out2: SHADE_OUT[2], out3: SHADE_OUT[3] };
-  const reportShadeKey = (sign, amount, max) => {
-   const ratio = max > 0 ? Math.abs(Number(amount) || 0) / max : 0;
-   const idx = ratio <= 0 ? 0 : Math.min(3, Math.max(0, Math.ceil(ratio * 4) - 1));
-   return (sign >= 0 ? "in" : "out") + idx;
-  };
   let reportYear = new Date().getFullYear();
   let reportKind = "balances";
   let reportTurnDir = 0;
-  let balanceAsOf = null;
-  let balanceChartTimer = 0;
-  const REPORT_DAY = 86400000;
   const startOfReportDay = ts => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); };
   const endOfReportDay = ts => { const d = new Date(ts); d.setHours(23, 59, 59, 999); return d.getTime(); };
   const fmtReportDate = ts => new Date(ts).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   const reportDateSlug = ts => { const d = new Date(ts); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-  function balanceDates() {
-   const today = startOfReportDay(Date.now());
-   const stamps = fullLog().map(t => parseTime(t.time, 0)).filter(ts => ts > 0);
-   const first = startOfReportDay(Math.min(today, ...(stamps.length ? stamps : [today])));
-   const max = today;
-   const days = Math.max(1, Math.round((max - first) / REPORT_DAY));
-   if (balanceAsOf == null) balanceAsOf = max;
-   const clamped = Math.max(first, Math.min(max, startOfReportDay(balanceAsOf)));
-   const idx = Math.max(0, Math.min(days, Math.round((clamped - first) / REPORT_DAY)));
-   const asOf = Math.min(max, first + idx * REPORT_DAY);
-   return { first, max, days, idx, asOf };
-  }
   const stateNameOf = code => { const hit = US_STATES.find(x => x[0] === String(code || "").toUpperCase()); return hit ? hit[1] : ""; };
   const reportStateCode = () => String((state.settings && state.settings.state) || "HI").toUpperCase();
   const reportFactor = year => Math.pow(1.025, Math.max(-3, Math.min(6, year - 2025)));
@@ -3965,7 +3955,7 @@ script
    if (kind === "income") {
     const avg = round2(incomeTotal / Math.max(1, new Set(income.map(t => new Date(t.ts).getMonth())).size));
     const sources = Array.from(new Set(income.map(incomeSource))).length;
-    const incomeMonths = byMonth(income), incomeMonthMax = Math.max(0, ...incomeMonths.map(x => x[1]));
+    const incomeMonths = byMonth(income);
     return {
      kind, year, title: year + " Inflows",
      subtitle: "Money coming in during " + year + ".",
@@ -3979,14 +3969,14 @@ script
       { heading: "Income by month", rows: byMonthRows(income) },
       { heading: "Top income sources", rows: topGroups(income, incomeSource, 10) }
      ],
-     chart: { type: "bar", title: "Income by month", data: incomeMonths.map(([label, value]) => ({ label, value, shade: reportShadeKey(1, value, incomeMonthMax) })), x: "label", y: "value", domain: months, shade: true, palette: REPORT_SHADE_PALETTE, yLabel: "Income" },
+     chart: { type: "bar", title: "Income by month", data: incomeMonths.map(([label, value]) => ({ label, value })), x: "label", y: "value", domain: months, color: SHADE_IN[3], yLabel: "Income" },
      filenameBase: "inflows-" + year
     };
    }
    if (kind === "spending") {
     const avg = round2(spendingTotal / Math.max(1, new Set(spending.map(t => new Date(t.ts).getMonth())).size));
     const top = topGroups(spending, t => payeeLabel(t.to), 1)[0];
-    const spendingMonths = byMonth(spending), spendingMonthMax = Math.max(0, ...spendingMonths.map(x => x[1]));
+    const spendingMonths = byMonth(spending);
     return {
      kind, year, title: year + " Outflows",
      subtitle: "Money going out during " + year + ".",
@@ -4000,7 +3990,7 @@ script
       { heading: "Spending by month", rows: byMonthRows(spending) },
       { heading: "Top payees", rows: topGroups(spending, t => payeeLabel(t.to), 12) }
      ],
-     chart: { type: "bar", title: "Spending by month", data: spendingMonths.map(([label, value]) => ({ label, value, shade: reportShadeKey(-1, value, spendingMonthMax) })), x: "label", y: "value", domain: months, shade: true, palette: REPORT_SHADE_PALETTE, yLabel: "Spending" },
+     chart: { type: "bar", title: "Spending by month", data: spendingMonths.map(([label, value]) => ({ label, value })), x: "label", y: "value", domain: months, color: SHADE_OUT[3], yLabel: "Spending" },
      filenameBase: "outflows-" + year
     };
    }
@@ -4023,13 +4013,14 @@ script
       { heading: "Summary", rows: [["Income", reportMoney(incomeTotal)], ["Spending", reportMoney(spendingTotal)], ["Net cash flow", reportMoney(net)], ["Internal transfers", reportMoney(transferTotal)]] },
       { heading: "Monthly cash flow", rows: netByMonth.map(([m, v]) => [m, reportMoney(v)]) }
      ],
-     chart: { type: "line", title: "Income vs spending", data: cfChartData, x: "label", y: "value", series: "series", domain: months, colors: [SHADE_IN[2], SHADE_OUT[2]], yLabel: "Amount" },
+     chart: { type: "line", title: "Income vs spending", data: cfChartData, x: "label", y: "value", series: "series", domain: months, colors: [SHADE_IN[3], SHADE_OUT[3]], yLabel: "Amount" },
      filenameBase: "cash-flow-" + year
     };
    }
-   // balance sheet as of the selected date
-   const range = balanceDates();
-   const asOf = range.asOf;
+   // balance sheet as of end of selected year (or today for the current year)
+   const todayDay = startOfReportDay(Date.now());
+   const yearEndDay = new Date(year, 11, 31).getTime();
+   const asOf = startOfReportDay(Math.min(todayDay, yearEndDay));
    const asOfLabel = fmtReportDate(asOf);
    const endTs = endOfReportDay(asOf);
    const asOfLog = fullLog().filter(t => { const ts = parseTime(t.time, 0); return !ts || ts <= endTs; });
@@ -4041,23 +4032,21 @@ script
    const netWorth = round2(assetsTotal - liabilities);
    const accountRows = ownSnap.map(a => [a.id + " (" + a.currency + ")", reportAmount(accountTotal(a), a.currency)]);
    const chartAccounts = (ownSnap.some(a => isFiat(a.currency)) ? ownSnap.filter(a => isFiat(a.currency)) : ownSnap).map(a => ({ label: a.id, value: round2(accountTotal(a)) })).sort((a, b) => Math.abs(b.value) - Math.abs(a.value)).slice(0, 10);
-   const chartAccountMax = Math.max(0, ...chartAccounts.map(a => Math.abs(a.value)));
-   chartAccounts.forEach(a => { a.shade = reportShadeKey(a.value >= 0 ? 1 : -1, a.value, chartAccountMax); });
    return {
     kind: "balances", year, title: "Balance Sheet",
     subtitle: "As of " + asOfLabel + ".",
     stats: [
      { label: "Assets", value: reportMoney(assetsTotal) },
-     { label: "Liabilities", value: reportMoney(liabilities) },
+     { label: "Debts", value: reportMoney(liabilities) },
      { label: "Net worth", value: reportMoney(netWorth) }
     ],
     sections: [
-     { heading: "Balance Sheet", rows: [["As of", asOfLabel], ["Total assets", reportMoney(assetsTotal)], ["Liabilities", reportMoney(liabilities)], ["Net worth", reportMoney(netWorth)]] },
+     { heading: "Balance Sheet", rows: [["As of", asOfLabel], ["Total assets", reportMoney(assetsTotal)], ["Debts", reportMoney(liabilities)], ["Net worth", reportMoney(netWorth)]] },
      { heading: "Assets", rows: accountRows.length ? accountRows.concat([["Total assets", reportMoney(assetsTotal)]]) : [["No assets", reportMoney(0)]] },
-     { heading: "Liabilities", rows: [["Total liabilities", reportMoney(liabilities)]] },
+     { heading: "Debts", rows: [["Total debts", reportMoney(liabilities)]] },
      { heading: "Net Worth", rows: [["Net worth", reportMoney(netWorth)]] }
     ],
-    chart: chartAccounts.length ? { type: "bar", title: "Assets by account", data: chartAccounts, x: "label", y: "value", shade: true, palette: REPORT_SHADE_PALETTE, yLabel: "Balance" } : null,
+    chart: chartAccounts.length ? { type: "bar", title: "Assets by account", data: chartAccounts, x: "label", y: "value", color: SHADE_IN[3], yLabel: "Balance" } : null,
     filenameBase: "balance-sheet-" + reportDateSlug(asOf)
    };
   }
@@ -4081,7 +4070,7 @@ script
      const sc = document.createElement("script");
      sc.src = src; sc.onload = resolve; sc.onerror = reject; document.head.appendChild(sc);
     });
-    plotLoaderPromise = load("https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js").then(() => load("https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.16/dist/plot.umd.min.js")).catch(err => { plotLoaderPromise = null; throw err; });
+    plotLoaderPromise = load("d3.min.js").then(() => load("plot.umd.min.js")).catch(err => { plotLoaderPromise = null; throw err; });
    }
    return plotLoaderPromise;
   }
@@ -4092,12 +4081,10 @@ script
     : spec.type === "line"
     ? [Plot.line(spec.data, { x: spec.x, y: spec.y, stroke: spec.color || SHADE_IN[2], strokeWidth: 2.5 }), Plot.dot(spec.data, { x: spec.x, y: spec.y, fill: spec.color || SHADE_IN[2], r: 3 })]
     : [];
-   const marks = seriesLine.length ? seriesLine : [Plot.barY(spec.data, { x: spec.x, y: spec.y, fill: spec.shade ? "shade" : (spec.color || SHADE_IN[2]), rx: 3 }), Plot.ruleY([0])];
+   const marks = seriesLine.length ? seriesLine : [Plot.barY(spec.data, { x: spec.x, y: spec.y, fill: spec.color || SHADE_IN[2], rx: 3 }), Plot.ruleY([0])];
    const xOpt = { label: null, tickRotate: spec.data && spec.data.length > 8 ? -35 : 0 };
    if (spec.domain) xOpt.domain = spec.domain;
-   const colorOpt = spec.shade
-    ? { legend: false, domain: Object.keys(spec.palette), range: Object.values(spec.palette) }
-    : { legend: !!spec.series, range: spec.colors || [spec.color || SHADE_IN[2]] };
+   const colorOpt = { legend: !!spec.series, range: spec.colors || [spec.color || SHADE_IN[2]] };
    return {
     width: Math.max(260, Math.min(620, width || 540)), height: 220,
     style: { background: "transparent", color: "#1b263b", fontFamily: "Patrick Hand, sans-serif", fontSize: "12px" },
@@ -4108,35 +4095,42 @@ script
     marks
    };
   }
-  function chartSlotHtml(d) {
-   if (!d.chart) return "";
-   return '<div class="report-chart-slot" data-chart-kind="' + d.kind + '" data-chart-year="' + d.year + '"><p class="report-chart-loading">Loading chart…</p></div>';
+  function reportCharts(d) {
+   return d.charts && d.charts.length ? d.charts : (d.chart ? [d.chart] : []);
+  }
+  function chartSlotHtml(d, index) {
+   const charts = reportCharts(d);
+   if (!charts[index]) return "";
+   return '<div class="report-chart-slot" data-chart-kind="' + d.kind + '" data-chart-year="' + d.year + '" data-chart-index="' + index + '"><p class="report-chart-loading">Loading chart…</p></div>';
   }
   function drawReportChart() {
-   const slot = $("#detail-body .report-chart-slot");
-   if (!slot) return;
-   const d = reportDescriptor(slot.getAttribute("data-chart-kind"), Number(slot.getAttribute("data-chart-year")));
-   if (!d.chart) return;
-   ensurePlotLibs().then(() => {
-    if (!slot.isConnected) return;
-    slot.innerHTML = "";
-    if (d.chart.title) { const t = document.createElement("div"); t.className = "report-chart-title"; t.textContent = d.chart.title; slot.appendChild(t); }
-    const chartEl = document.createElement("div"); slot.appendChild(chartEl);
-    try { chartEl.appendChild(Plot.plot(reportPlotOptions(d.chart, slot.clientWidth - 22))); }
-    catch (e) { chartEl.textContent = "Could not render chart."; }
-   }).catch(() => { if (slot.isConnected) slot.innerHTML = '<p class="report-chart-loading">Chart unavailable offline.</p>'; });
+   $$("#detail-body .report-chart-slot").forEach(slot => {
+    const d = reportDescriptor(slot.getAttribute("data-chart-kind"), Number(slot.getAttribute("data-chart-year")));
+    const spec = reportCharts(d)[Number(slot.getAttribute("data-chart-index") || 0)];
+    if (!spec) return;
+    ensurePlotLibs().then(() => {
+     if (!slot.isConnected) return;
+     slot.innerHTML = "";
+     if (spec.title) { const t = document.createElement("div"); t.className = "report-chart-title"; t.textContent = spec.title; slot.appendChild(t); }
+     const chartEl = document.createElement("div"); slot.appendChild(chartEl);
+     try { chartEl.appendChild(Plot.plot(reportPlotOptions(spec, slot.clientWidth - 22))); }
+     catch (e) { chartEl.textContent = "Could not render chart."; }
+    }).catch(() => { if (slot.isConnected) slot.innerHTML = '<p class="report-chart-loading">Chart unavailable offline.</p>'; });
+   });
   }
   function reportBodyHtml(d, chartOverride, metaHtml) {
    const keynums = d.stats && d.stats.length ? '<div class="report-keynums">' + d.stats.map(st => '<div class="report-keynum"><span class="report-key-label">' + esc(st.label) + '</span><span class="report-key-value' + (/[0-9]/.test(st.value) ? "" : " key-text") + '">' + esc(st.value) + "</span></div>").join("") + "</div>" : "";
    const stats = d.sections.map(sec => '<h2>' + esc(sec.heading) + '</h2><table>' + sec.rows.map(([k, v]) => '<tr><th>' + esc(k) + '</th><td>' + esc(v) + '</td></tr>').join("") + '</table>').join("");
-   const chart = chartOverride === undefined ? chartSlotHtml(d) : chartOverride;
+   const chart = chartOverride === undefined ? reportCharts(d).map((_, i) => chartSlotHtml(d, i)).join("") : chartOverride;
    return '<h1>' + esc(d.title) + '</h1><p class="report-sub">' + esc(d.subtitle) + '</p>' + (metaHtml || "") + keynums + chart + stats;
   }
   function reportHtml(d) {
    const endScript = "<" + "/script>";
-   const chartBox = d.chart ? '<div id="reportChart" class="report-chart" style="margin:18px 0;padding:10px;border:1px solid #e3e3d8;border-radius:12px;background:#fff"></div>' : "";
-   const specJson = d.chart ? JSON.stringify(d.chart).replace(/</g, "\\u003c") : "";
-   const chartScript = d.chart ? '<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js">' + endScript + '<script src="https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.16/dist/plot.umd.min.js">' + endScript + '<script>(function(){const spec=' + specJson + ';const el=document.getElementById("reportChart");if(!el||!window.Plot)return;const fmt=v=>"$"+d3.format(",.0f")(v);const marks=spec.series?[Plot.line(spec.data,{x:spec.x,y:spec.y,z:spec.series,stroke:spec.series,strokeWidth:2.5}),Plot.dot(spec.data,{x:spec.x,y:spec.y,z:spec.series,stroke:spec.series,r:2.5})]:spec.type==="line"?[Plot.line(spec.data,{x:spec.x,y:spec.y,stroke:spec.color||"#16a34a",strokeWidth:2.5}),Plot.dot(spec.data,{x:spec.x,y:spec.y,fill:spec.color||"#16a34a",r:3})]:[Plot.barY(spec.data,{x:spec.x,y:spec.y,fill:spec.shade?"shade":(spec.color||"#16a34a"),rx:3}),Plot.ruleY([0])];const xOpt={label:null,tickRotate:spec.data.length>8?-35:0};if(spec.domain)xOpt.domain=spec.domain;const colorOpt=spec.shade?{legend:false,domain:Object.keys(spec.palette),range:Object.values(spec.palette)}:{legend:!!spec.series,range:spec.colors||[spec.color||"#16a34a"]};el.appendChild(Plot.plot({width:Math.min(620,el.clientWidth||560),height:220,style:{background:"transparent",color:"#1b263b",fontFamily:"Georgia,serif",fontSize:"11px"},marginLeft:66,marginRight:16,x:xOpt,y:{label:spec.yLabel||null,grid:true,tickFormat:fmt},color:colorOpt,marks}));})();' + endScript : "";
+   const charts = reportCharts(d);
+   const chartBox = charts.map((_, i) => '<div id="reportChart' + i + '" class="report-chart" style="margin:18px 0;padding:10px;border:1px solid #e3e3d8;border-radius:12px;background:#fff"></div>').join("");
+   const specJson = JSON.stringify(charts).replace(/</g, "\\u003c");
+   const render = 'specs.forEach((spec,idx)=>{const el=document.getElementById("reportChart"+idx);if(!el||!window.Plot)return;const fmt=v=>"$"+d3.format(",.0f")(v);const marks=spec.series?[Plot.line(spec.data,{x:spec.x,y:spec.y,z:spec.series,stroke:spec.series,strokeWidth:2.5}),Plot.dot(spec.data,{x:spec.x,y:spec.y,z:spec.series,stroke:spec.series,r:2.5})]:spec.type==="line"?[Plot.line(spec.data,{x:spec.x,y:spec.y,stroke:spec.color||"#16a34a",strokeWidth:2.5}),Plot.dot(spec.data,{x:spec.x,y:spec.y,fill:spec.color||"#16a34a",r:3})]:[Plot.barY(spec.data,{x:spec.x,y:spec.y,fill:spec.color||"#16a34a",rx:3}),Plot.ruleY([0])];const xOpt={label:null,tickRotate:spec.data.length>8?-35:0};if(spec.domain)xOpt.domain=spec.domain;const colorOpt={legend:!!spec.series,range:spec.colors||[spec.color||"#16a34a"]};el.appendChild(Plot.plot({width:Math.min(620,el.clientWidth||560),height:220,style:{background:"transparent",color:"#1b263b",fontFamily:"Georgia,serif",fontSize:"11px"},marginLeft:66,marginRight:16,x:xOpt,y:{label:spec.yLabel||null,grid:true,tickFormat:fmt},color:colorOpt,marks}));});';
+   const chartScript = charts.length ? '<script src="d3.min.js">' + endScript + '<script src="plot.umd.min.js">' + endScript + '<script>(function(){const specs=' + specJson + ';' + render + '})();' + endScript : "";
    const style = '<style>body{max-width:760px;margin:40px auto;padding:0 20px;color:#1b263b;font-family:Georgia,serif;line-height:1.5}h1{font-size:28px;margin:0 0 6px}h2{font-size:18px;margin:26px 0 8px}.report-sub{color:#667085;margin:0 0 24px}table{border-collapse:collapse;width:100%;margin:14px 0}th,td{padding:8px 10px;border-bottom:1px solid #e3e3d8;text-align:left}th{font-weight:600;color:#667085;width:55%}td{font-family:ui-monospace,Menlo,monospace}ul{padding-left:20px;color:#667085}.report-chart{overflow-x:auto}.report-chart svg{display:block;max-width:100%;height:auto;margin:0 auto}.report-keynums{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px 16px;margin:14px 0 8px;padding:10px 0 12px;border-top:1px dashed #ccd;border-bottom:1px dashed #ccd}.report-keynum{display:flex;flex-direction:column}.report-key-label{font-size:13px;color:#7c4a2d}.report-key-value{font-size:30px;color:#1d3a6e}.report-key-value.key-text{font-size:21px}</style>';
    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>' + esc(d.title) + '</title>' + style + '</head><body>' + reportBodyHtml(d, chartBox) + chartScript + '</body></html>';
   }
@@ -4183,17 +4177,13 @@ script
    if (!list.some(d => d.kind === reportKind)) reportKind = list[0].kind;
    const active = list.find(d => d.kind === reportKind) || list[0];
    const stateCode = reportStateCode();
-   const isBalance = active.kind === "balances";
    const stateField = active.kind === "tax" ? '<label class="report-meta-edit"><span>State</span><select id="report-state-inline" class="report-inline-select">' +
     US_STATES.map(([code, name]) => '<option value="' + code + '"' + (code === stateCode ? " selected" : "") + ">" + esc(name) + "</option>").join("") +
     "</select></label>" : "";
-   const metaHtml = isBalance ? (() => {
-    const range = balanceDates();
-    return '<div class="report-slider-wrap"><div class="report-slider-date" id="balance-date-label">As of ' + esc(fmtReportDate(range.asOf)) + '</div><input type="range" id="balance-date-slider" class="report-slider" min="0" max="' + range.days + '" step="1" value="' + range.idx + '" aria-label="Balance sheet date"><div class="report-slider-ends"><span>' + esc(fmtReportDate(range.first)) + "</span><span>Today</span></div></div>";
-   })() : '<div class="report-meta-row"><label class="report-meta-edit"><span>Year</span><select id="report-year-inline" class="report-inline-select">' +
+   const metaHtml = '<div class="report-meta-row"><label class="report-meta-edit"><span>Year</span><select id="report-year-inline" class="report-inline-select">' +
     years.map(y => '<option value="' + y + '"' + (y === reportYear ? " selected" : "") + ">" + y + "</option>").join("") +
     "</select></label>" + stateField + "</div>";
-   const bodyHtml = isBalance ? metaHtml + '<div id="report-live-content">' + reportBodyHtml(active, undefined, "") + "</div>" : reportBodyHtml(active, undefined, metaHtml);
+   const bodyHtml = reportBodyHtml(active, undefined, metaHtml);
    $("#detail-title").textContent = "Reports";
    $("#detail-body").innerHTML =
     '<div class="report-viewer"><div class="report-tabs">' + list.map(d => '<button type="button" class="report-tab' + (d.kind === active.kind ? " on" : "") + '" data-action="report-tab" data-report="' + d.kind + '">' + esc(reportTabLabel(d)) + "</button>").join("") + '</div>' +
@@ -4204,22 +4194,9 @@ script
    if (yearSel) yearSel.addEventListener("change", () => { reportYear = Number(yearSel.value); reportTurnDir = 0; fillReportsBody(); });
    const stateSel = $("#report-state-inline");
    if (stateSel) stateSel.addEventListener("change", () => { append({ command: "setState", state: stateSel.value }); fillReportsBody(); });
-   const slider = $("#balance-date-slider");
-   if (slider) slider.addEventListener("input", () => {
-    const range = balanceDates();
-    balanceAsOf = Math.min(range.max, range.first + Number(slider.value) * REPORT_DAY);
-    const label = $("#balance-date-label");
-    if (label) label.textContent = "As of " + fmtReportDate(balanceAsOf);
-    const d = reportDescriptor("balances", reportYear);
-    const live = $("#report-live-content");
-    if (live) live.innerHTML = reportBodyHtml(d, undefined, "");
-    clearTimeout(balanceChartTimer);
-    balanceChartTimer = setTimeout(drawReportChart, 80);
-   });
    drawReportChart();
   }
   function openReportsModal() {
-   balanceAsOf = null;
    const list = reportList(reportYear);
    if (!list.some(d => d.kind === reportKind)) reportKind = list[0].kind;
    openModal("detail", null, { path: "reports", arg: "", key: "reports" });
@@ -4427,7 +4404,7 @@ script
     case "addTag": { const a = acc(before, t.account), b = acc(after, t.account); return !!a && !!b && b.tags.length === a.tags.length + 1; }
     case "removeTag": { const a = acc(before, t.account), b = acc(after, t.account); return !!a && !!b && b.tags.length === a.tags.length - 1; }
     case "deposit": { const a = acc(before, t.account); return !!a && amt > 0 && Math.abs(acc(after, t.account).balance - a.balance - amt) < 0.005; }
-    case "transfer": case "pay": { const f = acc(before, t.from); let to; if (t.command === "pay") { const d = acc(before, t.to); to = ADDR_RE.test(t.to || "") && (!d || (d !== f && d.currency === (f && f.currency))); } else { const d = acc(before, t.to); to = d && d !== f && d.currency === (f && f.currency); } return !!f && !!to && amt > 0 && f.balance >= amt; }
+    case "transfer": case "pay": { const f = acc(before, t.from); let to; if (t.command === "pay") { const d = acc(before, t.to); to = ADDR_RE.test(t.to || "") && (!d || (d !== f && d.currency === (f && f.currency))); } else { const rawTo = String(t.to || "").trim(); if (!rawTo) to = true; else { const d = acc(before, t.to); to = d && d !== f && d.currency === (f && f.currency); } } return !!f && !!to && amt > 0 && f.balance >= amt; }
     case "request": return amt > 0 && grew("requests");
     case "approveRequest": {
      const rq = before.requests.find(r => r.id === t.request), afterRq = after.requests.find(r => r.id === t.request);
@@ -4504,6 +4481,7 @@ script
     if (action === "amount-max") { e.preventDefault(); return fillMaxAmount(el); }
     if (action === "acct-rename") { e.preventDefault(); return startInlineEdit(el, "id"); }
     if (action === "acct-owner") { e.preventDefault(); return startInlineEdit(el, "owner"); }
+    if (action === "acct-currency") { e.preventDefault(); return startInlineEdit(el, "currency"); }
     if (action === "acct-icon") { e.preventDefault(); const ad = el.getAttribute("data-account"); iconPickFor = iconPickFor === ad ? "" : ad; return openAccountDetail(ad); }
     if (action === "acct-pick-icon") { e.preventDefault(); return pickIcon(el); }
     if (action === "add-link") { e.preventDefault(); const from = el.getAttribute("data-account"), to = val("link-target"); if (!from || !to) return; append({ command: "addLink", from, to }); openAccountDetail(from); return; }

@@ -1,4 +1,6 @@
 *.js
+!d3.min.js
+!plot.umd.min.js
 *.csv
 *.tsv
 *.json

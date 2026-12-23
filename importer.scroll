@@ -3,7 +3,7 @@ script
  // Parses bank exports (Navy Federal, Chase, Amex, Venmo, PayPal, Apple Card, Mint, custom),
  // maps columns, and turns every row into a valid Scroll slip (deposit / pay / transfer).
  function createMoneyImporter(app) {
-   const { $, $$, esc, PROVIDER_KEYS, matchProvider, ownAccounts, fullLog, accountAddr, cleanOwner, isFiat, oneDot, serializeTx, openModal, closeAndClear, refresh, render, BINARY_EXT_RE, importSlipsFile, importSlipsText } = app;
+   const { $, $$, esc, PROVIDER_KEYS, matchProvider, fullLog, accountAddr, cleanOwner, isFiat, serializeTx, openModal, closeAndClear, refresh, render, BINARY_EXT_RE, importSlipsFile, importSlipsText } = app;
    const impClean = v => String(v == null ? "" : v).replace(/[\r\n\t\u00a0]+/g, " ").replace(/\s+/g, " ").trim();
    const impNorm = h => String(h == null ? "" : h).toLowerCase().replace(/[^a-z0-9]/g, "");
    const impSlugId = v => String(v == null ? "" : v).toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 24);
@@ -552,12 +552,11 @@ script
     return counts;
    }
    let impState = null; // { parsed, name, target, newName, mode }
-   const impOwnedList = () => ownAccounts().map(a => ({ id: a.id, addr: accountAddr(a), currency: a.currency }));
+   const impOwnedList = () => app.state.accounts.map(a => ({ id: a.id, addr: accountAddr(a), currency: a.currency }));
    function impBuildSlips() {
     const st = impState, parsed = st.parsed;
     const own = impOwnedList();
     const replacing = st.mode === "replace";
-    const owner = app.state.owner || "breckyunits";
     const baseLog = replacing ? [] : fullLog();
     const first = parsed.rows[0];
     const mkTime = p => impTimeString(p);
@@ -566,9 +565,7 @@ script
     const providerLabel = parsed.providerLabel || "";
     if (parsed.multiAccount) {
      const rawName = impClean(st.newName).replace(/[^A-Za-z0-9.]/g, "");
-     const ownPrefix = (cleanOwner(owner) + ".").toLowerCase();
-     const stripped = rawName.toLowerCase().startsWith(ownPrefix) ? rawName.slice(ownPrefix.length) : rawName;
-     const baseId = stripped.split(".")[0].toLowerCase() || parsed.providerId || "imported";
+     const baseId = rawName.toLowerCase() || parsed.providerId || "imported";
      const accounts = new Map();
      parsed.rows.forEach(row => {
       const key = (row.accountKey || "main").toLowerCase();
@@ -576,7 +573,7 @@ script
       const id = baseId + "." + key;
       const ex = own.find(a => a.id.toLowerCase() === id.toLowerCase());
       const currency = ex ? ex.currency : (row.currency || parsed.currency || "USD");
-      accounts.set(key, { id: ex ? ex.id : id, addr: ex ? ex.addr : owner + "." + id, currency, existing: !!ex, key });
+      accounts.set(key, { id: ex ? ex.id : id, addr: ex ? ex.addr : id, currency, existing: !!ex, key });
      });
      const slips = [];
      accounts.forEach(info => {
@@ -625,11 +622,10 @@ script
      return { slips: slips.concat(openings, body), count: body.length, inN, outN, trN: 0, dupN, openings: openings.length, targetId: baseId, targetAddr: vals.length ? vals[0].addr : "", isNew: true, accountIds: vals.map(a => a.id) };
     }
     const rawName = impClean(st.newName).replace(/[^A-Za-z0-9.]/g, "");
-    const ownPrefix = (cleanOwner(owner) + ".").toLowerCase();
-    const typed = oneDot(rawName.toLowerCase().startsWith(ownPrefix) ? rawName.slice(ownPrefix.length) : rawName);
+    const typed = rawName.toLowerCase();
     const isNew = st.target === "__new__";
     const targetId = isNew ? typed : st.target;
-    const targetAddr = owner + "." + targetId;
+    const targetAddr = targetId;
     const targetCurrency = parsed.currency || "USD";
     const existingTarget = own.find(a => a.id.toLowerCase() === targetId.toLowerCase());
     const ownForMatch = replacing ? [] : own;

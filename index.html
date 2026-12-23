@@ -7429,7 +7429,7 @@ const businesses = [
 // Parses bank exports (Navy Federal, Chase, Amex, Venmo, PayPal, Apple Card, Mint, custom),
 // maps columns, and turns every row into a valid Scroll slip (deposit / pay / transfer).
 function createMoneyImporter(app) {
-  const { $, $$, esc, PROVIDER_KEYS, matchProvider, ownAccounts, fullLog, accountAddr, cleanOwner, isFiat, oneDot, serializeTx, openModal, closeAndClear, refresh, render, BINARY_EXT_RE, importSlipsFile, importSlipsText } = app;
+  const { $, $$, esc, PROVIDER_KEYS, matchProvider, fullLog, accountAddr, cleanOwner, isFiat, serializeTx, openModal, closeAndClear, refresh, render, BINARY_EXT_RE, importSlipsFile, importSlipsText } = app;
   const impClean = v => String(v == null ? "" : v).replace(/[\r\n\t\u00a0]+/g, " ").replace(/\s+/g, " ").trim();
   const impNorm = h => String(h == null ? "" : h).toLowerCase().replace(/[^a-z0-9]/g, "");
   const impSlugId = v => String(v == null ? "" : v).toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 24);
@@ -7978,12 +7978,11 @@ function createMoneyImporter(app) {
    return counts;
   }
   let impState = null; // { parsed, name, target, newName, mode }
-  const impOwnedList = () => ownAccounts().map(a => ({ id: a.id, addr: accountAddr(a), currency: a.currency }));
+  const impOwnedList = () => app.state.accounts.map(a => ({ id: a.id, addr: accountAddr(a), currency: a.currency }));
   function impBuildSlips() {
    const st = impState, parsed = st.parsed;
    const own = impOwnedList();
    const replacing = st.mode === "replace";
-   const owner = app.state.owner || "breckyunits";
    const baseLog = replacing ? [] : fullLog();
    const first = parsed.rows[0];
    const mkTime = p => impTimeString(p);
@@ -7992,9 +7991,7 @@ function createMoneyImporter(app) {
    const providerLabel = parsed.providerLabel || "";
    if (parsed.multiAccount) {
     const rawName = impClean(st.newName).replace(/[^A-Za-z0-9.]/g, "");
-    const ownPrefix = (cleanOwner(owner) + ".").toLowerCase();
-    const stripped = rawName.toLowerCase().startsWith(ownPrefix) ? rawName.slice(ownPrefix.length) : rawName;
-    const baseId = stripped.split(".")[0].toLowerCase() || parsed.providerId || "imported";
+    const baseId = rawName.toLowerCase() || parsed.providerId || "imported";
     const accounts = new Map();
     parsed.rows.forEach(row => {
      const key = (row.accountKey || "main").toLowerCase();
@@ -8002,7 +7999,7 @@ function createMoneyImporter(app) {
      const id = baseId + "." + key;
      const ex = own.find(a => a.id.toLowerCase() === id.toLowerCase());
      const currency = ex ? ex.currency : (row.currency || parsed.currency || "USD");
-     accounts.set(key, { id: ex ? ex.id : id, addr: ex ? ex.addr : owner + "." + id, currency, existing: !!ex, key });
+     accounts.set(key, { id: ex ? ex.id : id, addr: ex ? ex.addr : id, currency, existing: !!ex, key });
     });
     const slips = [];
     accounts.forEach(info => {
@@ -8051,11 +8048,10 @@ function createMoneyImporter(app) {
     return { slips: slips.concat(openings, body), count: body.length, inN, outN, trN: 0, dupN, openings: openings.length, targetId: baseId, targetAddr: vals.length ? vals[0].addr : "", isNew: true, accountIds: vals.map(a => a.id) };
    }
    const rawName = impClean(st.newName).replace(/[^A-Za-z0-9.]/g, "");
-   const ownPrefix = (cleanOwner(owner) + ".").toLowerCase();
-   const typed = oneDot(rawName.toLowerCase().startsWith(ownPrefix) ? rawName.slice(ownPrefix.length) : rawName);
+   const typed = rawName.toLowerCase();
    const isNew = st.target === "__new__";
    const targetId = isNew ? typed : st.target;
-   const targetAddr = owner + "." + targetId;
+   const targetAddr = targetId;
    const targetCurrency = parsed.currency || "USD";
    const existingTarget = own.find(a => a.id.toLowerCase() === targetId.toLowerCase());
    const ownForMatch = replacing ? [] : own;
@@ -8311,24 +8307,6 @@ currency USD
 command createAccount
 date 1/1/26 5:10am Hawaii
 id home
-currency USD
-
-command createAccount
-date 1/1/26 5:12am Hawaii
-owner max
-id venmo
-currency USD
-
-command createAccount
-date 1/1/26 5:13am Hawaii
-owner doug
-id cashapp
-currency USD
-
-command createAccount
-date 1/1/26 5:14am Hawaii
-owner ethan
-id venmo
 currency USD
 
 command createAccount
@@ -11558,7 +11536,6 @@ main.stage{flex:1;min-height:0;display:grid;grid-template-rows:auto auto;align-c
 .picto-box.picto-sm .picto-ico svg{width:11px;height:11px}
 .picto-box.picto-sm .picto-id{font-size:8px;line-height:1.1}
 .picto-box.picto-sm .picto-bal{font-size:7px;line-height:1.1}
-.picto-ext{border-style:dashed;background:rgba(255,254,251,.65);box-shadow:none}
 .picto-add{border-style:dashed;background:transparent;box-shadow:none;color:var(--icon)}
 .picto-add:hover{background:rgba(255,254,251,.6);color:var(--ink)}
 .sort-done{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
@@ -11730,7 +11707,6 @@ html[data-theme="glass"] body,body{background:radial-gradient(ellipse at 50% 0%,
 .picto-box{overflow:hidden;background:linear-gradient(155deg,rgba(255,255,255,.80),rgba(226,240,238,.54) 55%,rgba(210,232,229,.42));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(154,186,182,.42);border-bottom:2px solid rgba(124,166,160,.44);box-shadow:inset 0 1px 0 rgba(255,255,255,.92),inset 1px 0 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(132,168,164,.22),0 8px 18px -12px rgba(19,50,44,.32),0 2px 5px -2px rgba(19,50,44,.12)}
 .picto-box::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.52) 0%,rgba(255,255,255,.08) 38%,rgba(255,255,255,0) 54%)}
 .picto-box:hover{border-color:rgba(120,168,160,.64);transform:translateY(-1px)}
-.picto-ext{border:1px dashed rgba(134,174,168,.55);background:linear-gradient(155deg,rgba(255,255,255,.56),rgba(226,240,238,.32));box-shadow:inset 0 1px 0 rgba(255,255,255,.72)}
 .picto-add{border:1px dashed rgba(134,174,168,.5);background:rgba(255,255,255,.26);box-shadow:none}
 .picto-add:hover{background:linear-gradient(155deg,rgba(255,255,255,.64),rgba(226,240,238,.4));border-color:rgba(120,168,160,.65);color:var(--ink)}
 .range-pills{background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(214,234,231,.40));border:1px solid rgba(255,255,255,.80);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(120,164,158,.28),0 2px 6px -4px rgba(19,50,44,.30);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -11746,7 +11722,6 @@ html[data-theme="wood"] .topbar .ico-btn:hover,html[data-theme="wood"] .topbar .
 html[data-theme="wood"] .picto-box{background:repeating-linear-gradient(-4deg,rgba(104,60,24,.042) 0 2px,rgba(255,246,228,.04) 2px 6px,rgba(78,44,16,.028) 6px 11px),linear-gradient(155deg,#f3e2c4 0%,#e4c99d 56%,#d5b27f 100%);backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid rgba(138,96,54,.48);border-bottom:2.5px solid rgba(110,72,36,.58);box-shadow:inset 0 1px 0 rgba(255,249,236,.72),inset 1px 0 0 rgba(255,246,228,.36),inset 0 -1px 0 rgba(96,58,24,.22),0 9px 18px -12px rgba(48,26,8,.42),0 2px 4px -1px rgba(48,26,8,.16)}
 html[data-theme="wood"] .picto-box::before{background:linear-gradient(125deg,rgba(255,248,232,.36) 0%,rgba(255,244,220,.06) 38%,rgba(255,244,220,0) 56%)}
 html[data-theme="wood"] .picto-box:hover{border-color:rgba(110,72,36,.7)}
-html[data-theme="wood"] .picto-ext{border:1px dashed rgba(138,96,54,.55);background:linear-gradient(155deg,rgba(247,236,216,.76),rgba(232,210,178,.52));box-shadow:inset 0 1px 0 rgba(255,248,234,.5)}
 html[data-theme="wood"] .picto-add{border:1px dashed rgba(138,96,54,.5);background:rgba(247,236,216,.34);box-shadow:none}
 html[data-theme="wood"] .picto-add:hover{background:rgba(243,226,196,.68);border-color:rgba(110,72,36,.68)}
 html[data-theme="wood"] .cal-board{background:repeating-linear-gradient(1.5deg,rgba(76,40,14,.065) 0 2px,rgba(255,235,200,.04) 2px 6px,rgba(58,30,10,.05) 6px 12px,rgba(255,240,210,.03) 12px 17px),linear-gradient(160deg,#deb984 0%,#cfa166 48%,#bc894d 100%);border:1.5px solid rgba(108,68,32,.62);border-bottom:6px solid #7d4e24;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:inset 0 1px 0 rgba(255,244,218,.52),inset 0 -2px 0 rgba(78,44,16,.28),0 24px 36px -16px rgba(44,22,6,.52),0 8px 14px -8px rgba(44,22,6,.32)}
@@ -11987,7 +11962,7 @@ button.slip-file-btn:active{scale:.88}
 .drag-wire .wire-pill{display:none}
 .drag-wire.locked .wire-pill,.drag-wire.unlinked .wire-pill{display:block}
 @keyframes wire-flow{to{stroke-dashoffset:-14}}
-/* ===== bottom pictograph strip (external accounts + secondary) ===== */
+/* ===== bottom pictograph strip (secondary) ===== */
 .sec-strip{display:flex;align-items:center;gap:4px;min-width:0}
 .picto-mini{position:relative;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 9px;flex:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--ink);transition:border-color .12s,background .12s}
 .picto-mini:hover{border-color:var(--line-2);background:var(--surface-2)}
@@ -12130,10 +12105,8 @@ button.slip-file-btn:active{scale:.88}
 .acct-ico-btn:hover,.acct-ico-btn.on{background:var(--surface-2)}
 .acct-ico-btn svg{width:22px;height:22px}
 .acct-addr{display:inline-flex;align-items:center;min-width:0}
-.acct-owner-btn,.acct-name-btn{font:inherit;font-weight:700;padding:2px 4px;border-radius:7px;transition:background .12s}
-.acct-owner-btn{color:var(--muted)}
-.acct-owner-btn:hover,.acct-name-btn:hover{background:var(--surface-2);color:var(--ink)}
-.acct-slash{color:var(--muted);font-weight:600;padding:0 1px}
+.acct-name-btn{font:inherit;font-weight:700;padding:2px 4px;border-radius:7px;transition:background .12s}
+.acct-name-btn:hover{background:var(--surface-2);color:var(--ink)}
 .acct-home-btn{flex:none;display:inline-block;max-width:150px;margin-left:6px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);font-size:11px;font-weight:600;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none;cursor:pointer;transition:background .12s,color .12s,border-color .12s}
 .acct-home-btn:hover{color:var(--accent);border-color:var(--accent);text-decoration:none}
 html[data-theme="wood"] .acct-home-btn{background:rgba(247,236,216,.7);border-color:rgba(138,96,54,.45);color:#765c44}
@@ -12423,14 +12396,14 @@ html[data-theme="glass"] #modal-detail.import-mode .imp-seg button.on{background
 button:not(:disabled):active,a.btn:active,.ico-btn:active,.icon-btn:active,.rank-btn:active,.sec-pill:active,.picto-mini:active,.brand:active,.help-row:active,.icon-opt:active,.acct-home-btn:active,.slide-thumb:active,.today-peg[role="button"]:active,.hw-row[role="button"]:active{scale:.97}
 a.picto-box:active,.picto-box:active{scale:.985}
 button.paper:active{scale:.96}</style>
-<header id="particle53" class="topbar"><div id="particle1" class="topbar-inner wrap" class="topbar-inner wrap"><a id="particle1" href="#about" title="About" class="brand"><span id="particle3" class="brand-mark">M</span></a>
+<header id="particle54" class="topbar"><div id="particle1" class="topbar-inner wrap" class="topbar-inner wrap"><a id="particle1" href="#about" title="About" class="brand"><span id="particle3" class="brand-mark">M</span></a>
 <button id="holder-name" data-action="edit-name" title="Edit name" class="holder-btn">Money of a People</button>
 <span id="total-balance" class="top-total">$0.00</span>
 <div id="particle4" class="top-actions"><div id="sec-strip" class="sec-strip"></div>
 <button class="btn small sort-done" id="sort-done" data-action="sort-done" class="btn small sort-done">Done</button>
 <a id="btn-history" href="#history" title="Slips file (f)" aria-label="Slips file" aria-label="Links" class="ico-btn"></a>
 <a id="btn-help" href="#shortcuts" title="Commands (?)" aria-label="Commands" class="ico-btn"></a></div></div></header>
-<main id="particle55" class="stage wrap" class="stage wrap"><div id="accounts-grid" class="accounts-grid"></div>
+<main id="particle56" class="stage wrap" class="stage wrap"><div id="accounts-grid" class="accounts-grid"></div>
 <section id="sec-chart" class="chart-card"><div id="chart-wrap" ></div></section></main>
 <div id="modal-new-slip" data-modal="new-slip" class="modal"><div id="particle3" class="modal-card"><div id="particle1" class="modal-head"><h3 id="particle1" >New transaction</h3>
 <button id="particle2" data-action="close" aria-label="Close" class="icon-btn">×</button></div>
@@ -12449,9 +12422,9 @@ button.paper:active{scale:.96}</style>
 <div id="particle5" data-slip-field="account" class="field"><label id="slip-account-label" for="slip-account" >Account</label>
 <select id="slip-account" ></select></div>
 <div id="particle6" data-slip-field="to" class="field"><label id="particle2" for="slip-to" >To</label>
-<select id="slip-to" ></select></div>
+<input id="slip-to" type="text" autocomplete="off" spellcheck="false" placeholder="account or address"  /></div>
 <div id="particle7" data-slip-field="party" class="field"><label id="slip-party-label" for="slip-party" >From</label>
-<select id="slip-party" ></select></div>
+<input id="slip-party" type="text" autocomplete="off" spellcheck="false" placeholder="account or address"  /></div>
 <div id="slip-route" class="route-box"></div>
 <div id="particle9" data-slip-field="note" class="field"><label id="slip-note-label" for="slip-note" >Note</label>
 <input id="slip-note" type="text" placeholder="What is it for?"  /></div></div>
@@ -12535,7 +12508,6 @@ button.paper:active{scale:.96}</style>
  const ICONS = {
   ...BUSINESS_ICONS,
   default: '<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 18h18M2 20h20"/>',
-  external: '<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
   man: '<circle cx="12" cy="8.5" r="3.8"/><path d="M8.4 7.5c.8-2 2.2-3 3.6-3 1.8 0 3 1 3.6 2.8"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/>',
   woman: '<circle cx="12" cy="8.5" r="3.6"/><path d="M8.4 8.5c-.5 2.4-.9 4-1.4 5M15.6 8.5c.5 2.4.9 4 1.4 5"/><path d="M6 20l2.4-6h7.2L18 20H6z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
@@ -12555,17 +12527,16 @@ button.paper:active{scale:.96}</style>
  const PROVIDERS = BUSINESSES;
  const PROVIDER_KEYS = (() => { const m = {}; PROVIDERS.forEach(p => p.keys.forEach(k => { if (!m[k]) m[k] = p; })); return m; })();
  const providerKey = v => String(v || "").toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[^a-z0-9]/g, "");
+ const accountSegments = a => String(a && a.id || "").split(".").map(s => providerKey(s)).filter(Boolean);
  const networkKeyOf = a => {
-  const id = String(a && a.id || "");
-  const seg = id.includes(".") ? id.split(".")[0] : id;
-  return seg.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const segs = accountSegments(a);
+  return segs.find(s => PROVIDER_KEYS[s]) || segs[0] || "";
  };
- // Resolve an account to a provider from the account id's provider segment, then the owner name.
+ // Resolve an account to a provider from any provider segment in its id.
  function matchProvider(a) {
   if (!a) return null;
-  for (const cand of [networkKeyOf(a), accountOwner(a)]) {
-   if (!cand) continue;
-   const p = PROVIDER_KEYS[providerKey(cand)];
+  for (const cand of accountSegments(a)) {
+   const p = PROVIDER_KEYS[cand];
    if (p) return { provider: p, url: "https://" + p.domain, label: p.domain };
   }
   return null;
@@ -12682,17 +12653,17 @@ button.paper:active{scale:.96}</style>
  const logToText = txs => txs.map(serializeTx).join("\n\n") + "\n";
  function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
  function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
- const OWNER_NAME_RE = /^[A-Za-z0-9_]+$/, OWNER_RE = /^[A-Za-z0-9_]+$/, ID_RE = /^[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)?$/, ADDR_RE = /^[A-Za-z0-9_]+\.[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)?$/;
- // Owners are plain names (no "@"); account addresses are owner.account, and an account id may contain one dot (owner.provider.account).
- // Legacy "@owner/account" and "owner/account" forms are accepted and normalized.
+ const OWNER_NAME_RE = /^[A-Za-z0-9_]+$/, ID_RE = /^[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*$/, ADDR_RE = /^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*$/;
+ // Account ids are full names: single segments ("steph") or any number of dot-separated segments ("john.venmo.steph").
+ // The file owner is not prefixed to account ids. Legacy "@owner/account" and "owner/account" forms are normalized, and
+ // old owner-prefixed references ("john.checking" for account "checking") still resolve when the prefix is the file owner.
  const legacyOwnerName = o => o.toLowerCase() === "davesdoors" ? "dave" : o;
  const normOwnerName = h => legacyOwnerName(String(h || "").replace(/\s+/g, "").replace(/^@*/, ""));
- const normAddr = ref => { let v = String(ref == null ? "" : ref).trim().replace(/^@+/, ""); const mm = v.match(/^([A-Za-z0-9_]+)[\/.]([A-Za-z0-9]+(?:\.[A-Za-z0-9]+)?)$/); return mm ? legacyOwnerName(mm[1]) + "." + mm[2] : v; };
- const isAddr = ref => /^@?[A-Za-z0-9_]+[\/.][A-Za-z0-9]+(?:\.[A-Za-z0-9]+)?$/.test(String(ref || "").trim());
+ const normAddr = ref => { let v = String(ref == null ? "" : ref).trim().replace(/^@+/, ""); const mm = v.match(/^([A-Za-z0-9_]+)[\/.]([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*)$/); return mm ? legacyOwnerName(mm[1]) + "." + mm[2] : v; };
+ const isAddr = ref => /^@?[A-Za-z0-9_]+[\/.][A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*$/.test(String(ref || "").trim());
  const addrOwnerOf = ref => { const mm = String(ref || "").trim().match(/^@?([A-Za-z0-9_]+)[\/.]/); return mm ? legacyOwnerName(mm[1]).toLowerCase() : ""; };
  const addrIdOf = ref => String(ref || "").trim().replace(/^@?[A-Za-z0-9_]+[\/.]/, "");
- const oneDot = s => { let seen = false; return String(s == null ? "" : s).replace(/\./g, () => { if (seen) return ""; seen = true; return "."; }); };
- const normAddrText = s => String(s).replace(/(^|[^A-Za-z0-9_.@\/])@?([A-Za-z][A-Za-z0-9_]*)\/([A-Za-z0-9]+(?:\.[A-Za-z0-9]+)?)/g, (all, pre, o, id) => pre + legacyOwnerName(o) + "." + id).replace(/(^|[^A-Za-z0-9_.])@([A-Za-z0-9_]+)/g, (all, pre, o) => pre + legacyOwnerName(o));
+ const normAddrText = s => String(s).replace(/(^|[^A-Za-z0-9_.@\/])@?([A-Za-z][A-Za-z0-9_]*)\/([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*)/g, (all, pre, o, id) => pre + legacyOwnerName(o) + "." + id).replace(/(^|[^A-Za-z0-9_.])@([A-Za-z0-9_]+)/g, (all, pre, o) => pre + legacyOwnerName(o));
  function normalizeSlip(t) {
   const o = Object.assign({}, t);
   if (o.command === "createFile") { const raw = o.owner || o.handle; delete o.handle; if (raw) o.owner = normOwnerName(raw); return o; }
@@ -12709,27 +12680,31 @@ button.paper:active{scale:.96}</style>
   if (p === "me" || p === "you" || p === "self") return true;
   const owner = cleanOwner(s && s.owner ? s.owner : "").toLowerCase();
   const holder = String((s && s.holder) || "").trim().toLowerCase();
-  if (owner && (p === owner || addrOwnerOf(party) === owner)) return true;
+  if (owner && p === owner) return true;
   return !!(holder && p === holder);
  };
  const requestWeReceive = (r, s) => requestPartyIsSelf(r.from, s) && !requestPartyIsSelf(r.to, s);
- const accountOwner = (a, h) => cleanOwner(a && a.owner) || cleanOwner(h || (state && state.owner) || "breckyunits");
- const accountAddr = (a, h) => accountOwner(a, h) + "." + a.id;
- const isOwnAccount = (a, h) => !!a && accountOwner(a, h).toLowerCase() === cleanOwner(h || (state && state.owner) || "breckyunits").toLowerCase();
+ const accountAddr = a => String(a && a.id || "");
  const assetsTotal = a => round2(((a && a.assets) || []).reduce((sum, x) => sum + (Number(x.value) || 0), 0));
  const accountTotal = a => round2((Number(a && a.balance) || 0) + assetsTotal(a));
  const sameNetwork = (a, b) => { if (!a || !b || a === b) return false; const ka = networkKeyOf(a), kb = networkKeyOf(b); return !!ka && ka === kb; };
  const linkMatch = (l, a, b) => { const al = a.toLowerCase(), bl = b.toLowerCase(), lf = l.from.toLowerCase(), lt = l.to.toLowerCase(); return (lf === al && lt === bl) || (lf === bl && lt === al); };
  function findAccountIn(list, ref, h) {
-  ref = String(ref || "").trim();
-  if (!ref) return null;
-  if (isAddr(ref)) {
-   const r = normAddr(ref).toLowerCase();
-   const hit = list.find(a => accountAddr(a, h).toLowerCase() === r) || list.find(a => (a.aliases || []).some(al => normAddr(al).toLowerCase() === r));
-   if (hit) return hit;
+  const raw = String(ref || "").trim();
+  if (!raw) return null;
+  const r = normAddr(raw).toLowerCase();
+  const rl = raw.replace(/^@+/, "").toLowerCase();
+  const lookup = key => list.find(a => String(a.id || "").toLowerCase() === key) || list.find(a => (a.aliases || []).some(al => normAddr(al).toLowerCase() === key));
+  const hit = lookup(r) || (rl !== r ? lookup(rl) : null);
+  if (hit) return hit;
+  // Backward compatibility: old slips named accounts owner.id; strip the file owner prefix if that is what was used.
+  const own = cleanOwner(h || (state && state.owner) || "breckyunits").toLowerCase();
+  const mm = r.match(/^([A-Za-z0-9_]+)[\/.](.+)$/);
+  if (mm && legacyOwnerName(mm[1]).toLowerCase() === own) {
+   const legacyHit = lookup(mm[2].replace(/\//g, "."));
+   if (legacyHit) return legacyHit;
   }
-  const rl = ref.replace(/^@+/, "").toLowerCase();
-  return list.find(a => isOwnAccount(a, h) && a.id.toLowerCase() === rl) || list.find(a => a.id.toLowerCase() === rl) || list.find(a => isOwnAccount(a, h) && (a.aliases || []).some(al => al.toLowerCase() === rl || normAddr(al).toLowerCase().endsWith("." + rl)));
+  return list.find(a => (a.aliases || []).some(al => al.toLowerCase() === rl || normAddr(al).toLowerCase().endsWith("." + rl)));
  }
  function hasExplicitLink(aAddr, bAddr, links) {
   return (links || (state && state.links) || []).some(l => linkMatch(l, aAddr, bAddr));
@@ -12747,7 +12722,7 @@ button.paper:active{scale:.96}</style>
  function findRoute(fromRef, toRef, s) {
   s = s || state;
   const src = findAccountIn(s.accounts, fromRef, s.owner), dst = findAccountIn(s.accounts, toRef, s.owner);
-  if (!src || !dst || src === dst || !isOwnAccount(src, s.owner) || src.currency !== dst.currency) return null;
+  if (!src || !dst || src === dst || src.currency !== dst.currency) return null;
   const queue = [[src]], visited = new Set([accountAddr(src, s.owner).toLowerCase()]);
   while (queue.length) {
    const path = queue.shift(), cur = path[path.length - 1];
@@ -12757,8 +12732,9 @@ button.paper:active{scale:.96}</style>
     const key = accountAddr(next, s.owner).toLowerCase();
     if (visited.has(key)) continue;
     const nextPath = path.concat([next]);
-    if (next === dst) return nextPath.slice(0, -1).map((f, idx) => { const t = nextPath[idx + 1]; return { from: f, to: t, kind: isOwnAccount(t, s.owner) ? "transfer" : "pay" }; });
-    if (isOwnAccount(next, s.owner)) { visited.add(key); queue.push(nextPath); }
+    if (next === dst) return nextPath.slice(0, -1).map((f, idx) => ({ from: f, to: nextPath[idx + 1], kind: "transfer" }));
+    visited.add(key);
+    queue.push(nextPath);
    }
   }
   return null;
@@ -12781,11 +12757,10 @@ button.paper:active{scale:.96}</style>
    else if (t.command === "setState") s.settings.state = String(t.state || "").trim().toUpperCase();
    else if (t.command === "createAccount") {
     const currency = t.currency || "USD", id = String(t.id || ""), owner = cleanOwner(t.owner);
-    const effOwner = owner && owner.toLowerCase() !== cleanOwner(s.owner).toLowerCase() ? owner : "";
-    const cand = { id, owner: effOwner };
-    const addr = accountAddr(cand, s.owner).toLowerCase();
-    if (ID_RE.test(id) && !s.accounts.some(x => accountAddr(x, s.owner).toLowerCase() === addr)) {
-     s.accounts.push({ id, owner: effOwner, currency, number: t.number != null ? String(t.number).trim() : "", balance: 0, assets: [], tags: [], createdAt: ts });
+    const foreignOwner = owner && owner.toLowerCase() !== cleanOwner(s.owner).toLowerCase();
+    const addr = accountAddr({ id }, s.owner).toLowerCase();
+    if (!foreignOwner && ID_RE.test(id) && !s.accounts.some(x => accountAddr(x, s.owner).toLowerCase() === addr)) {
+     s.accounts.push({ id, currency, number: t.number != null ? String(t.number).trim() : "", balance: 0, assets: [], tags: [], createdAt: ts });
      const rank = x => { const i = s.accountOrder.indexOf(x); return i < 0 ? Infinity : i; };
      const others = s.accounts.slice(0, -1).map((x, i) => ({ k: accountAddr(x, s.owner).toLowerCase(), i, r: rank(accountAddr(x, s.owner).toLowerCase()) })).sort((x, y) => x.r === y.r ? x.i - y.i : x.r - y.r).map(x => x.k);
      s.accountOrder = others.filter(k => k !== addr).concat([addr]);
@@ -12797,19 +12772,16 @@ button.paper:active{scale:.96}</style>
     if (t.currency) a.currency = String(t.currency).trim().toUpperCase() || "USD";
     const oldAddr = accountAddr(a, s.owner);
     const nid = t.id != null ? String(t.id).trim() : a.id;
-    const rawOwner = t.owner != null ? cleanOwner(t.owner) : a.owner;
-    const nowOwner = rawOwner && rawOwner.toLowerCase() !== cleanOwner(s.owner).toLowerCase() ? rawOwner : "";
-    const newAddr = accountAddr({ id: nid, owner: nowOwner }, s.owner);
+    const newAddr = accountAddr({ id: nid }, s.owner);
     if (ID_RE.test(nid) && newAddr.toLowerCase() !== oldAddr.toLowerCase() && !s.accounts.some(x => x !== a && accountAddr(x, s.owner).toLowerCase() === newAddr.toLowerCase())) {
      a.aliases = (a.aliases || []).concat([oldAddr]);
      a.id = nid;
-     a.owner = nowOwner;
      s.accountOrder = s.accountOrder.map(x => x === oldAddr.toLowerCase() ? newAddr.toLowerCase() : x);
      s.slips.forEach(x => ["from", "to", "note"].forEach(k => { if (typeof x[k] === "string" && x[k].includes(oldAddr)) x[k] = x[k].split(oldAddr).join(newAddr); }));
      s.links.forEach(l => { if (l.from.toLowerCase() === oldAddr.toLowerCase()) l.from = newAddr; if (l.to.toLowerCase() === oldAddr.toLowerCase()) l.to = newAddr; });
     }
    } }
-   else if (t.command === "closeAccount") { if (a && (!isOwnAccount(a, s.owner) || (a.balance <= 0.01 && assetsTotal(a) <= 0.01))) { const ad = accountAddr(a, s.owner).toLowerCase(); s.accounts.splice(s.accounts.indexOf(a), 1); s.accountOrder = s.accountOrder.filter(x => x !== ad); s.links = s.links.filter(l => l.from.toLowerCase() !== ad && l.to.toLowerCase() !== ad); } }
+   else if (t.command === "closeAccount") { if (a && a.balance <= 0.01 && assetsTotal(a) <= 0.01) { const ad = accountAddr(a, s.owner).toLowerCase(); s.accounts.splice(s.accounts.indexOf(a), 1); s.accountOrder = s.accountOrder.filter(x => x !== ad); s.links = s.links.filter(l => l.from.toLowerCase() !== ad && l.to.toLowerCase() !== ad); } }
    else if (t.command === "addLink") { const fa = findAccountIn(s.accounts, t.from, s.owner), fb = findAccountIn(s.accounts, t.to, s.owner); const ca = fa ? accountAddr(fa, s.owner) : String(t.from || "").trim(), cb = fb ? accountAddr(fb, s.owner) : String(t.to || "").trim(); if (ADDR_RE.test(ca) && ADDR_RE.test(cb) && ca.toLowerCase() !== cb.toLowerCase() && !s.links.some(l => linkMatch(l, ca, cb))) s.links.push({ from: ca, to: cb }); }
    else if (t.command === "removeLink") { const fa = findAccountIn(s.accounts, t.from, s.owner), fb = findAccountIn(s.accounts, t.to, s.owner); const ca = fa ? accountAddr(fa, s.owner) : String(t.from || "").trim(), cb = fb ? accountAddr(fb, s.owner) : String(t.to || "").trim(); s.links = s.links.filter(l => !linkMatch(l, ca, cb)); }
    else if (t.command === "addAsset") { if (a) { const aid = String(t.id || "").trim(), aval = round2(t.value); if (aid && !/\s/.test(aid) && aval >= 0) { const ex = a.assets.find(x => x.id.toLowerCase() === aid.toLowerCase()); if (ex) { ex.id = aid; ex.value = aval; } else a.assets.push({ id: aid, value: aval }); } } }
@@ -12818,10 +12790,10 @@ button.paper:active{scale:.96}</style>
    else if (t.command === "removeTag") { if (a) { const tag = String(t.tag || "").trim().toLowerCase(); a.tags = a.tags.filter(x => x.toLowerCase() !== tag); } }
    else if (t.command === "receive") { const ra = a || (t.to ? findAccountIn(s.accounts, t.to, s.owner) : null); if (ra && amt > 0) { ra.balance = round2(ra.balance + amt); log({ kind: "deposit", amount: amt, to: accountAddr(ra, s.owner), note: t.note || ("Received · " + accountAddr(ra, s.owner)) }); } }
    else if (t.command === "deposit") { if (a && amt > 0) { a.balance = round2(a.balance + amt); log({ kind: "deposit", amount: amt, to: accountAddr(a, s.owner), note: t.note || ("Deposit · " + accountAddr(a, s.owner)) }); } }
-   else if (t.command === "transfer") { const toRaw = String(t.to || "").trim(), to = toRaw ? findAccountIn(s.accounts, t.to, s.owner) : null; if (from && amt > 0 && from.balance >= amt && (!toRaw || (to && to !== from && from.currency === to.currency))) { from.balance = round2(from.balance - amt); if (to) { if (isOwnAccount(to, s.owner)) to.balance = round2(to.balance + amt); log({ kind: "transfer", amount: amt, from: accountAddr(from, s.owner), to: accountAddr(to, s.owner), note: t.note || accountAddr(to, s.owner) }); } else log({ kind: "send", amount: amt, from: accountAddr(from, s.owner), to: "", note: t.note || "Removed" }); } }
-   else if (t.command === "pay") { const to = String(t.to || ""), dest = findAccountIn(s.accounts, to, s.owner); if (from && ADDR_RE.test(to) && amt > 0 && from.balance >= amt && (!dest || (dest !== from && dest.currency === from.currency))) { from.balance = round2(from.balance - amt); if (dest && isOwnAccount(dest, s.owner)) dest.balance = round2(dest.balance + amt); log({ kind: "send", amount: amt, from: accountAddr(from, s.owner), to, note: t.note || "" }); } }
-   else if (t.command === "borrow") { const acct = (t.from && findAccountIn(s.accounts, t.from, s.owner)) || a; if (acct && amt > 0 && isOwnAccount(acct, s.owner)) { acct.balance = round2(acct.balance - amt); log({ kind: "borrow", amount: amt, from: accountAddr(acct, s.owner), to: String(t.to || t.name || ""), note: t.note || "" }); } }
-   else if (t.command === "lend") { const acct = (t.to && findAccountIn(s.accounts, t.to, s.owner)) || a; if (acct && amt > 0 && isOwnAccount(acct, s.owner)) { acct.balance = round2(acct.balance + amt); log({ kind: "lend", amount: amt, from: accountAddr(acct, s.owner), to: String(t.name || ""), note: t.note || "" }); } }
+   else if (t.command === "transfer") { const toRaw = String(t.to || "").trim(), to = toRaw ? findAccountIn(s.accounts, t.to, s.owner) : null; if (from && amt > 0 && from.balance >= amt && (!toRaw || (to && to !== from && from.currency === to.currency))) { from.balance = round2(from.balance - amt); if (to) { to.balance = round2(to.balance + amt); log({ kind: "transfer", amount: amt, from: accountAddr(from, s.owner), to: accountAddr(to, s.owner), note: t.note || accountAddr(to, s.owner) }); } else log({ kind: "send", amount: amt, from: accountAddr(from, s.owner), to: "", note: t.note || "Removed" }); } }
+   else if (t.command === "pay") { const to = String(t.to || ""), dest = findAccountIn(s.accounts, to, s.owner); if (from && ADDR_RE.test(to) && amt > 0 && from.balance >= amt && (!dest || (dest !== from && dest.currency === from.currency))) { from.balance = round2(from.balance - amt); if (dest) dest.balance = round2(dest.balance + amt); log({ kind: "send", amount: amt, from: accountAddr(from, s.owner), to, note: t.note || "" }); } }
+   else if (t.command === "borrow") { const acct = (t.from && findAccountIn(s.accounts, t.from, s.owner)) || a; if (acct && amt > 0) { acct.balance = round2(acct.balance - amt); log({ kind: "borrow", amount: amt, from: accountAddr(acct, s.owner), to: String(t.to || t.name || ""), note: t.note || "" }); } }
+   else if (t.command === "lend") { const acct = (t.to && findAccountIn(s.accounts, t.to, s.owner)) || a; if (acct && amt > 0) { acct.balance = round2(acct.balance + amt); log({ kind: "lend", amount: amt, from: accountAddr(acct, s.owner), to: String(t.name || ""), note: t.note || "" }); } }
    else if (t.command === "billDue") { if (from && amt > 0) log({ kind: "bill", amount: amt, from: accountAddr(from, s.owner), to: String(t.to || ""), note: t.note || "" }); }
    else if (t.command === "incomeExpected") { if (a && amt > 0) log({ kind: "income", amount: amt, to: accountAddr(a, s.owner), note: t.note || "" }); }
    else if (t.command === "request") { if (amt > 0) { const self = s.holder || s.owner || "You"; const fromParty = String(t.from || t.name || "Requester").trim() || "Requester"; const toParty = String(t.to || self).trim() || self; s.requests.push({ id: "r" + (++n.r), from: fromParty, to: toParty, amount: amt, note: t.note || "", status: "pending", createdAt: ts }); } }
@@ -12977,10 +12949,8 @@ button.paper:active{scale:.96}</style>
  }
  // ===== Model helpers =====
  const getAccount = ref => findAccountIn(state.accounts, ref);
- const ownAccounts = () => state.accounts.filter(a => isOwnAccount(a));
- const externalAccounts = () => state.accounts.filter(a => !isOwnAccount(a));
  const getRequest = id => state.requests.find(r => r.id === id);
- const accountName = id => { const a = getAccount(id); return a ? accountAddr(a) : "External"; };
+ const accountName = id => { const a = getAccount(id); return a ? accountAddr(a) : String(id || "Account"); };
  function refresh() { state = replay(fullLog()); render(); persist(); }
  // Append slips to the slips file, then rebuild state from it.
  let rawCapture = null;
@@ -12988,7 +12958,7 @@ button.paper:active{scale:.96}</style>
  // ===== Rendering =====
  const empty = text => '<div class="empty">' + esc(text) + "</div>";
  function renderTotals() {
-  const cash = round2(ownAccounts().reduce((s, a) => s + (isFiat(a.currency) ? accountTotal(a) : 0), 0));
+  const cash = round2(state.accounts.reduce((s, a) => s + (isFiat(a.currency) ? accountTotal(a) : 0), 0));
   const el = $("#total-balance");
   if (el) el.textContent = money(cash);
  }
@@ -12996,7 +12966,14 @@ button.paper:active{scale:.96}</style>
  let sortMode = false, sortDrag = null;
  function orderedAccounts() {
   const order = (state.accountOrder || []).map(x => String(x).toLowerCase());
-  const rank = a => { const i = order.indexOf(accountAddr(a).toLowerCase()); return i < 0 ? Infinity : i; };
+  const own = cleanOwner(state.owner).toLowerCase();
+  const rank = a => {
+   const addr = accountAddr(a).toLowerCase();
+   const i = order.indexOf(addr);
+   if (i >= 0) return i;
+   const legacy = own ? order.indexOf(own + "." + addr) : -1;
+   return legacy < 0 ? Infinity : legacy;
+  };
   return state.accounts.map((a, i) => ({ a, i, r: rank(a) })).sort((x, y) => x.r === y.r ? x.i - y.i : x.r - y.r).map(x => x.a);
  }
  function commitAccountOrder() {
@@ -13067,12 +13044,12 @@ button.paper:active{scale:.96}</style>
   const grid = $("#accounts-grid");
   if (!grid) return;
   const boxes = orderedAccounts().map(a => {
-   const own = isOwnAccount(a), addr = accountAddr(a), ico = accountIcon(a);
+   const addr = accountAddr(a), ico = accountIcon(a);
    const tip = addr + " · " + a.currency;
-   return '<a class="picto-box' + (own ? "" : " picto-ext") + '" href="#account/' + addr + '" title="' + esc(tip) + '" data-icon="' + ico + '" draggable="false" data-drag-kind="account" data-drag-own="' + (own ? "1" : "0") + '" data-drag-id="' + esc(addr) + '" data-drag-label="' + esc(own ? a.id : addr) + '">' +
+   return '<a class="picto-box" href="#account/' + addr + '" title="' + esc(tip) + '" data-icon="' + ico + '" draggable="false" data-drag-kind="account" data-drag-id="' + esc(addr) + '" data-drag-label="' + esc(a.id) + '">' +
     '<span class="picto-ico">' + svgIcon(ico) + '</span>' +
-    '<span class="picto-id">' + esc(own ? a.id : accountOwner(a)) + '</span>' +
-    '<span class="picto-bal">' + esc(own ? formatMoney(accountTotal(a), a.currency) : a.id) + '</span>' +
+    '<span class="picto-id">' + esc(a.id) + '</span>' +
+    '<span class="picto-bal">' + esc(formatMoney(accountTotal(a), a.currency)) + '</span>' +
     "</a>";
   });
   boxes.push('<a class="picto-box picto-add" href="#new-account" title="Create account (a)" aria-label="Create account"><span class="picto-ico">' + svgIcon("plus") + '</span></a>');
@@ -13272,7 +13249,7 @@ button.paper:active{scale:.96}</style>
   return { byDay, inTotal, outTotal, count };
  }
  // Real handwritten info printed on the top slip of each calendar stack.
- const acctShort = a => { const v = normAddr(a); return isAddr(v) ? addrIdOf(v) : v; };
+ const acctShort = a => { const acc = getAccount(a); return acc ? acc.id : normAddr(a); };
  function paperWho(t) {
   if (t.kind === "transfer") return acctShort(t.from) + " → " + acctShort(t.to);
   if (t.note) return String(t.note);
@@ -13886,14 +13863,8 @@ button.paper:active{scale:.96}</style>
  function render() { renderTopIcons(); renderGreeting(); renderTotals(); renderAccounts(); renderChart(); renderSecondary(); syncLiftedSlips(); }
  // ===== Selects + prefill =====
  function accountOptions(selected, list) {
-  const accs = list || ownAccounts();
-  return accs.map(a => '<option value="' + esc(accountAddr(a)) + '"' + (getAccount(selected) === a ? " selected" : "") + ">" + esc(accountAddr(a)) + (isOwnAccount(a) ? " · " + formatMoney(a.balance, a.currency) : "") + "</option>").join("");
- }
- function allAccountOptions(selected) {
-  return accountOptions(selected, ownAccounts().concat(externalAccounts()));
- }
- function sendToList() {
-  return externalAccounts().concat(ownAccounts()).map(a => '<option value="' + esc(accountAddr(a)) + '">').join("");
+  const accs = list || state.accounts;
+  return accs.map(a => '<option value="' + esc(accountAddr(a)) + '"' + (getAccount(selected) === a ? " selected" : "") + ">" + esc(accountAddr(a)) + " · " + formatMoney(a.balance, a.currency) + "</option>").join("");
  }
  const setVal = (id, v) => { const el = document.getElementById(id); if (el && v != null && v !== "") el.value = v; };
  const NEW_SLIP_COMMANDS = ["pay", "transfer", "lend", "borrow", "deposit", "request"];
@@ -13906,22 +13877,6 @@ button.paper:active{scale:.96}</style>
   request: ["amount", "party", "to", "note"]
  };
  const NEW_SLIP_LABELS = { pay: "Pay", transfer: "Transfer", lend: "Lend", borrow: "Borrow", deposit: "Deposit", request: "Request" };
- function newSlipAccountOptions(cmd, selected, includeNone) {
-  const sel = String(selected || "").trim();
-  const accs = ownAccounts().concat(externalAccounts());
-  let html = includeNone ? '<option value="">— None (burn / remove) —</option>' : '<option value="">Select account</option>';
-  accs.forEach(a => {
-   const addr = accountAddr(a);
-   html += '<option value="' + esc(addr) + '"' + (getAccount(sel) === a ? " selected" : "") + '>' + esc(addr) + (isOwnAccount(a) ? " · " + formatMoney(a.balance, a.currency) : "") + '</option>';
-  });
-  return html;
- }
- function newSlipToOptions(cmd, selected) {
-  return newSlipAccountOptions(cmd, selected, cmd === "transfer");
- }
- function newSlipPartyOptions(cmd, selected) {
-  return newSlipAccountOptions(cmd, selected, false);
- }
  function syncNewSlipFields(cmd) {
   if (!NEW_SLIP_FIELDS[cmd]) cmd = "pay";
   const cmdInput = $("#slip-command"); if (cmdInput) cmdInput.value = cmd;
@@ -13933,14 +13888,8 @@ button.paper:active{scale:.96}</style>
   if (accountLabel) accountLabel.textContent = cmd === "borrow" ? "From" : cmd === "lend" ? "To" : "Account";
   const partyLabel = $("#slip-party-label");
   if (partyLabel) partyLabel.textContent = "From";
-  const toSel = $("#slip-to");
-  if (toSel && toSel.tagName === "SELECT") {
-   const cur = toSel.value || "";
-   if (cmd === "request") toSel.innerHTML = newSlipPartyOptions(cmd, cur);
-   else if (cmd === "pay" || cmd === "transfer") toSel.innerHTML = newSlipToOptions(cmd, cur);
-  }
-  const partySel = $("#slip-party");
-  if (partySel && partySel.tagName === "SELECT") partySel.innerHTML = newSlipPartyOptions(cmd, partySel.value || "");
+  const toInput = $("#slip-to");
+  if (toInput) toInput.placeholder = cmd === "transfer" ? "Leave empty to remove" : "account or address";
   const noteLabel = $("#slip-note-label"); if (noteLabel) noteLabel.textContent = cmd === "request" ? "For" : "Note";
   const note = $("#slip-note"); if (note) note.placeholder = cmd === "request" ? "Monthly subscription" : "What is it for?";
   const submit = $("#slip-submit"); if (submit) submit.textContent = NEW_SLIP_LABELS[cmd];
@@ -13960,10 +13909,9 @@ button.paper:active{scale:.96}</style>
   const hops = findRoute(accountAddr(from), accountAddr(to));
   if (hops && hops.length === 1) { box.hidden = true; box.innerHTML = ""; if (sub) sub.textContent = baseLabel; return; }
   if (hops && hops.length > 1) {
-   const short = a => isOwnAccount(a) ? a.id : accountAddr(a);
    box.hidden = false;
    box.innerHTML = '<div class="route-head"><span>Proposed route</span><span class="muted">' + hops.length + ' steps</span></div>' +
-    '<div class="route-steps">' + hops.map((h, i) => '<div class="route-step"><span>' + (i + 1) + '. ' + esc(short(h.from)) + ' → ' + esc(short(h.to)) + '</span><span class="step-kind">' + (h.kind === "pay" ? "Pay" : "Move") + '</span></div>').join("") + '</div>';
+    '<div class="route-steps">' + hops.map((h, i) => '<div class="route-step"><span>' + (i + 1) + '. ' + esc(h.from.id) + ' → ' + esc(h.to.id) + '</span><span class="step-kind">Move</span></div>').join("") + '</div>';
    if (sub) sub.textContent = baseLabel + " in " + hops.length + " steps";
    return;
   }
@@ -13974,14 +13922,13 @@ button.paper:active{scale:.96}</style>
  }
  function populate(name, opts) {
   opts = opts || {};
-  const my = ownAccounts();
+  const my = state.accounts;
   if (name === "name") { setVal("name-input", state.holder); return; }
   if (name === "new-slip") {
    const cmd = NEW_SLIP_COMMANDS.includes(opts.command) ? opts.command : "pay";
    $("#slip-from").innerHTML = accountOptions(opts.from || (my[0] && accountAddr(my[0])), my);
    $("#slip-account").innerHTML = accountOptions(opts.account || opts.from || (my[0] && accountAddr(my[0])), my);
-   $("#slip-to").innerHTML = cmd === "request" ? newSlipPartyOptions(cmd, opts.to) : newSlipToOptions(cmd, opts.to);
-   $("#slip-party").innerHTML = newSlipPartyOptions(cmd, opts.party);
+   setVal("slip-to", opts.to); setVal("slip-party", opts.party);
    setVal("slip-amount", opts.amount); setVal("slip-note", opts.note);
    syncNewSlipFields(cmd);
    updateNewSlipRoute();
@@ -14287,7 +14234,7 @@ button.paper:active{scale:.96}</style>
  function setActiveNav(name) { $$("[data-nav]").forEach(a => a.classList.toggle("active", a.dataset.nav === name)); }
  // ===== Instant create account =====
  function createAccountNow() {
-  const taken = x => ownAccounts().some(a => a.id.toLowerCase() === x.toLowerCase());
+  const taken = x => state.accounts.some(a => a.id.toLowerCase() === x.toLowerCase());
   let id = "untitled";
   for (let k = 2; taken(id); k++) id = "untitled" + k;
   const addr = accountAddr({ id });
@@ -14295,19 +14242,19 @@ button.paper:active{scale:.96}</style>
   clearHash();
   append({ command: "createAccount", id, currency: "USD" });
  }
- // ===== Account detail: click owner, id, or currency to edit inline =====
+ // ===== Account detail: click id or currency to edit inline =====
  function startInlineEdit(btn, mode) {
   const a = getAccount(btn.getAttribute("data-account"));
   if (!a) return;
-  const addr = accountAddr(a), isOwner = mode === "owner", isCurrency = mode === "currency";
-  const okRe = isOwner ? OWNER_RE : isCurrency ? /^[A-Za-z0-9]{2,12}$/ : ID_RE;
+  const addr = accountAddr(a), isCurrency = mode === "currency";
+  const okRe = isCurrency ? /^[A-Za-z0-9]{2,12}$/ : ID_RE;
   const input = document.createElement("input");
   input.className = "acct-name-input" + (isCurrency ? " acct-cur-input" : "");
-  input.value = isOwner ? accountOwner(a) : isCurrency ? (a.currency || "USD") : a.id;
-  input.setAttribute("aria-label", isOwner ? "Account owner" : isCurrency ? "Account currency" : "Account id");
+  input.value = isCurrency ? (a.currency || "USD") : a.id;
+  input.setAttribute("aria-label", isCurrency ? "Account currency" : "Account id");
   input.spellcheck = false;
   input.autocomplete = "off";
-  input.setAttribute("data-id-pattern", isOwner ? "owner" : isCurrency ? "alnum" : "accountid");
+  input.setAttribute("data-id-pattern", isCurrency ? "alnum" : "accountid");
   btn.replaceWith(input);
   let done = false;
   const restore = () => { done = true; openAccountDetail(accountAddr(a)); };
@@ -14315,7 +14262,7 @@ button.paper:active{scale:.96}</style>
    if (done) return;
    let nv = input.value.trim();
    if (isCurrency) nv = nv ? nv.toUpperCase() : "USD";
-   const curVal = isOwner ? accountOwner(a) : isCurrency ? (a.currency || "USD") : a.id;
+   const curVal = isCurrency ? (a.currency || "USD") : a.id;
    if (nv === curVal) return restore();
    if (!okRe.test(nv)) { input.focus(); return; }
    if (isCurrency) {
@@ -14323,10 +14270,10 @@ button.paper:active{scale:.96}</style>
     append({ command: "updateAccount", account: addr, currency: nv });
     return openAccountDetail(accountAddr(a));
    }
-   const newAddr = isOwner ? nv + "." + a.id : accountOwner(a) + "." + nv;
+   const newAddr = nv;
    if (state.accounts.some(x => x !== a && accountAddr(x).toLowerCase() === newAddr.toLowerCase())) { input.focus(); return; }
    done = true;
-   append(isOwner ? { command: "updateAccount", account: addr, owner: nv } : { command: "updateAccount", account: addr, id: nv });
+   append({ command: "updateAccount", account: addr, id: nv });
    const fresh = getAccount(newAddr);
    if (!fresh) return restore();
    openAccountDetail(accountAddr(fresh));
@@ -14343,31 +14290,27 @@ button.paper:active{scale:.96}</style>
  function openAccountDetail(id) {
   const a = getAccount(id);
   if (!a) return;
-  const addr = accountAddr(a), ico = accountIcon(a), own = isOwnAccount(a);
+  const addr = accountAddr(a), ico = accountIcon(a);
   const aTot = assetsTotal(a), tot = accountTotal(a);
   $("#detail-title").innerHTML =
    '<span class="acct-ico-btn" title="Account icon">' + svgIcon(ico) + '</span>' +
-   '<span class="acct-addr"><button type="button" class="acct-owner-btn" data-action="acct-owner" data-account="' + esc(addr) + '" title="Change owner">' + esc(accountOwner(a)) + '</button><span class="acct-slash">.</span><button type="button" class="acct-name-btn" data-action="acct-rename" data-account="' + esc(addr) + '" title="Rename">' + esc(a.id) + '</button></span>' + homepageLinkHtml(a);
+   '<span class="acct-addr"><button type="button" class="acct-name-btn" data-action="acct-rename" data-account="' + esc(addr) + '" title="Rename">' + esc(a.id) + '</button></span>' + homepageLinkHtml(a);
   const cur = a.currency || "USD";
   const curBtn = '<button type="button" class="acct-cur-btn" data-action="acct-currency" data-account="' + esc(addr) + '" aria-label="Change currency">' + esc(cur) + "</button>";
   const last4 = String(a.number || "").replace(/\D/g, "").slice(-4);
-  const heroHtml = own
-   ? '<div class="detail-hero"><span class="k">Balance</span><div class="detail-big">' + formatMoney(tot, cur) + '</div><div class="muted">' + (aTot > 0 ? "Cash " + formatMoney(a.balance, cur) + " · Assets " + formatMoney(aTot, cur) + " · " : "") + curBtn + (last4 ? " · •• " + esc(last4) : "") + "</div></div>"
-   : '<div class="detail-hero"><span class="k">External account</span><div class="muted">' + curBtn + "</div></div>";
+  const heroHtml = '<div class="detail-hero"><span class="k">Balance</span><div class="detail-big">' + formatMoney(tot, cur) + '</div><div class="muted">' + (aTot > 0 ? "Cash " + formatMoney(a.balance, cur) + " · Assets " + formatMoney(aTot, cur) + " · " : "") + curBtn + (last4 ? " · •• " + esc(last4) : "") + "</div></div>";
   const hasAssetTag = (a.tags || []).some(t => t.toLowerCase() === "physicalassetaccount");
   const tags = a.tags || [];
   const tagsHtml = '<div class="tag-row"><span class="k">Tags</span><div class="tag-list">' +
    tags.map(tg => '<span class="tag-pill">' + esc(tg) + '<button type="button" data-action="remove-tag" data-account="' + esc(addr) + '" data-tag="' + esc(tg) + '" title="Remove tag" aria-label="Remove tag">×</button></span>').join("") +
    '<button type="button" class="tag-plus" id="tag-plus-btn" data-action="start-add-tag" title="Add tag" aria-label="Add tag">+</button>' +
    '<form class="tag-add-form" id="tag-add-form" data-form="add-tag" data-account="' + esc(addr) + '" hidden><input class="tag-add" data-id-pattern="nospace" id="tag-input" type="text" placeholder="tag" aria-label="Add tag" list="tag-suggestions" autocomplete="off" spellcheck="false"><datalist id="tag-suggestions"><option value="physicalAssetAccount"></datalist></form></div></div>';
-  const assetsHtml = own && hasAssetTag ? '<div class="detail-sec"><div class="detail-sec-head"><span class="k">Assets</span></div>' +
+  const assetsHtml = hasAssetTag ? '<div class="detail-sec"><div class="detail-sec-head"><span class="k">Assets</span></div>' +
    (a.assets && a.assets.length ? '<div class="detail-list">' + a.assets.map(as =>
     '<div class="detail-item"><span class="di-name">' + esc(as.id) + '</span><span class="di-meta">' + esc(formatMoney(as.value, a.currency)) + '</span><button type="button" class="di-del" data-action="remove-asset" data-account="' + esc(addr) + '" data-asset="' + esc(as.id) + '" title="Remove asset" aria-label="Remove asset">×</button></div>'
    ).join("") + '</div>' : "") +
    '<form class="detail-inline" data-form="add-asset" data-account="' + esc(addr) + '"><input id="asset-id" data-id-pattern="nospace" type="text" placeholder="breck.lol" aria-label="Asset ID"><input id="asset-value" type="number" min="0" step="0.01" placeholder="Value" aria-label="Asset value"><button type="submit" class="btn small">+ Add</button></form></div>' : "";
-  const actionsHtml = own
-   ? '<div class="detail-actions"><button type="button" class="btn small" data-action="new-slip" data-account="' + esc(addr) + '">New</button><button type="button" class="btn small" data-action="view-account-slips" data-account="' + esc(addr) + '">View slips</button><button class="btn ghost small" data-action="close-account" data-account="' + esc(addr) + '">Close account</button></div>'
-   : '<div class="detail-actions"><a class="btn small" href="#send?to=' + enc(addr) + '">Pay</a><button type="button" class="btn small" data-action="view-account-slips" data-account="' + esc(addr) + '">View slips</button><button class="btn ghost small" data-action="close-account" data-account="' + esc(addr) + '">Close account</button></div>';
+  const actionsHtml = '<div class="detail-actions"><button type="button" class="btn small" data-action="new-slip" data-account="' + esc(addr) + '">New</button><button type="button" class="btn small" data-action="view-account-slips" data-account="' + esc(addr) + '">View slips</button><button class="btn ghost small" data-action="close-account" data-account="' + esc(addr) + '">Close account</button></div>';
   $("#detail-body").innerHTML = heroHtml + tagsHtml + assetsHtml + actionsHtml +
    '<div class="slide-close" id="slide-close" data-account="' + esc(addr) + '" hidden><span class="slide-fill"></span><span class="slide-label">Slide to confirm</span><span class="slide-thumb">→</span></div>';
   const reopen = view && view.path === "account";
@@ -14478,7 +14421,7 @@ button.paper:active{scale:.96}</style>
    }
    if (cmd === "borrow" || cmd === "lend") {
     const acc = getAccount(val("slip-account"));
-    if (!acc || !isOwnAccount(acc)) return;
+    if (!acc) return;
     const tx = { command: cmd, amount };
     if (cmd === "borrow") tx.from = accountAddr(acc); else tx.to = accountAddr(acc);
     if (note) tx.note = note;
@@ -14499,8 +14442,8 @@ button.paper:active{scale:.96}</style>
  function closeAccount(id) {
   const a = getAccount(id);
   if (!a) return;
-  if (isOwnAccount(a) && a.balance > 0.01) return;
-  if (isOwnAccount(a) && assetsTotal(a) > 0.01) return;
+  if (a.balance > 0.01) return;
+  if (assetsTotal(a) > 0.01) return;
   append({ command: "closeAccount", account: accountAddr(a) });
   closeAndClear();
  }
@@ -14508,11 +14451,11 @@ button.paper:active{scale:.96}</style>
   const r = getRequest(id);
   if (!r || r.status !== "pending") return;
   if (requestWeReceive(r, state)) {
-   const acc = ownAccounts()[0];
+   const acc = state.accounts[0];
    if (!acc) return;
    append({ command: "approveRequest", request: id, account: accountAddr(acc) });
   } else {
-   const acc = ownAccounts().find(a => a.balance >= r.amount);
+   const acc = state.accounts.find(a => a.balance >= r.amount);
    if (!acc) return;
    append({ command: "approveRequest", request: id, from: accountAddr(acc) });
   }
@@ -14649,12 +14592,13 @@ button.paper:active{scale:.96}</style>
   Object.keys(counts).forEach(h => { if (counts[h] > n) { best = h; n = counts[h]; } });
   return best;
  }
- function rewriteOwnHandle(t, fromH, toH) {
+ function rewriteOwnHandle(t, fromH, toH, keepIds) {
   const o = Object.assign({}, t);
   ["account", "from", "to", "id"].forEach(k => {
    if (typeof o[k] !== "string") return;
    const v = o[k].trim();
    if (k === "id" && (o.command === "createAccount" || o.command === "updateAccount")) return;
+   if (keepIds && keepIds.has(v.toLowerCase())) return;
    if (isAddr(v) && slipHandleOf(v) === fromH) o[k] = toH + "." + addrIdOf(v);
   });
   if (o.command === "createAccount" && o.owner && cleanOwner(o.owner).toLowerCase() === fromH) o.owner = toH;
@@ -14666,7 +14610,7 @@ button.paper:active{scale:.96}</style>
   const head = list.filter(t => t.command === "createFile").slice(0, 1);
   const rest = list.filter(t => t.command !== "createFile").map((t, i) => ({ t, i }));
   rest.sort((a, b) => (slipTs(a.t) - slipTs(b.t)) || (a.i - b.i));
-  const acctKey = t => (cleanOwner(t.owner).toLowerCase() + "|" + String(t.id || "").trim().toLowerCase());
+  const acctKey = t => String(t.id || "").trim().toLowerCase();
   const refsAcct = (t, ca) => {
    const id = String(ca.id || "").trim().toLowerCase();
    if (!id) return false;
@@ -14702,10 +14646,11 @@ button.paper:active{scale:.96}</style>
   const hasCreateFile = base.some(t => t.command === "createFile");
   const inHandle = incomingOwnHandle(incoming);
   const rewrite = hasCreateFile && inHandle && curHandle && inHandle !== curHandle;
+  const incomingIds = new Set(incoming.filter(t => t.command === "createAccount" && t.id != null).map(t => String(t.id).trim().toLowerCase()));
   const added = [];
   let keptCreateFile = hasCreateFile;
   incoming.forEach(raw => {
-   const t = rewrite ? rewriteOwnHandle(raw, inHandle, curHandle) : Object.assign({}, raw);
+   const t = rewrite ? rewriteOwnHandle(raw, inHandle, curHandle, incomingIds) : Object.assign({}, raw);
    if (t.command === "createFile") {
     if (keptCreateFile) return;
     keptCreateFile = true;
@@ -14715,7 +14660,7 @@ button.paper:active{scale:.96}</style>
   // Own accounts referenced by appended slips that do not exist (and have no createAccount) would be dropped by replay: create them first.
   const ownIds = new Set();
   const effHandle = hasCreateFile ? curHandle : (inHandle || curHandle);
-  state.accounts.forEach(a => { if (isOwnAccount(a)) ownIds.add(a.id.toLowerCase()); });
+  state.accounts.forEach(a => ownIds.add(a.id.toLowerCase()));
   added.forEach(t => { if (t.command === "createAccount") { const id = String(t.id || "").trim().toLowerCase(); const ow = cleanOwner(t.owner).toLowerCase(); if (id && (!ow || ow === effHandle)) ownIds.add(id); } });
   const synth = [];
   const refsOf = t => {
@@ -14727,13 +14672,17 @@ button.paper:active{scale:.96}</style>
   added.forEach(t => refsOf(t).forEach(ref => {
    ref = String(ref || "").trim();
    if (!ref) return;
-   let id = ref;
-   if (isAddr(ref)) { if (slipHandleOf(ref) !== effHandle) return; id = addrIdOf(ref); }
-   const idl = id.toLowerCase();
-   if (!ID_RE.test(id) || ownIds.has(idl)) return;
+   const idl = ref.toLowerCase();
+   if (ownIds.has(idl)) return;
+   if (isAddr(ref)) {
+    const handle = slipHandleOf(ref);
+    if (handle === effHandle && ownIds.has(addrIdOf(ref).toLowerCase())) return;
+    if (handle !== effHandle) return;
+   }
+   if (!ID_RE.test(ref)) return;
    ownIds.add(idl);
    const ts = slipTs(t);
-   synth.push({ command: "createAccount", time: formatHumanTime((ts || Date.now()) - 60000), id, currency: "USD" });
+   synth.push({ command: "createAccount", time: formatHumanTime((ts || Date.now()) - 60000), id: ref, currency: "USD" });
   }));
   return { merged: sortSlipsChrono(base.concat(synth, added)), added: synth.length + added.length };
  }
@@ -14939,7 +14888,7 @@ button.paper:active{scale:.96}</style>
   rows.forEach(r => r.capitalShare = total > 0 ? r.capitalTotal / total * 100 : 0);
   return rows;
  }
- const netWorth = () => round2(ownAccounts().reduce((s, a) => s + (isFiat(a.currency) ? accountTotal(a) : 0), 0));
+ const netWorth = () => round2(state.accounts.reduce((s, a) => s + (isFiat(a.currency) ? accountTotal(a) : 0), 0));
  function openRank() {
   const nw = netWorth();
   const cur = nw < 0 ? WEALTH_LEVELS[0] : WEALTH_LEVELS.filter(l => l.threshold >= 0 && nw >= l.threshold).pop();
@@ -15027,8 +14976,8 @@ button.paper:active{scale:.96}</style>
    if (d.getFullYear() !== year) return;
    count++;
    const amt = Math.abs(Number(t.amount) || 0);
-   if (t.kind === "deposit" && isOwnAccount(getAccount(t.to))) grossIncome += amt;
-   else if (t.kind === "send" && isOwnAccount(getAccount(t.from))) spending += amt;
+   if (t.kind === "deposit") grossIncome += amt;
+   else if (t.kind === "send") spending += amt;
    else if (t.kind === "transfer") transfers += amt;
   });
   grossIncome = round2(grossIncome); spending = round2(spending); transfers = round2(transfers);
@@ -15105,8 +15054,8 @@ button.paper:active{scale:.96}</style>
  function commonReportData(kind, year) {
   const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   const yearSlips = state.slips.filter(t => new Date(t.ts).getFullYear() === year);
-  const income = yearSlips.filter(t => t.kind === "deposit" && isOwnAccount(getAccount(t.to)));
-  const spending = yearSlips.filter(t => t.kind === "send" && isOwnAccount(getAccount(t.from)));
+  const income = yearSlips.filter(t => t.kind === "deposit");
+  const spending = yearSlips.filter(t => t.kind === "send");
   const transfers = yearSlips.filter(t => t.kind === "transfer");
   const sum = list => round2(list.reduce((s, t) => s + Math.abs(Number(t.amount) || 0), 0));
   const byMonth = list => months.map((m, i) => [m, round2(sum(list.filter(t => new Date(t.ts).getMonth() === i)))]);
@@ -15199,7 +15148,7 @@ button.paper:active{scale:.96}</style>
   const endTs = endOfReportDay(asOf);
   const asOfLog = fullLog().filter(t => { const ts = parseTime(t.time, 0); return !ts || ts <= endTs; });
   const snap = replay(asOfLog);
-  const ownSnap = snap.accounts.filter(a => isOwnAccount(a, snap.owner));
+  const ownSnap = snap.accounts;
   const fiatAccounts = ownSnap.filter(a => isFiat(a.currency));
   const assetsTotal = round2(fiatAccounts.reduce((s, a) => s + Math.max(0, accountTotal(a)), 0));
   const liabilities = round2(fiatAccounts.reduce((s, a) => s + Math.max(0, -accountTotal(a)), 0));
@@ -15519,6 +15468,7 @@ button.paper:active{scale:.96}</style>
   const setSlipSelect = (id, v) => {
    const el = document.getElementById(id);
    if (!el || v == null || v === "") return;
+   if (el.tagName !== "SELECT") { el.value = String(v); return; }
    if (!Array.from(el.options || []).some(o => o.value === String(v))) {
     const opt = document.createElement("option"); opt.value = String(v); opt.textContent = String(v); el.appendChild(opt);
    }
@@ -15673,7 +15623,6 @@ button.paper:active{scale:.96}</style>
    if (action === "close") { e.preventDefault(); if (accountModalOpen() && el.closest("#modal-detail")) return closeAccountAnimated(); return closeAndClear(); }
    if (action === "amount-max") { e.preventDefault(); return fillMaxAmount(el); }
    if (action === "acct-rename") { e.preventDefault(); return startInlineEdit(el, "id"); }
-   if (action === "acct-owner") { e.preventDefault(); return startInlineEdit(el, "owner"); }
    if (action === "acct-currency") { e.preventDefault(); return startInlineEdit(el, "currency"); }
    if (action === "add-link") { e.preventDefault(); const from = el.getAttribute("data-account"), to = val("link-target"); if (!from || !to) return; append({ command: "addLink", from, to }); openAccountDetail(from); return; }
    if (action === "remove-tag") { e.preventDefault(); const ad = el.getAttribute("data-account"), tag = el.getAttribute("data-tag"); append({ command: "removeTag", account: ad, tag }); openAccountDetail(ad); return; }
@@ -15890,7 +15839,7 @@ button.paper:active{scale:.96}</style>
  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-slip-command]"); if (!b) return; e.preventDefault(); syncNewSlipFields(b.getAttribute("data-slip-command")); updateNewSlipRoute(); if (view && view.key === "new-slip") syncUrl(); });
  // ===== CSV / TSV / JSON importer (source: importer.scroll) =====
  const importer = createMoneyImporter({
-  $, $$, esc, PROVIDER_KEYS, matchProvider, ownAccounts, fullLog, accountAddr, cleanOwner, isFiat, oneDot, serializeTx, openModal, closeAndClear, refresh, render, BINARY_EXT_RE, importSlipsFile, importSlipsText,
+  $, $$, esc, PROVIDER_KEYS, matchProvider, fullLog, accountAddr, cleanOwner, isFiat, serializeTx, openModal, closeAndClear, refresh, render, BINARY_EXT_RE, importSlipsFile, importSlipsText,
   get state() { return state; },
   get txLog() { return txLog; }, set txLog(v) { txLog = v; },
   get overrideSeed() { return overrideSeed; }, set overrideSeed(v) { overrideSeed = v; },
@@ -15901,20 +15850,19 @@ button.paper:active{scale:.96}</style>
  const { impHandleFile, impLooksTabular, impLoadText, impCommit } = importer;
  // ===== Boot: read the history file from the URL and replay it =====
  // ===== Live ID filtering: every id input declares data-id-pattern; bad characters are stripped as you type or paste =====
- const ID_BAD = { accountid: /[^A-Za-z0-9.]/g, alnum: /[^A-Za-z0-9]/g, owner: /[^A-Za-z0-9_]/g, addr: /[^A-Za-z0-9_@.\/-]/g, nospace: /\s/g };
+ const ID_BAD = { accountid: /[^A-Za-z0-9.]/g, alnum: /[^A-Za-z0-9]/g, addr: /[^A-Za-z0-9_@.\/-]/g, nospace: /\s/g };
  const idBadRe = el => el && el.getAttribute && ID_BAD[el.getAttribute("data-id-pattern")];
  function cleanIdInput(el) {
   const bad = idBadRe(el);
   if (!bad) return;
-  const pat = el.getAttribute("data-id-pattern");
-  const clean = s => { const out = s.replace(bad, ""); return pat === "accountid" ? oneDot(out) : out; };
+  const clean = s => s.replace(bad, "");
   const v = el.value, c = clean(v);
   if (c === v) return;
   const st = el.selectionStart, d = st == null ? 0 : st - clean(v.slice(0, st)).length;
   el.value = c;
   if (st != null) { try { el.setSelectionRange(st - d, st - d); } catch (err) {} }
  }
- const dotBlocked = (el, data) => el && el.getAttribute && el.getAttribute("data-id-pattern") === "accountid" && data === "." && String(el.value || "").includes(".");
+ const dotBlocked = (el, data) => el && el.getAttribute && el.getAttribute("data-id-pattern") === "accountid" && data === "." && (!el.value || String(el.value).endsWith("."));
  document.addEventListener("beforeinput", e => { const bad = idBadRe(e.target); if (bad && e.data && (!e.data.replace(bad, "") || dotBlocked(e.target, e.data))) e.preventDefault(); });
  document.addEventListener("keydown", e => { const bad = idBadRe(e.target); if (bad && e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey && (bad.test(e.key) || dotBlocked(e.target, e.key))) e.preventDefault(); });
  document.addEventListener("input", e => cleanIdInput(e.target));

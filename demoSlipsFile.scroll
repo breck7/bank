@@ -39,24 +39,6 @@ id home
 currency USD
 
 command createAccount
-date 1/1/26 5:12am Hawaii
-owner max
-id venmo
-currency USD
-
-command createAccount
-date 1/1/26 5:13am Hawaii
-owner doug
-id cashapp
-currency USD
-
-command createAccount
-date 1/1/26 5:14am Hawaii
-owner ethan
-id venmo
-currency USD
-
-command createAccount
 date 1/1/26 5:15am Hawaii
 id stephanie
 currency USD

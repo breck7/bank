@@ -1,0 +1,122 @@
+Money of a People is a system for managing all your finances.
+
+You can use it with paper and pen (IRL).
+
+Or software.
+
+Or both.
+
+It's the same system.
+
+...
+
+The system revolves around files.
+
+Generally one person, one file.
+
+They put all their accounts and transactions in that file.
+
+...
+
+Every transaction, including basics like account openings, go in a block of text called a "slip".
+
+IRL slips are different pieces of paper.
+
+Digitally, slips are the same file but separated by a blank line.
+
+...
+
+All transactions are append operations.
+
+But everything is always modifiable, as it is in the real world.
+
+Digitally changes are tracked using git.
+
+IRL changes are tracked using whiteout, strikethrough, et cetera.
+
+...
+
+Some transactions may be signed and include some type of proof such as a hash.
+
+Some accounts may use only chained hashes for verification.
+
+...
+
+Parsing of the files is defined by a collection of parsers in a file called "slips.parsers".
+
+...
+
+Every slip has a "command" a "date", and then additional lines depending on the command.
+
+...
+
+Files have an id. For example:
+
+command createFile
+date 12/22/26 5:25am Hawaii
+id breck
+
+...
+
+Accounts have an ID. For example:
+
+command createAccount
+date 1/10/24 8:59am Hawaii
+id navyfed
+
+Creates an account in file breck.slip with id "navyfed".
+
+You can then address this account using "navyfed" or the full name "breck.navyfed"
+
+Account ids can also have multiple parts seperated by dots.
+
+Examples:
+
+navyfed.checking
+navyfed.savings
+
+Or you may even have a business account indicated like this:
+
+knowbooks.navyfed.checking
+
+Or you may have an account to manage balances with a friend like this:
+
+steph
+steph.navyfed
+steph.navyfed.checking
+
+navyfed.steph
+navyfed.steph.checking
+
+There are numerous patterns that users may prefer for account ids.
+
+...
+
+Smart account ids.
+
+Accounts may also have associated Icon and URL and Tags.
+
+If those are not set, we maintain a collection of words and examine the parts of an ID to set those.
+
+For example, navyfed would trigger the navyfed url and icon and navyfed.checking would also add the checking tag.
+
+...
+
+Every account has a currency. USD by default.
+
+...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

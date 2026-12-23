@@ -818,14 +818,6 @@ script
     if (!file) return;
     file.text().then(text => impLoadText(text, file.name || "file")).catch(() => { impState = { error: "Could not read " + (file.name || "that file") + ".", parsed: { format: "", rows: [] } }; openModal("detail", null, { path: "import", arg: "", key: "import" }); impRender(); });
    }
-   function openImportPicker() {
-    impState = null;
-    $("#detail-title").textContent = "Import slips";
-    openModal("detail", null, { path: "import", arg: "", key: "import" });
-    $("#modal-detail").classList.add("import-mode");
-    $("#detail-body").innerHTML = '<div class="imp-wrap"><p class="imp-hint">Drop a slips file, or a CSV, TSV, or JSON export anywhere on this page, paste one, or choose a file.</p>' + impPasteHtml() + '<div class="detail-actions imp-actions">' + impFileHtml("Choose file…") + '<button class="btn small" data-action="close">Cancel</button></div></div>';
-    impBind();
-   }
    function impCommit() {
     const st = impState;
     if (!st || !st.built) return;
@@ -853,5 +845,5 @@ script
     if (BINARY_EXT_RE.test(file.name || "")) return importSlipsFile(file);
     file.text().then(text => { if (impLooksTabular(text)) impLoadText(text, file.name); else importSlipsText(text, file.name); }).catch(() => importSlipsFile(file));
    }
-  return { impHandleFile, impLooksTabular, impLoadText, openImportPicker, impCommit };
+  return { impHandleFile, impLooksTabular, impLoadText, impCommit };
  }

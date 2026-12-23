@@ -8,7 +8,7 @@ abstractTxMeasureParser
 txCommandParser
  cue command
  extends abstractTxMeasureParser
- description Slip command: createFile, setName, createAccount, changeAccountOrder, updateAccount, closeAccount, addLink, removeLink, addAsset, removeAsset, addTag, removeTag, deposit, transfer, pay, billDue, incomeExpected, request, receive, approveRequest, declineRequest
+ description Slip command: createFile, setName, createAccount, changeAccountOrder, updateAccount, closeAccount, addLink, removeLink, addAsset, removeAsset, addTag, removeTag, deposit, transfer, pay, borrow, lend, billDue, incomeExpected, request, receive, approveRequest, declineRequest
  float sortIndex 1
  boolean isMeasureRequired true
  boolean isConceptDelimiter true

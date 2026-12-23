@@ -3924,10 +3924,9 @@ script
      filenameBase: "cash-flow-" + year
     };
    }
-   // balance sheet as of end of selected year (or today for the current year)
-   const todayDay = startOfReportDay(Date.now());
-   const yearEndDay = new Date(year, 11, 31).getTime();
-   const asOf = startOfReportDay(Math.min(todayDay, yearEndDay));
+   // balance sheet as of today
+   const balanceYear = new Date().getFullYear();
+   const asOf = startOfReportDay(Date.now());
    const asOfLabel = fmtReportDate(asOf);
    const endTs = endOfReportDay(asOf);
    const asOfLog = fullLog().filter(t => { const ts = parseTime(t.time, 0); return !ts || ts <= endTs; });
@@ -3943,7 +3942,7 @@ script
    const debtRows = debtAccounts.map(a => [a.id + " (" + a.currency + ")", reportAmount(-accountTotal(a), a.currency)]);
    const chartAccounts = (assetAccounts.some(a => isFiat(a.currency)) ? assetAccounts.filter(a => isFiat(a.currency)) : assetAccounts).map(a => ({ label: a.id, value: round2(accountTotal(a)) })).sort((a, b) => Math.abs(b.value) - Math.abs(a.value)).slice(0, 10);
    return {
-    kind: "balances", year, title: "Balance Sheet",
+    kind: "balances", year: balanceYear, title: "Balance Sheet",
     subtitle: "As of " + asOfLabel + ".",
     stats: [
      { label: "Assets", value: reportMoney(assetsTotal) },
@@ -4090,7 +4089,7 @@ script
    const stateField = active.kind === "tax" ? '<label class="report-meta-edit"><span>State</span><select id="report-state-inline" class="report-inline-select">' +
     US_STATES.map(([code, name]) => '<option value="' + code + '"' + (code === stateCode ? " selected" : "") + ">" + esc(name) + "</option>").join("") +
     "</select></label>" : "";
-   const metaHtml = '<div class="report-meta-row"><label class="report-meta-edit"><span>Year</span><select id="report-year-inline" class="report-inline-select">' +
+   const metaHtml = active.kind === "balances" ? "" : '<div class="report-meta-row"><label class="report-meta-edit"><span>Year</span><select id="report-year-inline" class="report-inline-select">' +
     years.map(y => '<option value="' + y + '"' + (y === reportYear ? " selected" : "") + ">" + y + "</option>").join("") +
     "</select></label>" + stateField + "</div>";
    const bodyHtml = reportBodyHtml(active, undefined, metaHtml);

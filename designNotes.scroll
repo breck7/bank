@@ -1,4 +1,4 @@
-Money of a People is a system for managing all your finances.
+Money of a People (MP) is a system for managing all your finances.
 
 You can use it with paper and pen (IRL).
 
@@ -105,6 +105,10 @@ For example, navyfed would trigger the navyfed url and icon and navyfed.checking
 Every account has a currency. USD by default.
 
 ...
+
+MP supports any type of financial transaction you can imagine using slips.
+
+See examples.scroll for 100 slip examples that represent the most common types of financial transactions.
 
 
 

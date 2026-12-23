@@ -1262,6 +1262,14 @@ script
    }
    if (c.stem) String(c.stem).split(",").filter(Boolean).forEach(s => BUSINESS_STEMS.push(s.trim()));
   });
+  const BUSINESS_STEM_SET = new Set(BUSINESS_STEMS.map(s => s.toLowerCase()));
+  const smartTagsForId = id => {
+   const out = [];
+   String(id || "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).forEach(part => {
+    if (BUSINESS_STEM_SET.has(part) && !out.includes(part)) out.push(part);
+   });
+   return out;
+  };
   const BUSINESSES = businesses.filter(c => !c.path && !c.stem).map(c => {
    const domain = c.id, host = domain.split("/")[0];
    const keys = [host.split(".")[0].toLowerCase().replace(/[^a-z0-9]/g, "")].concat(c.aliases ? String(c.aliases).split(",").map(k => k.trim().toLowerCase()).filter(Boolean) : []);
@@ -1290,7 +1298,7 @@ script
   const PROVIDERS = BUSINESSES;
   const PROVIDER_KEYS = (() => { const m = {}; PROVIDERS.forEach(p => p.keys.forEach(k => { if (!m[k]) m[k] = p; })); return m; })();
   const providerKey = v => String(v || "").toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[^a-z0-9]/g, "");
-  const accountSegments = a => String(a && a.id || "").split(".").map(s => providerKey(s)).filter(Boolean);
+  const accountSegments = a => String(typeof a === "string" ? a : (a && a.id) || "").split(".").map(s => providerKey(s)).filter(Boolean);
   const networkKeyOf = a => {
    const segs = accountSegments(a);
    return segs.find(s => PROVIDER_KEYS[s]) || segs[0] || "";
@@ -1304,8 +1312,9 @@ script
    }
    return null;
   }
-  // Icon comes from the account id's provider prefix; fall back to currency.
+  // Icon comes from the account's explicit icon, otherwise any provider segment in its id, then currency.
   function accountIcon(a) {
+   if (a && a.icon) return String(a.icon).trim();
    const k = networkKeyOf(a);
    if (k && LOC_MAP[k]) return LOC_MAP[k];
    const m = matchProvider(a);
@@ -1316,7 +1325,13 @@ script
    if (c === "tickets") return "funfactory";
    return "default";
   }
-  const homepageLinkHtml = a => { const m = matchProvider(a); return m ? '<a class="acct-home-btn" href="' + esc(m.url) + '" target="_blank" rel="noopener noreferrer" title="Open ' + esc(m.label) + '" aria-label="Open ' + esc(m.label) + '">' + esc(m.label) + "</a>" : ""; };
+  const homepageLinkHtml = a => {
+   const m = matchProvider(a), given = a && a.url ? String(a.url).trim() : "";
+   if (!given && !m) return "";
+   const href = given ? (/^https?:\/\//i.test(given) ? given : "https://" + given) : m.url;
+   const label = given ? given.replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/.*$/, "") : m.label;
+   return '<a class="acct-home-btn" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" title="Open ' + esc(label) + '" aria-label="Open ' + esc(label) + '">' + esc(label) + "</a>";
+  };
   function locationIcon(loc, cur) {
    const k = String(loc || "").toLowerCase().replace(/[^a-z0-9]/g, "");
    if (LOC_MAP[k]) return LOC_MAP[k];
@@ -1409,7 +1424,7 @@ script
   // Slip field order: verb, amount, from, to (account on deposits), date, then any other fields.
   const SLIP_FIELD_ORDER = ["command", "amount", "from", "to", "account", "time"];
   const slipFieldName = k => k === "time" ? "date" : k;
-  // legacy requests name their counterparty in "name"; show it where "from" goes.
+  // requests can name their counterparty with "name"; show it where "from" goes.
   const slipOrderKeys = t => t.command === "request" && t.name && !t.from && !t.to ? SLIP_FIELD_ORDER.map(k => k === "from" ? "name" : k) : SLIP_FIELD_ORDER;
   const serializeTx = t => { const O = slipOrderKeys(t); return O.concat(Object.keys(t).filter(k => !SLIP_FIELD_ORDER.includes(k) && k !== "date" && !O.includes(k))).filter((k, i, arr) => arr.indexOf(k) === i && t[k] !== undefined && t[k] !== null && t[k] !== "").map(k => slipFieldName(k) + " " + txValue(t[k]).replace(/[\r\n]+/g, " ")).join("\n"); };
   const txValue = v => typeof v === "number" ? v.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: 20 }) : String(v);
@@ -1418,27 +1433,18 @@ script
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   const OWNER_NAME_RE = /^[A-Za-z0-9_]+$/, ID_RE = /^[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*$/, ADDR_RE = /^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*$/;
   // Account ids are full names: single segments ("steph") or any number of dot-separated segments ("john.venmo.steph").
-  // The file owner is not prefixed to account ids. Legacy "@owner/account" and "owner/account" forms are normalized, and
-  // old owner-prefixed references ("john.checking" for account "checking") still resolve when the prefix is the file owner.
-  const legacyOwnerName = o => o.toLowerCase() === "davesdoors" ? "dave" : o;
-  const normOwnerName = h => legacyOwnerName(String(h || "").replace(/\s+/g, "").replace(/^@*/, ""));
-  const normAddr = ref => { let v = String(ref == null ? "" : ref).trim().replace(/^@+/, ""); const mm = v.match(/^([A-Za-z0-9_]+)[\/.]([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*)$/); return mm ? legacyOwnerName(mm[1]) + "." + mm[2] : v; };
-  const isAddr = ref => /^@?[A-Za-z0-9_]+[\/.][A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*$/.test(String(ref || "").trim());
-  const addrOwnerOf = ref => { const mm = String(ref || "").trim().match(/^@?([A-Za-z0-9_]+)[\/.]/); return mm ? legacyOwnerName(mm[1]).toLowerCase() : ""; };
-  const addrIdOf = ref => String(ref || "").trim().replace(/^@?[A-Za-z0-9_]+[\/.]/, "");
-  const normAddrText = s => String(s).replace(/(^|[^A-Za-z0-9_.@\/])@?([A-Za-z][A-Za-z0-9_]*)\/([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*)/g, (all, pre, o, id) => pre + legacyOwnerName(o) + "." + id).replace(/(^|[^A-Za-z0-9_.])@([A-Za-z0-9_]+)/g, (all, pre, o) => pre + legacyOwnerName(o));
+  // An account in file "breck" with id "navyfed" can be addressed as "navyfed" or "breck.navyfed".
+  const normAddr = ref => String(ref == null ? "" : ref).trim();
   function normalizeSlip(t) {
    const o = Object.assign({}, t);
-   if (o.command === "createFile") { const raw = o.owner || o.handle; delete o.handle; if (raw) o.owner = normOwnerName(raw); return o; }
+   if (o.command === "createFile") { if (o.id != null) o.id = cleanOwner(o.id); return o; }
    ["account", "from", "to"].forEach(k => { if (typeof o[k] === "string") o[k] = normAddr(o[k]); });
-   if (typeof o.owner === "string") o.owner = normOwnerName(o.owner);
-   if (typeof o.note === "string") o.note = normAddrText(o.note);
    return o;
   }
   const normalizeSlips = list => (list || []).map(normalizeSlip);
   const cleanOwner = v => String(v || "").replace(/[^A-Za-z0-9_]/g, "");
   const requestPartyIsSelf = (party, s) => {
-   const p = String(party || "").trim().toLowerCase().replace(/^@+/, "");
+   const p = String(party || "").trim().toLowerCase();
    if (!p) return false;
    if (p === "me" || p === "you" || p === "self") return true;
    const owner = cleanOwner(s && s.owner ? s.owner : "").toLowerCase();
@@ -1453,21 +1459,15 @@ script
   const sameNetwork = (a, b) => { if (!a || !b || a === b) return false; const ka = networkKeyOf(a), kb = networkKeyOf(b); return !!ka && ka === kb; };
   const linkMatch = (l, a, b) => { const al = a.toLowerCase(), bl = b.toLowerCase(), lf = l.from.toLowerCase(), lt = l.to.toLowerCase(); return (lf === al && lt === bl) || (lf === bl && lt === al); };
   function findAccountIn(list, ref, h) {
-   const raw = String(ref || "").trim();
+   const raw = String(ref == null ? "" : ref).trim();
    if (!raw) return null;
-   const r = normAddr(raw).toLowerCase();
-   const rl = raw.replace(/^@+/, "").toLowerCase();
-   const lookup = key => list.find(a => String(a.id || "").toLowerCase() === key) || list.find(a => (a.aliases || []).some(al => normAddr(al).toLowerCase() === key));
-   const hit = lookup(r) || (rl !== r ? lookup(rl) : null);
+   const r = raw.toLowerCase();
+   const lookup = key => list.find(a => String(a.id || "").toLowerCase() === key) || list.find(a => (a.aliases || []).some(al => String(al).toLowerCase() === key));
+   const hit = lookup(r);
    if (hit) return hit;
-   // Backward compatibility: old slips named accounts owner.id; strip the file owner prefix if that is what was used.
-   const own = cleanOwner(h || (state && state.owner) || "breckyunits").toLowerCase();
-   const mm = r.match(/^([A-Za-z0-9_]+)[\/.](.+)$/);
-   if (mm && legacyOwnerName(mm[1]).toLowerCase() === own) {
-    const legacyHit = lookup(mm[2].replace(/\//g, "."));
-    if (legacyHit) return legacyHit;
-   }
-   return list.find(a => (a.aliases || []).some(al => al.toLowerCase() === rl || normAddr(al).toLowerCase().endsWith("." + rl)));
+   const fid = cleanOwner(h || (state && state.owner) || "breckyunits").toLowerCase();
+   if (fid && r.startsWith(fid + ".")) return lookup(r.slice(fid.length + 1));
+   return null;
   }
   function hasExplicitLink(aAddr, bAddr, links) {
    return (links || (state && state.links) || []).some(l => linkMatch(l, aAddr, bAddr));
@@ -1502,12 +1502,12 @@ script
    }
    return null;
   }
-  const parseAccountOrder = v => Array.from(new Set(String(v || "").split(",").map(x => normAddr(x.trim()).toLowerCase()).filter(Boolean)));
+  const parseAccountOrder = v => Array.from(new Set(String(v || "").split(",").map(x => String(x).trim().toLowerCase()).filter(Boolean)));
   // Pure reducer: log in, state out. Account ids are user-chosen; request IDs are sequential (r1, r2, ...),
   // randomness is seeded from each slip, so replay is identical everywhere.
   // Invalid slips (e.g. overdrafts) are skipped.
   function replay(txs) {
-   const s = { version: 2, owner: "breckyunits", file: { publicKey: "", privateKeyPhrase: "" }, holder: "", accounts: [], accountOrder: [], links: [], requests: [], slips: [], settings: {} };
+   const s = { version: 3, owner: "breckyunits", file: { id: "" }, holder: "", accounts: [], accountOrder: [], links: [], requests: [], slips: [], settings: {} };
    const n = { r: 0 };
    const find = (list, id) => list.find(x => x.id === id);
    txs.forEach((t, i) => {
@@ -1515,15 +1515,14 @@ script
     const ts = parseTime(t.time, 0), amt = round2(t.amount);
     const log = o => s.slips.unshift(Object.assign({ id: "t" + (i + 1), ts }, o));
     const a = findAccountIn(s.accounts, t.account, s.owner), from = findAccountIn(s.accounts, t.from, s.owner);
-    if (t.command === "createFile") { if (t.owner || t.handle) s.owner = normOwnerName(t.owner || t.handle); s.file = { publicKey: t.publicKey || "", privateKeyPhrase: t.privateKeyPhrase || "" }; }
+    if (t.command === "createFile") { if (t.id) s.owner = cleanOwner(t.id); s.file = { id: s.owner }; }
     else if (t.command === "setName") s.holder = t.name || "";
     else if (t.command === "setState") s.settings.state = String(t.state || "").trim().toUpperCase();
     else if (t.command === "createAccount") {
-     const currency = t.currency || "USD", id = String(t.id || ""), owner = cleanOwner(t.owner);
-     const foreignOwner = owner && owner.toLowerCase() !== cleanOwner(s.owner).toLowerCase();
-     const addr = accountAddr({ id }, s.owner).toLowerCase();
-     if (!foreignOwner && ID_RE.test(id) && !s.accounts.some(x => accountAddr(x, s.owner).toLowerCase() === addr)) {
-      s.accounts.push({ id, currency, number: t.number != null ? String(t.number).trim() : "", balance: 0, assets: [], tags: [], createdAt: ts });
+     const currency = t.currency || "USD", id = String(t.id || "");
+     const addr = id.toLowerCase();
+     if (ID_RE.test(id) && !s.accounts.some(x => x.id.toLowerCase() === addr)) {
+      s.accounts.push({ id, currency, number: t.number != null ? String(t.number).trim() : "", icon: t.icon != null ? String(t.icon).trim() : "", url: t.url != null ? String(t.url).trim() : "", balance: 0, assets: [], tags: smartTagsForId(id), createdAt: ts });
       const rank = x => { const i = s.accountOrder.indexOf(x); return i < 0 ? Infinity : i; };
       const others = s.accounts.slice(0, -1).map((x, i) => ({ k: accountAddr(x, s.owner).toLowerCase(), i, r: rank(accountAddr(x, s.owner).toLowerCase()) })).sort((x, y) => x.r === y.r ? x.i - y.i : x.r - y.r).map(x => x.k);
       s.accountOrder = others.filter(k => k !== addr).concat([addr]);
@@ -1533,12 +1532,19 @@ script
     else if (t.command === "updateAccount") { if (a) {
      if (t.number != null) a.number = String(t.number).trim();
      if (t.currency) a.currency = String(t.currency).trim().toUpperCase() || "USD";
+     if (t.icon != null) a.icon = String(t.icon).trim();
+     if (t.url != null) a.url = String(t.url).trim();
      const oldAddr = accountAddr(a, s.owner);
+     const oldId = a.id;
      const nid = t.id != null ? String(t.id).trim() : a.id;
      const newAddr = accountAddr({ id: nid }, s.owner);
      if (ID_RE.test(nid) && newAddr.toLowerCase() !== oldAddr.toLowerCase() && !s.accounts.some(x => x !== a && accountAddr(x, s.owner).toLowerCase() === newAddr.toLowerCase())) {
       a.aliases = (a.aliases || []).concat([oldAddr]);
       a.id = nid;
+      const oldSmart = smartTagsForId(oldId), newSmart = smartTagsForId(nid);
+      const kept = (a.tags || []).filter(tg => !oldSmart.includes(tg.toLowerCase()) || newSmart.includes(tg.toLowerCase()));
+      newSmart.forEach(tg => { if (!kept.some(x => x.toLowerCase() === tg)) kept.push(tg); });
+      a.tags = kept;
       s.accountOrder = s.accountOrder.map(x => x === oldAddr.toLowerCase() ? newAddr.toLowerCase() : x);
       s.slips.forEach(x => ["from", "to", "note"].forEach(k => { if (typeof x[k] === "string" && x[k].includes(oldAddr)) x[k] = x[k].split(oldAddr).join(newAddr); }));
       s.links.forEach(l => { if (l.from.toLowerCase() === oldAddr.toLowerCase()) l.from = newAddr; if (l.to.toLowerCase() === oldAddr.toLowerCase()) l.to = newAddr; });
@@ -1729,14 +1735,7 @@ script
   let sortMode = false, sortDrag = null;
   function orderedAccounts() {
    const order = (state.accountOrder || []).map(x => String(x).toLowerCase());
-   const own = cleanOwner(state.owner).toLowerCase();
-   const rank = a => {
-    const addr = accountAddr(a).toLowerCase();
-    const i = order.indexOf(addr);
-    if (i >= 0) return i;
-    const legacy = own ? order.indexOf(own + "." + addr) : -1;
-    return legacy < 0 ? Infinity : legacy;
-   };
+   const rank = a => { const i = order.indexOf(accountAddr(a).toLowerCase()); return i < 0 ? Infinity : i; };
    return state.accounts.map((a, i) => ({ a, i, r: rank(a) })).sort((x, y) => x.r === y.r ? x.i - y.i : x.r - y.r).map(x => x.a);
   }
   function commitAccountOrder() {
@@ -2012,12 +2011,12 @@ script
    return { byDay, inTotal, outTotal, count };
   }
   // Real handwritten info printed on the top slip of each calendar stack.
-  const acctShort = a => { const acc = getAccount(a); return acc ? acc.id : normAddr(a); };
+  const acctShort = a => { const acc = getAccount(a); return acc ? acc.id : String(a || ""); };
   function paperWho(t) {
    if (t.kind === "transfer") return acctShort(t.from) + " → " + acctShort(t.to);
    if (t.note) return String(t.note);
    if (t.kind === "request") return t.name || "Money request";
-   if (t.kind === "deposit" || t.kind === "income") return t.account ? normAddr(t.account) : "";
+   if (t.kind === "deposit" || t.kind === "income") return t.account ? String(t.account) : "";
    return t.to || t.from || "";
   }
   function paperAmtText(e, short) {
@@ -3152,7 +3151,6 @@ script
     if (cmd === "pay" || cmd === "transfer") {
      const from = getAccount(val("slip-from"));
      let toRaw = val("slip-to").trim();
-     if (cmd === "pay") toRaw = normAddr(toRaw);
      const dest = getAccount(toRaw);
      if (!from) return;
      if (cmd === "transfer" && toRaw && !dest) return;
@@ -3230,25 +3228,13 @@ script
    append({ command: "declineRequest", request: id });
    if (view && view.key === "requests") openRequestsModal();
   }
-  const KEY_WORDS = ["amber","anchor","banyan","beacon","breeze","canyon","cedar","cinder","clover","cobalt","comet","coral","crest","dawn","delta","drift","ember","falcon","fern","fjord","flint","forest","glacier","grove","harbor","haven","horizon","indigo","island","ivory","jade","jasper","lagoon","lantern","laurel","linden","lotus","maple","meadow","mesa","mist","nebula","ochre","olive","onyx","opal","orbit","orchid","pebble","pine","plume","quartz","reef","ridge","river","saffron","sage","sierra","solstice","spruce","summit","timber","vale","zephyr"];
-  function derivePublicKey(phrase) {
-   return "pk_" + [1, 2, 3, 4].map(i => hashStr("bob-pk-" + i + "|" + phrase).toString(16).padStart(8, "0")).join("");
-  }
-  function generateFileKeys() {
-   const buf = new Uint32Array(6);
-   if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
-   else for (let i = 0; i < 6; i++) buf[i] = Math.floor(Math.random() * 0xffffffff);
-   const privateKeyPhrase = Array.from(buf, n => KEY_WORDS[n % KEY_WORDS.length]).join(" ");
-   return { publicKey: derivePublicKey(privateKeyPhrase), privateKeyPhrase };
-  }
   function createNewFile() {
    if (!confirm("Create a new Money of a People file? This replaces the current file in your browser.")) return;
-   const raw = prompt("Choose an owner for your new file (e.g. dave):", state.owner || "breckyunits");
+   const raw = prompt("Choose an id for your new file (e.g. dave):", state.owner || "breckyunits");
    if (raw === null) return;
-   const owner = normOwnerName(raw);
-   if (!OWNER_NAME_RE.test(owner)) return;
-   const keys = generateFileKeys();
-   txLog = [{ command: "createFile", time: formatHumanTime(nowSec()), owner, publicKey: keys.publicKey, privateKeyPhrase: keys.privateKeyPhrase }];
+   const id = cleanOwner(raw);
+   if (!OWNER_NAME_RE.test(id)) return;
+   txLog = [{ command: "createFile", time: formatHumanTime(nowSec()), id }];
    overrideSeed = true;
    refresh();
    closeAndClear();
@@ -3306,7 +3292,7 @@ script
     (detail ? '<p class="muted" style="font-size:13px;margin:0 0 12px">' + esc(detail) + "</p>" : "") +
     (showExample
      ? '<p class="muted" style="font-size:12.5px;margin:0 0 6px">A slips file is plain text with blocks separated by blank lines, each starting with <code>command</code>:</p>' +
-       '<pre style="font-size:12px;line-height:1.45;background:var(--surface-2);padding:10px 12px;border-radius:10px;margin:0 0 14px;font-family:var(--mono);overflow:auto">command createFile\ndate 12/20/26 5:27am Hawaii\nowner breckyunits\n\ncommand createAccount\nid bankofhawaii.checking\ncurrency USD</pre>'
+       '<pre style="font-size:12px;line-height:1.45;background:var(--surface-2);padding:10px 12px;border-radius:10px;margin:0 0 14px;font-family:var(--mono);overflow:auto">command createFile\ndate 12/20/26 5:27am Hawaii\nid breckyunits\n\ncommand createAccount\nid bankofhawaii.checking\ncurrency USD</pre>'
      : "") +
     '<div class="detail-actions"><button class="btn small" data-action="close">Close</button></div>';
    openModal("detail");
@@ -3345,43 +3331,20 @@ script
    return { txs: blocks };
   }
   // ===== Merge imported slips files into the current bank: simple append (no dedupe), one createFile, chronological order =====
-  const slipHandleOf = ref => isAddr(ref) ? addrOwnerOf(ref) : "";
-  function incomingOwnHandle(list) {
-   const cf = list.find(t => t.command === "createFile" && (t.owner || t.handle));
-   if (cf) return normOwnerName(cf.owner || cf.handle).toLowerCase();
-   const counts = {};
-   list.forEach(t => ["account", "from"].forEach(k => { const h = slipHandleOf(t[k]); if (h) counts[h] = (counts[h] || 0) + 1; }));
-   let best = "", n = 0;
-   Object.keys(counts).forEach(h => { if (counts[h] > n) { best = h; n = counts[h]; } });
-   return best;
-  }
-  function rewriteOwnHandle(t, fromH, toH, keepIds) {
-   const o = Object.assign({}, t);
-   ["account", "from", "to", "id"].forEach(k => {
-    if (typeof o[k] !== "string") return;
-    const v = o[k].trim();
-    if (k === "id" && (o.command === "createAccount" || o.command === "updateAccount")) return;
-    if (keepIds && keepIds.has(v.toLowerCase())) return;
-    if (isAddr(v) && slipHandleOf(v) === fromH) o[k] = toH + "." + addrIdOf(v);
-   });
-   if (o.command === "createAccount" && o.owner && cleanOwner(o.owner).toLowerCase() === fromH) o.owner = toH;
-   return o;
-  }
   const slipTs = t => { const ts = parseTime(t.time, NaN); return typeof ts === "number" && isFinite(ts) ? ts : 0; };
   // Stable chronological sort; createFile stays first; a setup slip never lands after a later-written slip that depends on it.
   function sortSlipsChrono(list) {
    const head = list.filter(t => t.command === "createFile").slice(0, 1);
    const rest = list.filter(t => t.command !== "createFile").map((t, i) => ({ t, i }));
    rest.sort((a, b) => (slipTs(a.t) - slipTs(b.t)) || (a.i - b.i));
+   const fid = cleanOwner((state && state.owner) || "breckyunits").toLowerCase();
    const acctKey = t => String(t.id || "").trim().toLowerCase();
    const refsAcct = (t, ca) => {
     const id = String(ca.id || "").trim().toLowerCase();
     if (!id) return false;
     return [t.account, t.from, t.to].some(ref => {
      ref = String(ref || "").trim().toLowerCase();
-     if (!ref) return false;
-     if (isAddr(ref) && addrIdOf(ref).toLowerCase() === id) return true;
-     return ref === id;
+     return !!ref && (ref === id || ref === fid + "." + id);
     });
    };
    // Pull a createAccount ahead of any earlier-sorted slip that uses that account, unless the account was already created before it.
@@ -3405,26 +3368,22 @@ script
   function mergeSlips(incoming) {
    incoming = normalizeSlips(incoming);
    const base = fullLog();
-   const curHandle = normOwnerName((state && state.owner) || "breckyunits").toLowerCase();
    const hasCreateFile = base.some(t => t.command === "createFile");
-   const inHandle = incomingOwnHandle(incoming);
-   const rewrite = hasCreateFile && inHandle && curHandle && inHandle !== curHandle;
-   const incomingIds = new Set(incoming.filter(t => t.command === "createAccount" && t.id != null).map(t => String(t.id).trim().toLowerCase()));
    const added = [];
    let keptCreateFile = hasCreateFile;
    incoming.forEach(raw => {
-    const t = rewrite ? rewriteOwnHandle(raw, inHandle, curHandle, incomingIds) : Object.assign({}, raw);
+    const t = Object.assign({}, raw);
     if (t.command === "createFile") {
      if (keptCreateFile) return;
      keptCreateFile = true;
     }
     added.push(t);
    });
-   // Own accounts referenced by appended slips that do not exist (and have no createAccount) would be dropped by replay: create them first.
-   const ownIds = new Set();
-   const effHandle = hasCreateFile ? curHandle : (inHandle || curHandle);
-   state.accounts.forEach(a => ownIds.add(a.id.toLowerCase()));
-   added.forEach(t => { if (t.command === "createAccount") { const id = String(t.id || "").trim().toLowerCase(); const ow = cleanOwner(t.owner).toLowerCase(); if (id && (!ow || ow === effHandle)) ownIds.add(id); } });
+   // Accounts referenced by appended slips that do not exist (and have no createAccount) would be dropped by replay: create them first.
+   const ownIds = new Set(state.accounts.map(a => a.id.toLowerCase()));
+   added.forEach(t => { if (t.command === "createAccount" && t.id) ownIds.add(String(t.id).trim().toLowerCase()); });
+   const cf = added.find(t => t.command === "createFile" && t.id);
+   const fid = cleanOwner(cf ? cf.id : ((state && state.owner) || "breckyunits")).toLowerCase();
    const synth = [];
    const refsOf = t => {
     if (/^(deposit|receive|incomeExpected|borrow|lend|addAsset|removeAsset|addTag|removeTag|updateAccount|closeAccount)$/.test(t.command)) return [t.account];
@@ -3437,15 +3396,16 @@ script
     if (!ref) return;
     const idl = ref.toLowerCase();
     if (ownIds.has(idl)) return;
-    if (isAddr(ref)) {
-     const handle = slipHandleOf(ref);
-     if (handle === effHandle && ownIds.has(addrIdOf(ref).toLowerCase())) return;
-     if (handle !== effHandle) return;
+    let id = ref;
+    if (fid && idl.startsWith(fid + ".")) {
+     const restId = ref.slice(fid.length + 1);
+     if (ownIds.has(restId.toLowerCase())) return;
+     id = restId;
     }
-    if (!ID_RE.test(ref)) return;
-    ownIds.add(idl);
+    if (!ID_RE.test(id) || ownIds.has(id.toLowerCase())) return;
+    ownIds.add(id.toLowerCase());
     const ts = slipTs(t);
-    synth.push({ command: "createAccount", time: formatHumanTime((ts || Date.now()) - 60000), id: ref, currency: "USD" });
+    synth.push({ command: "createAccount", time: formatHumanTime((ts || Date.now()) - 60000), id, currency: "USD" });
    }));
    return { merged: sortSlipsChrono(base.concat(synth, added)), added: synth.length + added.length };
   }
@@ -3719,13 +3679,12 @@ script
     if (t.kind !== "send") return;
     const d = new Date(t.ts);
     if (d.getFullYear() !== year) return;
-    const to = String(t.to || "").toLowerCase();
-    const owner = addrOwnerOf(to), id = addrIdOf(to);
-    const p = PROVIDER_KEYS[providerKey(owner)] || PROVIDER_KEYS[providerKey(id)];
+    const to = String(t.to || "").trim().toLowerCase();
+    const m = matchProvider(to), p = m && m.provider;
     const pText = String((p && p.name) || "") + " " + String((p && p.domain) || "");
     const isTax = (p && (p.icon === "tax" || p.icon === "government")) || /tax|irs|revenue|treasury|ftb|comptroller/.test(to + " " + pText);
     if (!isTax) return;
-    const fed = /internal revenue|\birs\b|irs\.gov/i.test(pText + " " + owner + " " + id);
+    const fed = /internal revenue|\birs\b|irs\.gov/i.test(pText + " " + to);
     if (kind === "federal" ? fed : (!fed && (!stName || !pText || pText.toLowerCase().includes(stName)))) total += Number(t.amount) || 0;
    });
    return round2(total);
@@ -3824,9 +3783,9 @@ script
    const byMonth = list => months.map((m, i) => [m, round2(sum(list.filter(t => new Date(t.ts).getMonth() === i)))]);
    const byMonthRows = list => byMonth(list).map(([m, v]) => [m, reportMoney(v)]);
    const payeeLabel = ref => {
-    const to = String(ref || ""), owner = addrOwnerOf(to), id = addrIdOf(to);
-    const p = PROVIDER_KEYS[providerKey(owner)] || PROVIDER_KEYS[providerKey(id)];
-    return p ? p.name : (id || owner || to);
+    const to = String(ref || "").trim();
+    const m = matchProvider(to);
+    return m ? m.provider.name : to;
    };
    const incomeSource = t => {
     const n = String(t.note || "").trim();

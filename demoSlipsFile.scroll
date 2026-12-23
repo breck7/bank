@@ -1,8 +1,6 @@
 command createFile
 date 1/1/26 5:00am Hawaii
-owner john
-publicKey pk_3d9a7e21c4b80f56a2e7d1c9b4f6083a
-privateKeyPhrase koa monkeypod harbor surf ukulele ohia
+id john
 
 command setName
 date 1/1/26 5:02am Hawaii

@@ -24,10 +24,6 @@ txNameParser
  cue name
  extends abstractTxMeasureParser
  float sortIndex 2
-txOwnerParser
- cue owner
- extends abstractTxMeasureParser
- float sortIndex 2
 txStateParser
  cue state
  extends abstractTxMeasureParser
@@ -42,6 +38,14 @@ txHandleParser
  float sortIndex 2
 txIdParser
  cue id
+ extends abstractTxMeasureParser
+ float sortIndex 2
+txIconParser
+ cue icon
+ extends abstractTxMeasureParser
+ float sortIndex 2
+txUrlParser
+ cue url
  extends abstractTxMeasureParser
  float sortIndex 2
 txValueParser
@@ -70,14 +74,6 @@ txFromParser
  float sortIndex 2
 txToParser
  cue to
- extends abstractTxMeasureParser
- float sortIndex 2
-txPublicKeyParser
- cue publicKey
- extends abstractTxMeasureParser
- float sortIndex 2
-txPrivateKeyPhraseParser
- cue privateKeyPhrase
  extends abstractTxMeasureParser
  float sortIndex 2
 txTagParser

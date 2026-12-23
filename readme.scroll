@@ -1933,7 +1933,7 @@ script
   const _nowInit = new Date();
   let calRange = "1mo", calYear = _nowInit.getFullYear(), calMonth = _nowInit.getMonth(), calZoomAnim = "", calSlideDir = 0, calQuery = "";
   const calFilter = { in: true, out: true, neu: true };
-  const calFilterNames = { in: "Inflow slips", out: "Outflow slips", neu: "Neutral slips" };
+  const calFilterNames = { in: "Inslips", out: "Outslips", neu: "Neutral slips" };
   const calFilterLabel = cat => (calFilter[cat] ? "Hide " : "Show ") + calFilterNames[cat];
   function calMonthIdx(y, m) { return y * 12 + m; }
   function calBounds() {
@@ -3989,7 +3989,7 @@ script
     const sources = Array.from(new Set(income.map(incomeSource))).length;
     const incomeMonths = byMonth(income);
     return {
-     kind, year, title: year + " Inflows",
+     kind, year, title: year + " Inslips",
      subtitle: "Money coming in during " + year + ".",
      stats: [
       { label: "Income", value: reportMoney(incomeTotal) },
@@ -4002,7 +4002,7 @@ script
       { heading: "Top income sources", rows: topGroups(income, incomeSource, 10) }
      ],
      chart: { type: "bar", title: "Income by month", data: incomeMonths.map(([label, value]) => ({ label, value })), x: "label", y: "value", domain: months, color: SHADE_IN[3], yLabel: "Income" },
-     filenameBase: "inflows-" + year
+     filenameBase: "inslips-" + year
     };
    }
    if (kind === "spending") {
@@ -4010,7 +4010,7 @@ script
     const top = topGroups(spending, t => payeeLabel(t.to), 1)[0];
     const spendingMonths = byMonth(spending);
     return {
-     kind, year, title: year + " Outflows",
+     kind, year, title: year + " Outslips",
      subtitle: "Money going out during " + year + ".",
      stats: [
       { label: "Spending", value: reportMoney(spendingTotal) },
@@ -4023,7 +4023,7 @@ script
       { heading: "Top payees", rows: topGroups(spending, t => payeeLabel(t.to), 12) }
      ],
      chart: { type: "bar", title: "Spending by month", data: spendingMonths.map(([label, value]) => ({ label, value })), x: "label", y: "value", domain: months, color: SHADE_OUT[3], yLabel: "Spending" },
-     filenameBase: "outflows-" + year
+     filenameBase: "outslips-" + year
     };
    }
    if (kind === "cashflow") {
@@ -4184,8 +4184,8 @@ script
   }
   function reportTabLabel(d) {
    if (d.kind === "tax") return "Tax Return";
-   if (d.kind === "income") return "Inflows";
-   if (d.kind === "spending") return "Outflows";
+   if (d.kind === "income") return "Inslips";
+   if (d.kind === "spending") return "Outslips";
    if (d.kind === "cashflow") return "Cash Flow";
    return "Balance Sheet";
   }

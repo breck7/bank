@@ -27,7 +27,7 @@ css
  /* ===== base ===== */
  *{box-sizing:border-box}
  html,body{height:100%;margin:0}
- body{display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased}
+ body{display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased}
  a{color:inherit;text-decoration:none}
  button,input,select{font:inherit;color:inherit}
  button{cursor:pointer;background:none;border:none;padding:0}
@@ -54,7 +54,6 @@ css
  .brand-mark{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--ink);color:#fff;font-family:var(--serif);font-size:15px}
  .holder-btn{font-weight:600;font-size:14px;color:var(--ink);padding:4px 8px;border-radius:8px}
  .holder-btn:hover{background:rgba(19,34,28,.05)}
- .top-total{font-family:var(--mono);font-weight:700;font-size:15px;letter-spacing:-.02em;margin-left:4px}
  .top-actions{margin-left:auto;display:flex;align-items:center;gap:6px}
  .ico-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--icon);display:grid;place-items:center;transition:border-color .12s,color .12s,background .12s}
  .ico-btn:hover{border-color:var(--line-2);color:var(--ink);background:var(--surface-2)}
@@ -62,7 +61,7 @@ css
  /* ===== main above-the-fold stage ===== */
  main.stage{flex:1;min-height:0;display:grid;grid-template-rows:auto auto;align-content:start;gap:18px;padding:14px 0}
  /* ===== accounts pictograph grid ===== */
- .accounts-grid{--acct-min:98px;--acct-gap:8px;display:grid;grid-template-columns:repeat(calc(var(--acct-cols,4)*2),minmax(0,1fr));grid-auto-rows:37px;gap:var(--acct-gap);align-content:start;overflow:auto;min-height:0;padding:2px}
+ .accounts-grid{--acct-min:98px;--acct-gap:8px;display:grid;grid-template-columns:repeat(calc(var(--acct-cols,4)*2),minmax(0,1fr));grid-auto-rows:37px;gap:var(--acct-gap);align-content:start;overflow:auto;min-height:calc(74px + var(--acct-gap));padding:2px}
  .picto-box{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 8px 8px;min-height:76px;grid-column:span 2;grid-row:span 2;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);transition:border-color .14s,transform .12s}
  .picto-box:hover{border-color:var(--line-2);transform:translateY(-1px)}
  .picto-ico{width:24px;height:24px;display:grid;place-items:center;color:var(--icon)}
@@ -88,10 +87,6 @@ css
  /* ===== daily slips calendar ===== */
  .chart-card{background:none;border:none;padding:0;box-shadow:none;overflow:visible}
  .chart-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
- .chart-stats{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;font-weight:600}
- .chart-in{color:var(--accent)}
- .chart-out{color:var(--danger)}
- .chart-cnt{color:var(--muted)}
  .range-pills{display:inline-flex;gap:3px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:2px}
  .range-pills button{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--muted);padding:2px 9px;border-radius:999px;transition:background .12s,color .12s}
  .range-pills button.on{background:var(--ink);color:#fff}
@@ -145,7 +140,7 @@ css
  .cal-year .cal-day.has:hover .paper,.cal-year .cal-day.has:focus-within .paper{transform:translate3d(0,calc(var(--i) * -9px),calc(var(--i) * 3px)) rotate(var(--r))}
  @media(max-width:640px){.cal-scene:has(.cal-year){padding:4px 6px 8px}.cal-year{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 10px}.cal-month-name{padding-bottom:1px}.cal-month-grid{gap:1px}.cal-year .cal-day{height:11px}.cal-year .cal-num{font-size:6px}.cal-year .cal-stack,.cal-year .paper{width:11px;margin-left:0}.cal-year .cal-stack{margin-left:-5.5px}.cal-month-name{font-size:10px}}
  /* ===== calendar controls bar (1mo|3mo|12mo, color filters, live totals) ===== */
- .cal-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 2px 4px;min-height:26px}
+ .cal-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:0 2px 4px;min-height:26px}
  .cal-bar-right{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
  .cal-search-wrap{position:relative;display:inline-flex;align-items:center;background:transparent;border:none;box-shadow:none;border-radius:0;padding:0 2px;height:24px;gap:4px;transition:border-color .15s,box-shadow .15s}
  .cal-search-wrap:focus-within{background:transparent;box-shadow:none}
@@ -169,7 +164,6 @@ css
  .cal-flt.flt-in .flt-slip{background:#16a34a}
  .cal-flt.flt-out .flt-slip{background:#dc2626}
  .cal-flt.flt-neu .flt-slip{background:#fffefb;border:1px solid #cfc9bc;box-shadow:0 1px 0 #d6d1c5}
- .cal-bar .chart-stats{font-variant-numeric:tabular-nums;gap:10px}
  .cal-quarter{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;transform-style:preserve-3d}
  .cal-quarter .cal-month-name{font-size:12px;padding:0 2px 3px}
  .cal-month-name[data-goto-month]{cursor:pointer;border-radius:3px;transition:color .12s,background .12s}
@@ -941,14 +935,6 @@ header
    title About
    span S
     addClass brand-mark
-  button Slips
-   addClass holder-btn
-   id holder-name
-   data-action edit-name
-   title Edit name
-  span $0.00
-   addClass top-total
-   id total-balance
   div
    addClass top-actions
    div
@@ -1222,6 +1208,33 @@ div
     button Save name
      class btn primary
      type submit
+
+div
+ addClass modal
+ id modal-welcome
+ data-modal welcome
+ div
+  addClass modal-card
+  div
+   addClass modal-head
+   h3 Welcome to Slips!
+   button ×
+    addClass icon-btn
+    data-action close
+    aria-label Close
+  div
+   addClass modal-body
+   p New slip file created. You can also
+   div
+    addClass modal-actions
+    button Play with a Demo Account
+     class btn primary
+     type button
+     data-action play-demo
+    button Start from scratch
+     class btn ghost
+     type button
+     data-action close
 
 div
  addClass modal
@@ -1749,6 +1762,7 @@ script
   }
   const nowSec = () => Math.floor(Date.now() / 1000) * 1000; // times are whole seconds so URLs replay exactly
   const LAST_KEY = "slips.lastLog"; // remembers the full slips log in localStorage
+  const DEMO_KEY = "slips.demo"; // remembers that the demo account was chosen when the log is empty
   // The slips log is persisted in localStorage, never in the URL.
   const seedNow = nowSec();
   let state = null;
@@ -1761,7 +1775,10 @@ script
    const qs = overrideSeed ? (body ? "fullHistory&" + body : "fullHistory") : body;
    // The full history lives in localStorage only; never write it into the URL.
    cleanUrl();
-   try { if (qs) localStorage.setItem(LAST_KEY, qs); else localStorage.removeItem(LAST_KEY); } catch (e) {}
+   try {
+    if (qs) localStorage.setItem(LAST_KEY, qs); else localStorage.removeItem(LAST_KEY);
+    if (overrideSeed) localStorage.removeItem(DEMO_KEY); else localStorage.setItem(DEMO_KEY, "1");
+   } catch (e) {}
   }
   // ===== Model helpers =====
   const getAccount = ref => findAccountIn(state.accounts, ref);
@@ -1773,11 +1790,6 @@ script
   function append() { if (rawCapture) { Array.from(arguments).forEach(t => rawCapture.push(Object.assign({}, t))); return 0; } const now = formatHumanTime(nowSec()); Array.from(arguments).forEach(t => txLog.push(Object.assign({ time: now }, t))); refresh(); return txLog.length; }
   // ===== Rendering =====
   const empty = text => '<div class="empty">' + esc(text) + "</div>";
-  function renderTotals() {
-   const cash = round2(state.accounts.reduce((s, a) => s + (isFiat(a.currency) ? accountTotal(a) : 0), 0));
-   const el = $("#total-balance");
-   if (el) el.textContent = money(cash);
-  }
   // ===== Account order + sort mode: replayed from changeAccountOrder slips; new accounts go last =====
   let sortMode = false, sortDrag = null;
   function orderedAccounts() {
@@ -1921,10 +1933,50 @@ script
   const _nowInit = new Date();
   let calRange = "1mo", calYear = _nowInit.getFullYear(), calMonth = _nowInit.getMonth(), calZoomAnim = "", calSlideDir = 0, calQuery = "";
   const calFilter = { in: true, out: true, neu: true };
+  const calFilterNames = { in: "Inflow slips", out: "Outflow slips", neu: "Neutral slips" };
+  const calFilterLabel = cat => (calFilter[cat] ? "Hide " : "Show ") + calFilterNames[cat];
+  function calMonthIdx(y, m) { return y * 12 + m; }
+  function calBounds() {
+   const now = new Date();
+   const maxIdx = calMonthIdx(now.getFullYear(), now.getMonth() + 12);
+   let firstIdx = null, firstYear = null;
+   if (state && state.slips && state.slips.length) {
+    const firstTs = Math.min(...state.slips.map(t => t.ts));
+    const d = new Date(firstTs);
+    firstIdx = calMonthIdx(d.getFullYear(), d.getMonth());
+    firstYear = d.getFullYear();
+   }
+   return { firstIdx, firstYear, maxIdx, maxYear: Math.floor((maxIdx - 11) / 12) };
+  }
+  function clampCal() {
+   const b = calBounds();
+   let y = calYear, m = calMonth;
+   if (calRange === "12mo") {
+    if (b.firstYear != null) y = Math.max(b.firstYear, y);
+    const hi = b.firstYear != null ? Math.max(b.maxYear, b.firstYear) : b.maxYear;
+    y = Math.min(hi, y);
+   } else if (calRange === "3mo") {
+    let idx = calMonthIdx(y, m);
+    if (b.firstIdx != null) idx = Math.max(b.firstIdx + 1, idx);
+    const hi = b.firstIdx != null ? Math.max(b.maxIdx - 1, b.firstIdx + 1) : b.maxIdx - 1;
+    idx = Math.min(hi, idx);
+    y = Math.floor(idx / 12); m = idx % 12;
+   } else {
+    let idx = calMonthIdx(y, m);
+    if (b.firstIdx != null) idx = Math.max(b.firstIdx, idx);
+    const hi = b.firstIdx != null ? Math.max(b.maxIdx, b.firstIdx) : b.maxIdx;
+    idx = Math.min(hi, idx);
+    y = Math.floor(idx / 12); m = idx % 12;
+   }
+   const changed = y !== calYear || (calRange !== "12mo" && m !== calMonth);
+   calYear = y; calMonth = m;
+   return changed;
+  }
   function setCalRange(next) {
    if (!CAL_RANGES.includes(next) || calRange === next) return;
    const prevIdx = CAL_RANGES.indexOf(calRange), nextIdx = CAL_RANGES.indexOf(next);
    calRange = next;
+   clampCal();
    calZoomAnim = nextIdx > prevIdx ? "zoom-out" : "zoom-in";
    calSlideDir = 0;
    renderChart();
@@ -1933,12 +1985,15 @@ script
    setCalRange(CAL_RANGES[(CAL_RANGES.indexOf(calRange) + 1) % CAL_RANGES.length]);
   }
   function stepCal(delta) {
+   const oldY = calYear, oldM = calMonth;
    if (calRange === "12mo") calYear += delta;
    else {
     const d = new Date(calYear, calMonth + delta, 1);
     calYear = d.getFullYear();
     calMonth = d.getMonth();
    }
+   clampCal();
+   if (calYear === oldY && calMonth === oldM) return;
    calZoomAnim = "";
    calSlideDir = delta;
    renderChart();
@@ -1997,9 +2052,9 @@ script
    let bar = $("#cal-bar-slot", wrap), scene = $("#cal-scene-slot", wrap);
    if (!bar || !scene) {
     const pills = CAL_RANGES.map(r => '<button type="button" class="' + (calRange === r ? "on" : "") + '" data-action="cal-range" data-range="' + r + '" aria-pressed="' + (calRange === r) + '">' + r + "</button>").join("");
-    const fltBtn = (cat, cls, tip) => '<button type="button" class="cal-flt ' + cls + (calFilter[cat] ? " on" : " off") + '" data-action="cal-filter" data-filter="' + cat + '" aria-pressed="' + calFilter[cat] + '" title="' + tip + '" aria-label="' + tip + '"><span class="flt-slip"></span></button>';
+    const fltBtn = (cat, cls) => { const label = calFilterLabel(cat); return '<button type="button" class="cal-flt ' + cls + (calFilter[cat] ? " on" : " off") + '" data-action="cal-filter" data-filter="' + cat + '" aria-pressed="' + calFilter[cat] + '" title="' + label + '" aria-label="' + label + '"><span class="flt-slip"></span></button>'; };
     const searchHtml = '<div class="cal-search-wrap"><svg class="cal-search-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.8 10.8L14 14"/></svg><input id="cal-search" type="search" placeholder="Search…" autocomplete="off" spellcheck="false" aria-label="Search slips" value="' + esc(calQuery) + '"><button type="button" id="cal-search-clear" class="cal-search-clear' + (calQuery ? " show" : "") + '" data-action="cal-search-clear" aria-label="Clear search" title="Clear">×</button></div>';
-    wrap.innerHTML = '<div id="cal-bar-slot"><div class="cal-bar"><div class="chart-stats" aria-label="Totals in view"><span class="chart-in" id="cal-stat-in">$0</span><span class="chart-out" id="cal-stat-out">$0</span><span class="chart-cnt" id="cal-stat-cnt">0 slips</span></div><div class="cal-bar-right">' + searchHtml + '<div class="cal-filters" role="group" aria-label="Filter slips">' + fltBtn("in", "flt-in", "Inflows (deposits & expected income)") + fltBtn("out", "flt-out", "Outflows (payments & bills due)") + fltBtn("neu", "flt-neu", "Moves") + '</div><div class="range-pills" role="group" aria-label="Calendar range">' + pills + '</div></div></div></div><div id="cal-scene-slot"></div>';
+    wrap.innerHTML = '<div id="cal-bar-slot"><div class="cal-bar"><div class="cal-bar-right">' + searchHtml + '<div class="cal-filters" role="group" aria-label="Filter slips">' + fltBtn("in", "flt-in") + fltBtn("out", "flt-out") + fltBtn("neu", "flt-neu") + '</div><div class="range-pills" role="group" aria-label="Calendar range">' + pills + '</div></div></div></div><div id="cal-scene-slot"></div>';
     const inp = $("#cal-search", wrap);
     if (inp) inp.addEventListener("input", () => setCalQuery(inp.value));
     bar = $("#cal-bar-slot", wrap);
@@ -2007,13 +2062,9 @@ script
    }
    return { bar, scene };
   }
-  function updateCalBar(wrap, inTotal, outTotal, count) {
-   const sIn = $("#cal-stat-in", wrap), sOut = $("#cal-stat-out", wrap), sCnt = $("#cal-stat-cnt", wrap);
-   if (sIn) sIn.textContent = inTotal > 0 ? "+" + formatMoney(inTotal, "USD") : "$0";
-   if (sOut) sOut.textContent = outTotal > 0 ? "−" + formatMoney(outTotal, "USD") : "$0";
-   if (sCnt) sCnt.textContent = count + " " + (count === 1 ? "slip" : "slips");
+  function updateCalBar(wrap) {
    $$('[data-action="cal-range"]', wrap).forEach(b => { const on = b.getAttribute("data-range") === calRange; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
-   $$('[data-action="cal-filter"]', wrap).forEach(b => { const on = !!calFilter[b.getAttribute("data-filter")]; b.classList.toggle("on", on); b.classList.toggle("off", !on); b.setAttribute("aria-pressed", String(on)); });
+   $$('[data-action="cal-filter"]', wrap).forEach(b => { const cat = b.getAttribute("data-filter"), on = !!calFilter[cat], label = calFilterLabel(cat); b.classList.toggle("on", on); b.classList.toggle("off", !on); b.setAttribute("aria-pressed", String(on)); b.setAttribute("title", label); b.setAttribute("aria-label", label); });
    const clr = $("#cal-search-clear", wrap);
    if (clr) clr.classList.toggle("show", calQuery.length > 0);
    const inp = $("#cal-search", wrap);
@@ -2179,6 +2230,7 @@ script
   function renderChart() {
    const wrap = $("#chart-wrap");
    if (!wrap) return;
+   clampCal();
    const { scene } = ensureCalShell(wrap);
    if (calRange === "3mo") return renderQuarterChart(wrap, scene);
    if (calRange === "12mo") return renderYearChart(wrap, scene);
@@ -2232,7 +2284,7 @@ script
     const papers = renderPaperButtons(list);
     cells.push('<div class="cal-day' + (isAdj ? " adj" : "") + (d.getTime() === today.getTime() ? " today" : "") + (list.length ? " has" : "") + pegCellClass(k) + '" data-day="' + k + '">' + marker + '<span class="cal-num">' + esc(label) + "</span>" + (papers ? '<div class="cal-stack">' + papers + "</div>" : "") + pegHtml(k, false) + "</div>");
    }
-   updateCalBar(wrap, inTotal, outTotal, count);
+   updateCalBar(wrap);
    mountCalScene(scene, '<div class="cal-scene' + (calZoomAnim ? " " + calZoomAnim : "") + '" data-range="1mo" data-month="' + esc(monthTitle) + '"><div class="cal-board"><div class="cal-board-title">' + esc(monthTitle) + '</div><div class="cal-grid' + (rows >= 6 ? " rows-6" : "") + '">' + cells.join("") + "</div></div></div>");
   }
   // 3-month view: previous month, anchored month, and month ahead on the same glass table.
@@ -2256,7 +2308,7 @@ script
     }
     return '<div class="cal-month" data-month="' + name + '"><div class="cal-month-name" role="button" tabindex="0" data-goto-month="' + yr + "-" + mo + '">' + name + "</div>" + dowRow + '<div class="cal-month-grid">' + cells.join("") + "</div></div>";
    });
-   updateCalBar(wrap, inTotal, outTotal, count);
+   updateCalBar(wrap);
    mountCalScene(scene, '<div class="cal-scene' + (calZoomAnim ? " " + calZoomAnim : "") + '" data-range="3mo"><div class="cal-board"><div class="cal-quarter">' + months.join("") + "</div></div></div>");
   }
   // Full-year zoom-out: 12 mini-months (Jan-Dec) of calYear on the same glass table.
@@ -2278,7 +2330,7 @@ script
     }
     return '<div class="cal-month" data-month="' + name + '"><div class="cal-month-name" role="button" tabindex="0" data-goto-month="' + first.getFullYear() + "-" + mo + '">' + name + '</div><div class="cal-month-grid">' + cells.join("") + "</div></div>";
    });
-   updateCalBar(wrap, inTotal, outTotal, count);
+   updateCalBar(wrap);
    mountCalScene(scene, '<div class="cal-scene' + (calZoomAnim ? " " + calZoomAnim : "") + '" data-range="12mo" data-year="' + year + '"><div class="cal-board"><div class="cal-year">' + months.join("") + "</div></div></div>");
   }
   // ===== Slip detail: click a paper slip =====
@@ -2657,19 +2709,15 @@ script
    if (ni >= 0) { slipFlipDir = 0; slipNoAnim = true; openSlipDetail(String(ni)); } else closeAndClear();
   }
   function renderGreeting() {
-   const el = $("#holder-name");
-   if (!el) return;
    const name = (state.holder || "").trim();
-   const bank = !name ? "Slips" : (/^slips\b/i.test(name) ? name : "Slips of " + name);
-   el.textContent = bank;
-   document.title = bank;
+   document.title = !name ? "Slips" : (/^slips\b/i.test(name) ? name : "Slips of " + name);
   }
   function renderTopIcons() {
    const fh = $("#btn-history"), hh = $("#btn-help");
    if (fh && !fh.innerHTML) fh.innerHTML = svgIcon("file");
    if (hh && !hh.innerHTML) hh.innerHTML = svgIcon("help");
   }
-  function render() { renderTopIcons(); renderGreeting(); renderTotals(); renderAccounts(); renderChart(); renderSecondary(); syncLiftedSlips(); }
+  function render() { renderTopIcons(); renderGreeting(); renderAccounts(); renderChart(); renderSecondary(); syncLiftedSlips(); }
   // ===== Selects + prefill =====
   function accountOptions(selected, list) {
    const accs = list || state.accounts;
@@ -3327,12 +3375,16 @@ script
    refresh();
    closeAndClear();
   }
-  function createFromDemo() {
-   if (!confirm("Create a new file from Demo? This replaces the current file in your browser.")) return;
+  function createFromDemo(noConfirm) {
+   if (!noConfirm && !confirm("Create a new file from Demo? This replaces the current file in your browser.")) return;
    txLog = [];
    overrideSeed = false;
    refresh();
    closeAndClear();
+  }
+  function openWelcome() {
+   openModal("welcome");
+   view = { path: "welcome", arg: "", key: "welcome" };
   }
   // ===== History file view =====
   const EDIT_KEY = "slips.historyEditable";
@@ -4480,6 +4532,7 @@ script
     if (action === "sort-done") { e.preventDefault(); return setSortMode(false); }
     if (action === "create-file") { e.preventDefault(); return createNewFile(); }
     if (action === "create-demo") { e.preventDefault(); return createFromDemo(); }
+    if (action === "play-demo") { e.preventDefault(); return createFromDemo(true); }
     if (action === "download-log") { e.preventDefault(); return downloadLog(); }
     if (action === "imp-commit") { e.preventDefault(); return impCommit(); }
     if (action === "imp-file") { e.preventDefault(); const fi = $("#imp-file-input"); if (fi) fi.click(); return; }
@@ -4735,6 +4788,7 @@ script
    const incomingHash = location.hash; // captured before persist() clears the URL
    let qs = location.search.replace(/^\?/, "");
    if (!qs) { try { qs = localStorage.getItem(LAST_KEY) || ""; } catch (e) {} } // an old shared ?... URL is still read once, then stripped by persist()
+   let welcome = false;
    if (qs) {
     try {
      const isFull = qs === "fullHistory" || qs.startsWith("fullHistory&");
@@ -4743,6 +4797,15 @@ script
      if (isFull) { overrideSeed = true; txLog = txs; }
      else if (txs.length) txLog = txs;
     } catch (e) { }
+   } else {
+    let demo = false;
+    try { demo = localStorage.getItem(DEMO_KEY) === "1"; } catch (e) {}
+    if (demo) { txLog = []; overrideSeed = false; }
+    else {
+     txLog = [{ command: "createFile", time: formatHumanTime(nowSec()), id: "me" }];
+     overrideSeed = true;
+     welcome = true;
+    }
    }
    state = replay(fullLog());
    render();
@@ -4751,6 +4814,7 @@ script
    routeHash = incomingHash;
    cleanUrl();
    route();
+   if (welcome) openWelcome();
   }
   boot();
   // Expose a tiny API so a backend can be added later without touching the UI.

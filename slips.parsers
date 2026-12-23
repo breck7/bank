@@ -28,6 +28,10 @@ txOwnerParser
  cue owner
  extends abstractTxMeasureParser
  float sortIndex 2
+txStateParser
+ cue state
+ extends abstractTxMeasureParser
+ float sortIndex 2
 txCurrencyParser
  cue currency
  extends abstractTxMeasureParser

@@ -7429,7 +7429,7 @@ const businesses = [
 // Parses bank exports (Navy Federal, Chase, Amex, Venmo, PayPal, Apple Card, Mint, custom),
 // maps columns, and turns every row into a valid Scroll slip (deposit / pay / transfer).
 function createMoneyImporter(app) {
-  const { $, $$, esc, PROVIDER_KEYS, matchProvider, fullLog, accountAddr, cleanOwner, isFiat, serializeTx, openModal, closeAndClear, refresh, render, BINARY_EXT_RE, importSlipsFile, importSlipsText } = app;
+  const { $, $$, esc, PROVIDER_KEYS, matchProvider, fullLog, accountAddr, cleanOwner, isFiat, serializeTx, openModal, closeAndClear, refresh, render, BINARY_EXT_RE, importSlipsFile, importSlipsText, handleDroppedFiles } = app;
   const impClean = v => String(v == null ? "" : v).replace(/[\r\n\t\u00a0]+/g, " ").replace(/\s+/g, " ").trim();
   const impNorm = h => String(h == null ? "" : h).toLowerCase().replace(/[^a-z0-9]/g, "");
   const impSlugId = v => String(v == null ? "" : v).toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 24);
@@ -8107,7 +8107,7 @@ function createMoneyImporter(app) {
    return stat(rowCount.toLocaleString("en-US"), "rows") + stat(esc(range), "dates") + stat(b.inN.toLocaleString("en-US"), "in", "in") + stat(b.outN.toLocaleString("en-US"), "out", "out") + stat(b.trN.toLocaleString("en-US"), "moves") + (b.accountIds ? stat(b.accountIds.length, "accounts") : "") + (b.dupN ? stat(b.dupN.toLocaleString("en-US"), "duplicates skipped", "dup") : "");
   }
   const impPasteHtml = () => '<textarea id="imp-paste" class="imp-paste" spellcheck="false" rows="1" placeholder="Or paste CSV, TSV, or JSON here"></textarea>';
-  const impFileHtml = label => '<button class="btn small" data-action="imp-file">' + label + '</button><input type="file" id="imp-file-input" accept=".scroll,.csv,.tsv,.json,.ndjson,.jsonl,.txt,text/csv,text/tab-separated-values,application/json,text/plain" style="display:none">';
+  const impFileHtml = label => '<button class="btn small" data-action="imp-file">' + label + '</button><input type="file" id="imp-file-input" multiple accept=".scroll,.csv,.tsv,.json,.ndjson,.jsonl,.txt,text/csv,text/tab-separated-values,application/json,text/plain" style="display:none">';
   function impInferFilenameAccount(name, parsed, own) {
    const rawBase = String(name || "").replace(/%20/g, " ").replace(/\.[A-Za-z0-9]{1,5}$/, "");
    const cleanBase = rawBase.replace(/[^A-Za-z0-9]+/g, " ").trim();
@@ -8131,13 +8131,14 @@ function createMoneyImporter(app) {
     keep.push(w);
    }
    const fallback = impSlugId(keep.join(""));
+   const meaningful = !!(provider || fallback || suffix);
    let base = providerId || fallback || parsed.providerId || (suffix ? "" : "imported");
    if (parsed.multiAccount) base = String(base || "imported").split(".")[0];
    let id = base;
    if (!parsed.multiAccount && suffix && base && base !== suffix && !base.includes(".")) id = base + "." + suffix;
    if (!id) id = suffix || "imported";
    let match = null;
-   if (!parsed.multiAccount) {
+   if (!parsed.multiAccount && meaningful) {
     const cands = [id, base, provider ? "" : suffix].filter(Boolean).map(x => x.toLowerCase());
     match = own.find(a => cands.includes(a.id.toLowerCase())) || null;
     if (!match && provider) {
@@ -8209,12 +8210,18 @@ function createMoneyImporter(app) {
     pa.addEventListener("input", take);
    }
    const fi = $("#imp-file-input");
-   if (fi) fi.addEventListener("change", () => { if (fi.files && fi.files[0]) impHandleFile(fi.files[0]); fi.value = ""; });
+   if (fi) fi.addEventListener("change", () => { const files = fi.files ? Array.from(fi.files) : []; fi.value = ""; if (files.length) handleDroppedFiles(files); });
   }
   function impDefaultTarget() {
    const own = impOwnedList();
    const chk = own.find(a => a.id.toLowerCase() === "checking");
    return chk ? chk.id : own.length ? own[0].id : "__new__";
+  }
+  function impUniqueAccountId(base, own) {
+   base = String(base || "imported").replace(/[^A-Za-z0-9.]/g, "") || "imported";
+   let id = base, k = 2;
+   while (own.some(a => a.id.toLowerCase() === id.toLowerCase())) id = base + (k++);
+   return id;
   }
   function impLoadText(text, name) {
    const parsed = impParseExport(text, name);
@@ -8227,9 +8234,9 @@ function createMoneyImporter(app) {
     if (!parsed.providerId && guess.providerId) parsed.providerId = guess.providerId;
     let target = prev ? prev.target : impDefaultTarget();
     let newName = prev ? prev.newName : "";
-    if (parsed.multiAccount) { target = "__new__"; newName = guess.baseId || guess.id || "imported"; }
+    if (parsed.multiAccount) { target = "__new__"; newName = impUniqueAccountId(guess.baseId || guess.id || "imported", own); }
     else if (guess.match) { target = guess.match.id; newName = ""; }
-    else if (guess.id) { target = "__new__"; newName = guess.id; }
+    else if (guess.id) { target = "__new__"; newName = impUniqueAccountId(guess.id, own); }
     impState = { parsed, name, target, newName, mode: prev ? prev.mode : (app.overrideSeed ? "append" : "replace"), inferred: guess };
    }
    $("#detail-title").textContent = "Import slips";
@@ -8237,8 +8244,8 @@ function createMoneyImporter(app) {
    impRender();
   }
   function impLoadFile(file) {
-   if (!file) return;
-   file.text().then(text => impLoadText(text, file.name || "file")).catch(() => { impState = { error: "Could not read " + (file.name || "that file") + ".", parsed: { format: "", rows: [] } }; openModal("detail", null, { path: "import", arg: "", key: "import" }); impRender(); });
+   if (!file) return Promise.resolve();
+   return file.text().then(text => impLoadText(text, file.name || "file")).catch(() => { impState = { error: "Could not read " + (file.name || "that file") + ".", parsed: { format: "", rows: [] } }; openModal("detail", null, { path: "import", arg: "", key: "import" }); impRender(); });
   }
   function impCommit() {
    const st = impState;
@@ -8262,10 +8269,10 @@ function createMoneyImporter(app) {
   }
   const impIsTabularFile = file => /\.(csv|tsv|json|ndjson|jsonl)$/i.test(file.name || "") || /csv|tab-separated|json/i.test(file.type || "");
   function impHandleFile(file) {
-   if (!file) return;
+   if (!file) return Promise.resolve();
    if (impIsTabularFile(file)) return impLoadFile(file);
    if (BINARY_EXT_RE.test(file.name || "")) return importSlipsFile(file);
-   file.text().then(text => { if (impLooksTabular(text)) impLoadText(text, file.name); else importSlipsText(text, file.name); }).catch(() => importSlipsFile(file));
+   return file.text().then(text => { if (impLooksTabular(text)) impLoadText(text, file.name); else importSlipsText(text, file.name); }).catch(() => importSlipsFile(file));
   }
  return { impHandleFile, impLooksTabular, impLoadText, impCommit };
 }</script>
@@ -14193,7 +14200,7 @@ button.paper:active{scale:.96}</style>
    try { openAccountDetail(cycleNext); } finally { flipCycleOpening = false; forceAccountFlip = false; }
   }
  }
- function closeAndClear() { if (rawCapture || slipClosing) return; if (slipModalOpen() && closeSlipAnimated()) return; slipDayScope = ""; closeModals(); clearHash(); }
+ function closeAndClear() { if (rawCapture || slipClosing) return; if (slipModalOpen() && closeSlipAnimated()) return; slipDayScope = ""; closeModals(); clearHash(); releaseDropQueue(); }
  // ===== URL state: every form field in an open view is mirrored into the hash =====
  // Param names per view. Values equal to the view's defaults are left out of the URL.
  const FIELDS = {
@@ -14735,7 +14742,30 @@ button.paper:active{scale:.96}</style>
    showImportErrorModal(name + " is too large (" + (file.size / (1024 * 1024)).toFixed(1) + " MB) to be a slips file.", "Slips files are small plain-text files.", false);
    return;
   }
-  file.text().then(text => importSlipsText(text, name)).catch(() => showImportErrorModal("Could not read " + name + ".", "", false));
+  return file.text().then(text => importSlipsText(text, name)).catch(() => showImportErrorModal("Could not read " + name + ".", "", false));
+ }
+ let dropQueue = [], dropBusy = false, dropWaiting = false;
+ async function runDropQueue() {
+  if (dropWaiting) return;
+  const file = dropQueue.shift();
+  if (!file) { dropBusy = false; return; }
+  dropBusy = true;
+  try { await impHandleFile(file); } catch (e) {}
+  const md = $("#modal-detail");
+  if (md && md.classList.contains("open")) { dropWaiting = true; return; }
+  runDropQueue();
+ }
+ function handleDroppedFiles(files) {
+  dropQueue.push(...Array.from(files || []));
+  if (dropBusy) return;
+  dropBusy = true;
+  runDropQueue();
+ }
+ function releaseDropQueue() {
+  if (!dropWaiting) return;
+  dropWaiting = false;
+  dropBusy = true;
+  setTimeout(runDropQueue, 0);
  }
  function historyLogParts(editable) {
   const allLog = fullLog();
@@ -14787,7 +14817,7 @@ button.paper:active{scale:.96}</style>
    (accountFilter ? '<div class="muted" style="font-size:12.5px;margin:8px 0 0">Showing slips involving <b>' + esc(accountFilter.id) + '</b> <button type="button" class="btn ghost small" data-action="history-clear-account">Show all</button></div>' : "") +
    '<p id="history-error" style="display:none;color:var(--danger);font-size:13px;margin:8px 0 0"></p>' +
    '<div id="history-log">' + part.html + "</div>" +
-   '<div class="detail-actions"><button class="btn small" data-action="download-log">Download slips.scroll</button><button class="btn small" data-action="import-slips">Import slips</button><input type="file" id="history-file-input" accept=".scroll,.csv,.tsv,.json,.ndjson,.jsonl,.txt,text/csv,text/tab-separated-values,application/json,text/plain" style="display:none"></div>';
+   '<div class="detail-actions"><button class="btn small" data-action="download-log">Download slips.scroll</button><button class="btn small" data-action="import-slips">Import slips</button><input type="file" id="history-file-input" multiple accept=".scroll,.csv,.tsv,.json,.ndjson,.jsonl,.txt,text/csv,text/tab-separated-values,application/json,text/plain" style="display:none"></div>';
   const bindTextarea = () => {
    const ta = $("#history-text");
    if (ta) ta.addEventListener("input", () => {
@@ -14823,8 +14853,9 @@ button.paper:active{scale:.96}</style>
   });
   const fi = $("#history-file-input");
   if (fi) fi.addEventListener("change", () => {
-   if (fi.files && fi.files[0]) impHandleFile(fi.files[0]);
+   const files = fi.files ? Array.from(fi.files) : [];
    fi.value = "";
+   if (files.length) handleDroppedFiles(files);
   });
  }
  function openHistory(keepFocus) {
@@ -15411,8 +15442,8 @@ button.paper:active{scale:.96}</style>
   e.preventDefault();
   dragDepth = 0;
   document.body.classList.remove("drag-over");
-  const file = e.dataTransfer.files && e.dataTransfer.files[0];
-  if (file) impHandleFile(file);
+  const files = e.dataTransfer.files;
+  if (files && files.length) handleDroppedFiles(files);
  });
  window.addEventListener("paste", e => {
   const t = e.target;
@@ -15421,7 +15452,7 @@ button.paper:active{scale:.96}</style>
   if (!cd) return;
   if (cd.files && cd.files.length) {
    e.preventDefault();
-   impHandleFile(cd.files[0]);
+   handleDroppedFiles(cd.files);
    return;
   }
   const text = cd.getData("text/plain");
@@ -15883,7 +15914,7 @@ button.paper:active{scale:.96}</style>
  document.addEventListener("click", e => { const o = e.target.closest && e.target.closest("[data-slip-other]"); if (o) { e.preventDefault(); syncNewSlipFields(OTHER_SLIP_COMMANDS[0]); updateNewSlipRoute(); if (view && view.key === "new-slip") syncUrl(); return; } const b = e.target.closest && e.target.closest("[data-slip-command]"); if (!b) return; e.preventDefault(); syncNewSlipFields(b.getAttribute("data-slip-command")); updateNewSlipRoute(); if (view && view.key === "new-slip") syncUrl(); });
  // ===== CSV / TSV / JSON importer (source: importer.scroll) =====
  const importer = createMoneyImporter({
-  $, $$, esc, PROVIDER_KEYS, matchProvider, fullLog, accountAddr, cleanOwner, isFiat, serializeTx, openModal, closeAndClear, refresh, render, BINARY_EXT_RE, importSlipsFile, importSlipsText,
+  $, $$, esc, PROVIDER_KEYS, matchProvider, fullLog, accountAddr, cleanOwner, isFiat, serializeTx, openModal, closeAndClear, refresh, render, BINARY_EXT_RE, importSlipsFile, importSlipsText, handleDroppedFiles,
   get state() { return state; },
   get txLog() { return txLog; }, set txLog(v) { txLog = v; },
   get overrideSeed() { return overrideSeed; }, set overrideSeed(v) { overrideSeed = v; },

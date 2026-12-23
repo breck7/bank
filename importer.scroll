@@ -3,7 +3,7 @@ script
  // Parses bank exports (Navy Federal, Chase, Amex, Venmo, PayPal, Apple Card, Mint, custom),
  // maps columns, and turns every row into a valid Scroll slip (deposit / pay / transfer).
  function createMoneyImporter(app) {
-   const { $, $$, esc, PROVIDER_KEYS, matchProvider, fullLog, accountAddr, cleanOwner, isFiat, serializeTx, openModal, closeAndClear, refresh, render, BINARY_EXT_RE, importSlipsFile, importSlipsText } = app;
+   const { $, $$, esc, PROVIDER_KEYS, matchProvider, fullLog, accountAddr, cleanOwner, isFiat, serializeTx, openModal, closeAndClear, refresh, render, BINARY_EXT_RE, importSlipsFile, importSlipsText, handleDroppedFiles } = app;
    const impClean = v => String(v == null ? "" : v).replace(/[\r\n\t\u00a0]+/g, " ").replace(/\s+/g, " ").trim();
    const impNorm = h => String(h == null ? "" : h).toLowerCase().replace(/[^a-z0-9]/g, "");
    const impSlugId = v => String(v == null ? "" : v).toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 24);
@@ -681,7 +681,7 @@ script
     return stat(rowCount.toLocaleString("en-US"), "rows") + stat(esc(range), "dates") + stat(b.inN.toLocaleString("en-US"), "in", "in") + stat(b.outN.toLocaleString("en-US"), "out", "out") + stat(b.trN.toLocaleString("en-US"), "moves") + (b.accountIds ? stat(b.accountIds.length, "accounts") : "") + (b.dupN ? stat(b.dupN.toLocaleString("en-US"), "duplicates skipped", "dup") : "");
    }
    const impPasteHtml = () => '<textarea id="imp-paste" class="imp-paste" spellcheck="false" rows="1" placeholder="Or paste CSV, TSV, or JSON here"></textarea>';
-   const impFileHtml = label => '<button class="btn small" data-action="imp-file">' + label + '</button><input type="file" id="imp-file-input" accept=".scroll,.csv,.tsv,.json,.ndjson,.jsonl,.txt,text/csv,text/tab-separated-values,application/json,text/plain" style="display:none">';
+   const impFileHtml = label => '<button class="btn small" data-action="imp-file">' + label + '</button><input type="file" id="imp-file-input" multiple accept=".scroll,.csv,.tsv,.json,.ndjson,.jsonl,.txt,text/csv,text/tab-separated-values,application/json,text/plain" style="display:none">';
    function impInferFilenameAccount(name, parsed, own) {
     const rawBase = String(name || "").replace(/%20/g, " ").replace(/\.[A-Za-z0-9]{1,5}$/, "");
     const cleanBase = rawBase.replace(/[^A-Za-z0-9]+/g, " ").trim();
@@ -705,13 +705,14 @@ script
      keep.push(w);
     }
     const fallback = impSlugId(keep.join(""));
+    const meaningful = !!(provider || fallback || suffix);
     let base = providerId || fallback || parsed.providerId || (suffix ? "" : "imported");
     if (parsed.multiAccount) base = String(base || "imported").split(".")[0];
     let id = base;
     if (!parsed.multiAccount && suffix && base && base !== suffix && !base.includes(".")) id = base + "." + suffix;
     if (!id) id = suffix || "imported";
     let match = null;
-    if (!parsed.multiAccount) {
+    if (!parsed.multiAccount && meaningful) {
      const cands = [id, base, provider ? "" : suffix].filter(Boolean).map(x => x.toLowerCase());
      match = own.find(a => cands.includes(a.id.toLowerCase())) || null;
      if (!match && provider) {
@@ -783,12 +784,18 @@ script
      pa.addEventListener("input", take);
     }
     const fi = $("#imp-file-input");
-    if (fi) fi.addEventListener("change", () => { if (fi.files && fi.files[0]) impHandleFile(fi.files[0]); fi.value = ""; });
+    if (fi) fi.addEventListener("change", () => { const files = fi.files ? Array.from(fi.files) : []; fi.value = ""; if (files.length) handleDroppedFiles(files); });
    }
    function impDefaultTarget() {
     const own = impOwnedList();
     const chk = own.find(a => a.id.toLowerCase() === "checking");
     return chk ? chk.id : own.length ? own[0].id : "__new__";
+   }
+   function impUniqueAccountId(base, own) {
+    base = String(base || "imported").replace(/[^A-Za-z0-9.]/g, "") || "imported";
+    let id = base, k = 2;
+    while (own.some(a => a.id.toLowerCase() === id.toLowerCase())) id = base + (k++);
+    return id;
    }
    function impLoadText(text, name) {
     const parsed = impParseExport(text, name);
@@ -801,9 +808,9 @@ script
      if (!parsed.providerId && guess.providerId) parsed.providerId = guess.providerId;
      let target = prev ? prev.target : impDefaultTarget();
      let newName = prev ? prev.newName : "";
-     if (parsed.multiAccount) { target = "__new__"; newName = guess.baseId || guess.id || "imported"; }
+     if (parsed.multiAccount) { target = "__new__"; newName = impUniqueAccountId(guess.baseId || guess.id || "imported", own); }
      else if (guess.match) { target = guess.match.id; newName = ""; }
-     else if (guess.id) { target = "__new__"; newName = guess.id; }
+     else if (guess.id) { target = "__new__"; newName = impUniqueAccountId(guess.id, own); }
      impState = { parsed, name, target, newName, mode: prev ? prev.mode : (app.overrideSeed ? "append" : "replace"), inferred: guess };
     }
     $("#detail-title").textContent = "Import slips";
@@ -811,8 +818,8 @@ script
     impRender();
    }
    function impLoadFile(file) {
-    if (!file) return;
-    file.text().then(text => impLoadText(text, file.name || "file")).catch(() => { impState = { error: "Could not read " + (file.name || "that file") + ".", parsed: { format: "", rows: [] } }; openModal("detail", null, { path: "import", arg: "", key: "import" }); impRender(); });
+    if (!file) return Promise.resolve();
+    return file.text().then(text => impLoadText(text, file.name || "file")).catch(() => { impState = { error: "Could not read " + (file.name || "that file") + ".", parsed: { format: "", rows: [] } }; openModal("detail", null, { path: "import", arg: "", key: "import" }); impRender(); });
    }
    function impCommit() {
     const st = impState;
@@ -836,10 +843,10 @@ script
    }
    const impIsTabularFile = file => /\.(csv|tsv|json|ndjson|jsonl)$/i.test(file.name || "") || /csv|tab-separated|json/i.test(file.type || "");
    function impHandleFile(file) {
-    if (!file) return;
+    if (!file) return Promise.resolve();
     if (impIsTabularFile(file)) return impLoadFile(file);
     if (BINARY_EXT_RE.test(file.name || "")) return importSlipsFile(file);
-    file.text().then(text => { if (impLooksTabular(text)) impLoadText(text, file.name); else importSlipsText(text, file.name); }).catch(() => importSlipsFile(file));
+    return file.text().then(text => { if (impLooksTabular(text)) impLoadText(text, file.name); else importSlipsText(text, file.name); }).catch(() => importSlipsFile(file));
    }
   return { impHandleFile, impLooksTabular, impLoadText, impCommit };
  }

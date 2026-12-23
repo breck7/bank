@@ -2989,7 +2989,7 @@ script
     try { openAccountDetail(cycleNext); } finally { flipCycleOpening = false; forceAccountFlip = false; }
    }
   }
-  function closeAndClear() { if (rawCapture || slipClosing) return; if (slipModalOpen() && closeSlipAnimated()) return; slipDayScope = ""; closeModals(); clearHash(); }
+  function closeAndClear() { if (rawCapture || slipClosing) return; if (slipModalOpen() && closeSlipAnimated()) return; slipDayScope = ""; closeModals(); clearHash(); releaseDropQueue(); }
   // ===== URL state: every form field in an open view is mirrored into the hash =====
   // Param names per view. Values equal to the view's defaults are left out of the URL.
   const FIELDS = {
@@ -3531,7 +3531,30 @@ script
     showImportErrorModal(name + " is too large (" + (file.size / (1024 * 1024)).toFixed(1) + " MB) to be a slips file.", "Slips files are small plain-text files.", false);
     return;
    }
-   file.text().then(text => importSlipsText(text, name)).catch(() => showImportErrorModal("Could not read " + name + ".", "", false));
+   return file.text().then(text => importSlipsText(text, name)).catch(() => showImportErrorModal("Could not read " + name + ".", "", false));
+  }
+  let dropQueue = [], dropBusy = false, dropWaiting = false;
+  async function runDropQueue() {
+   if (dropWaiting) return;
+   const file = dropQueue.shift();
+   if (!file) { dropBusy = false; return; }
+   dropBusy = true;
+   try { await impHandleFile(file); } catch (e) {}
+   const md = $("#modal-detail");
+   if (md && md.classList.contains("open")) { dropWaiting = true; return; }
+   runDropQueue();
+  }
+  function handleDroppedFiles(files) {
+   dropQueue.push(...Array.from(files || []));
+   if (dropBusy) return;
+   dropBusy = true;
+   runDropQueue();
+  }
+  function releaseDropQueue() {
+   if (!dropWaiting) return;
+   dropWaiting = false;
+   dropBusy = true;
+   setTimeout(runDropQueue, 0);
   }
   function historyLogParts(editable) {
    const allLog = fullLog();
@@ -3583,7 +3606,7 @@ script
     (accountFilter ? '<div class="muted" style="font-size:12.5px;margin:8px 0 0">Showing slips involving <b>' + esc(accountFilter.id) + '</b> <button type="button" class="btn ghost small" data-action="history-clear-account">Show all</button></div>' : "") +
     '<p id="history-error" style="display:none;color:var(--danger);font-size:13px;margin:8px 0 0"></p>' +
     '<div id="history-log">' + part.html + "</div>" +
-    '<div class="detail-actions"><button class="btn small" data-action="download-log">Download slips.scroll</button><button class="btn small" data-action="import-slips">Import slips</button><input type="file" id="history-file-input" accept=".scroll,.csv,.tsv,.json,.ndjson,.jsonl,.txt,text/csv,text/tab-separated-values,application/json,text/plain" style="display:none"></div>';
+    '<div class="detail-actions"><button class="btn small" data-action="download-log">Download slips.scroll</button><button class="btn small" data-action="import-slips">Import slips</button><input type="file" id="history-file-input" multiple accept=".scroll,.csv,.tsv,.json,.ndjson,.jsonl,.txt,text/csv,text/tab-separated-values,application/json,text/plain" style="display:none"></div>';
    const bindTextarea = () => {
     const ta = $("#history-text");
     if (ta) ta.addEventListener("input", () => {
@@ -3619,8 +3642,9 @@ script
    });
    const fi = $("#history-file-input");
    if (fi) fi.addEventListener("change", () => {
-    if (fi.files && fi.files[0]) impHandleFile(fi.files[0]);
+    const files = fi.files ? Array.from(fi.files) : [];
     fi.value = "";
+    if (files.length) handleDroppedFiles(files);
    });
   }
   function openHistory(keepFocus) {
@@ -4207,8 +4231,8 @@ script
    e.preventDefault();
    dragDepth = 0;
    document.body.classList.remove("drag-over");
-   const file = e.dataTransfer.files && e.dataTransfer.files[0];
-   if (file) impHandleFile(file);
+   const files = e.dataTransfer.files;
+   if (files && files.length) handleDroppedFiles(files);
   });
   window.addEventListener("paste", e => {
    const t = e.target;
@@ -4217,7 +4241,7 @@ script
    if (!cd) return;
    if (cd.files && cd.files.length) {
     e.preventDefault();
-    impHandleFile(cd.files[0]);
+    handleDroppedFiles(cd.files);
     return;
    }
    const text = cd.getData("text/plain");
@@ -4679,7 +4703,7 @@ script
   document.addEventListener("click", e => { const o = e.target.closest && e.target.closest("[data-slip-other]"); if (o) { e.preventDefault(); syncNewSlipFields(OTHER_SLIP_COMMANDS[0]); updateNewSlipRoute(); if (view && view.key === "new-slip") syncUrl(); return; } const b = e.target.closest && e.target.closest("[data-slip-command]"); if (!b) return; e.preventDefault(); syncNewSlipFields(b.getAttribute("data-slip-command")); updateNewSlipRoute(); if (view && view.key === "new-slip") syncUrl(); });
   // ===== CSV / TSV / JSON importer (source: importer.scroll) =====
   const importer = createMoneyImporter({
-   $, $$, esc, PROVIDER_KEYS, matchProvider, fullLog, accountAddr, cleanOwner, isFiat, serializeTx, openModal, closeAndClear, refresh, render, BINARY_EXT_RE, importSlipsFile, importSlipsText,
+   $, $$, esc, PROVIDER_KEYS, matchProvider, fullLog, accountAddr, cleanOwner, isFiat, serializeTx, openModal, closeAndClear, refresh, render, BINARY_EXT_RE, importSlipsFile, importSlipsText, handleDroppedFiles,
    get state() { return state; },
    get txLog() { return txLog; }, set txLog(v) { txLog = v; },
    get overrideSeed() { return overrideSeed; }, set overrideSeed(v) { overrideSeed = v; },
